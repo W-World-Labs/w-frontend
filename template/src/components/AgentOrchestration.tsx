@@ -142,7 +142,21 @@ export function AgentOrchestration({ locale }: { locale: Locale }) {
         runningStages.length > 0 ? Math.min(...runningStages) : -1;
 
       if (currentStage === -1) {
-        setIsSimulating(false);
+        const queuedStages = nodes
+          .filter((n) => n.status === 'queued')
+          .map((n) => n.stage);
+        if (queuedStages.length === 0) {
+          setIsSimulating(false);
+          return;
+        }
+        const nextQueued = Math.min(...queuedStages);
+        setNodes((prev) =>
+          prev.map((n) =>
+            n.stage === nextQueued && n.status === 'queued'
+              ? { ...n, status: 'running' }
+              : n,
+          ),
+        );
         return;
       }
 
