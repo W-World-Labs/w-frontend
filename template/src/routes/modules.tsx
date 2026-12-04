@@ -230,9 +230,7 @@ export function ProductModulesPage() {
     [mails, mailFilter],
   );
   const activeMail =
-    visibleMails.find((m) => m.id === selectedMailId) ??
-    visibleMails[0] ??
-    null;
+    mails.find((m) => m.id === selectedMailId) ?? visibleMails[0] ?? null;
 
   // 03 Kanban state
   const [cards, setCards] = useState<KanbanCard[]>(initialCards);
@@ -859,23 +857,60 @@ export function ProductModulesPage() {
               </div>
 
               <div className="pm-usage-grid">
-                {[
-                  {
-                    label: zh ? 'API 调用量' : 'API Calls',
-                    val: '1.42M / 2M',
-                    pct: 71,
-                  },
-                  {
-                    label: zh ? '团队席位' : 'Active Seats',
-                    val: '18 / 25',
-                    pct: 72,
-                  },
-                  {
-                    label: zh ? '构建分钟' : 'Build Minutes',
-                    val: '310 / 1000',
-                    pct: 31,
-                  },
-                ].map((u) => (
+                {(currentPlan === 'starter'
+                  ? [
+                      {
+                        label: zh ? 'API 调用量' : 'API Calls',
+                        val: '32k / 50k',
+                        pct: 64,
+                      },
+                      {
+                        label: zh ? '团队席位' : 'Active Seats',
+                        val: '2 / 3',
+                        pct: 67,
+                      },
+                      {
+                        label: zh ? '构建分钟' : 'Build Minutes',
+                        val: '95 / 200',
+                        pct: 48,
+                      },
+                    ]
+                  : currentPlan === 'scale'
+                    ? [
+                        {
+                          label: zh ? 'API 调用量' : 'API Calls',
+                          val: '1.42M / ∞',
+                          pct: 18,
+                        },
+                        {
+                          label: zh ? '团队席位' : 'Active Seats',
+                          val: '18 / ∞',
+                          pct: 15,
+                        },
+                        {
+                          label: zh ? '构建分钟' : 'Build Minutes',
+                          val: '310 / 5000',
+                          pct: 6,
+                        },
+                      ]
+                    : [
+                        {
+                          label: zh ? 'API 调用量' : 'API Calls',
+                          val: '1.42M / 2M',
+                          pct: 71,
+                        },
+                        {
+                          label: zh ? '团队席位' : 'Active Seats',
+                          val: '18 / 25',
+                          pct: 72,
+                        },
+                        {
+                          label: zh ? '构建分钟' : 'Build Minutes',
+                          val: '310 / 1000',
+                          pct: 31,
+                        },
+                      ]
+                ).map((u) => (
                   <div className="pm-meter-box" key={u.label}>
                     <div className="pm-card__actions">
                       <span>{u.label}</span>
