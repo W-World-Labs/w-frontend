@@ -13,6 +13,7 @@ interface EvalSnapshot {
   id: string;
   version: string;
   winner: 'A' | 'B' | 'tie';
+  vote: 'A' | 'B' | 'tie' | null;
   scoreA: number;
   scoreB: number;
   modelA: ModelChoice;
@@ -111,6 +112,7 @@ export function EvalPlayground({ locale }: { locale: Locale }) {
       id: 'snap-1',
       version: 'prompt-v1',
       winner: 'B',
+      vote: 'B',
       scoreA: computeScore('GPT-5', defaultPrompt, 0.2),
       scoreB: computeScore('Claude 4.5', defaultPrompt, 0.2),
       modelA: 'GPT-5',
@@ -158,6 +160,7 @@ export function EvalPlayground({ locale }: { locale: Locale }) {
         id: `snap-${seq}`,
         version: `prompt-v${seq}`,
         winner: vote ?? autoWinner,
+        vote,
         scoreA,
         scoreB,
         modelA,
@@ -174,7 +177,7 @@ export function EvalPlayground({ locale }: { locale: Locale }) {
     setModelB(s.modelB);
     setPrompt(s.prompt);
     setTemperature(s.temperature);
-    setVote(s.winner);
+    setVote(s.vote);
   };
 
   return (
