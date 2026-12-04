@@ -21,6 +21,11 @@
   gap: var(--w-space-4);
 }
 
+.section-heading,
+.grid-two {
+  min-width: 0;
+}
+
 .page-header {
   margin-bottom: var(--w-space-8);
 }
@@ -335,8 +340,19 @@ h3 {
     justify-content: flex-start;
   }
 
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .badge {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .grid-two {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .panel {

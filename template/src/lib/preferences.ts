@@ -33,10 +33,24 @@ export function readLocaleFromDocument(): Locale {
   return document.documentElement.dataset.wLocale === 'en' ? 'en' : 'zh-CN';
 }
 
+export function getLocaleTargetLabel(locale: Locale): string {
+  return locale === 'zh-CN' ? 'English' : '简体中文';
+}
+
 export function setLocale(locale: Locale): void {
   const root = document.documentElement;
   root.dataset.wLocale = locale;
   root.lang = locale;
+
+  const titleElement = document.querySelector('title');
+  const localizedTitle =
+    locale === 'en'
+      ? titleElement?.dataset.wTitleEn
+      : titleElement?.dataset.wTitleZhCn;
+
+  if (localizedTitle) {
+    document.title = localizedTitle;
+  }
 
   try {
     window.localStorage.setItem(localeKey, locale);

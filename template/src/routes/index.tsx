@@ -10,6 +10,7 @@ import {
   readLocaleFromDocument,
   readStoredTheme,
   readThemeFromDocument,
+  getLocaleTargetLabel,
   setLocale,
   setTheme,
   type Locale,
@@ -27,7 +28,6 @@ const messages = {
     theme: '切换到',
     light: '浅色',
     dark: '深色',
-    localeLabel: '切换语言',
     overview: '组件与状态',
     overviewDescription: '用真实语义和 token 组合界面，不在组件中写死颜色。',
     buttons: '按钮',
@@ -70,7 +70,6 @@ const messages = {
     theme: 'Switch to',
     light: 'light',
     dark: 'dark',
-    localeLabel: 'Switch language',
     overview: 'Components and states',
     overviewDescription:
       'Compose semantic UI with tokens instead of hard-coded component colors.',
@@ -114,6 +113,7 @@ function HomePage() {
   const [theme, updateTheme] = useState<Theme>(readThemeFromDocument);
   const [locale, updateLocale] = useState<Locale>(readLocaleFromDocument);
   const copy = messages[locale];
+  const localeTargetLabel = getLocaleTargetLabel(locale);
   const query = useQuery({
     queryKey: ['starter-summary', locale],
     queryFn: async () => ({ message: copy.queryResult }),
@@ -172,11 +172,11 @@ function HomePage() {
             {copy.theme} {theme === 'light' ? copy.dark : copy.light}
           </Button>
           <Button
-            aria-label={copy.localeLabel}
+            aria-label={localeTargetLabel}
             variant="secondary"
             onClick={toggleLocale}
           >
-            {locale === 'zh-CN' ? 'English' : '简体中文'}
+            {localeTargetLabel}
           </Button>
         </div>
       </header>

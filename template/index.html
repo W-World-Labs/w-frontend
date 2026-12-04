@@ -4,10 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="W-Frontend 统一前端项目模板" />
-    <title>W-Frontend 应用模板</title>
+    <title
+      data-w-title-zh-cn="W-Frontend 应用模板"
+      data-w-title-en="W-Frontend app template"
+    >
+      W-Frontend 应用模板
+    </title>
     <script>
       (() => {
         const root = document.documentElement;
+        const titleElement = document.querySelector('title');
         const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)')
           ?.matches
           ? 'dark'
@@ -31,6 +37,15 @@
           }
         } catch {
           root.dataset.wTheme = systemTheme;
+        }
+
+        const localizedTitle =
+          root.dataset.wLocale === 'en'
+            ? titleElement?.dataset.wTitleEn
+            : titleElement?.dataset.wTitleZhCn;
+
+        if (localizedTitle) {
+          document.title = localizedTitle;
         }
       })();
     </script>
