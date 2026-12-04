@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../components/Button';
 import { Callout } from '../components/Callout';
@@ -12,16 +12,7 @@ import {
 import { StatusBadge, type StatusTone } from '../components/StatusBadge';
 import { TabBar, type TabOption } from '../components/TabBar';
 import { TextField } from '../components/TextField';
-import {
-  getLocaleTargetLabel,
-  readLocaleFromDocument,
-  readStoredTheme,
-  readThemeFromDocument,
-  setLocale,
-  setTheme,
-  type Locale,
-  type Theme,
-} from '../lib/preferences';
+import { usePreferences } from '../lib/usePreferences';
 import {
   messages,
   type ColorGroupId,
@@ -141,8 +132,7 @@ const componentTabOrder: readonly ComponentTab[] = [
 ];
 
 function HomePage() {
-  const [theme, updateTheme] = useState<Theme>(readThemeFromDocument);
-  const [locale, updateLocale] = useState<Locale>(readLocaleFromDocument);
+  const { theme, locale } = usePreferences();
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects);
   const [projectView, setProjectView] = useState<ProjectView>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -168,7 +158,6 @@ function HomePage() {
   const nextProjectId = useRef(4);
 
   const copy = messages[locale];
-  const localeTargetLabel = getLocaleTargetLabel(locale);
 
   const viewCounts: Record<ProjectView, number> = useMemo(
     () => ({
@@ -229,22 +218,6 @@ function HomePage() {
     }),
   );
 
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const syncSystemTheme = () => {
-      if (readStoredTheme()) {
-        return;
-      }
-
-      const nextTheme = media.matches ? 'dark' : 'light';
-      setTheme(nextTheme, false);
-      updateTheme(nextTheme);
-    };
-
-    media.addEventListener('change', syncSystemTheme);
-    return () => media.removeEventListener('change', syncSystemTheme);
-  }, []);
-
   useEffect(
     () => () => {
       if (copyFeedbackTimer.current !== null) {
@@ -253,18 +226,6 @@ function HomePage() {
     },
     [],
   );
-
-  function toggleTheme() {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(nextTheme);
-    updateTheme(nextTheme);
-  }
-
-  function toggleLocale() {
-    const nextLocale = locale === 'zh-CN' ? 'en' : 'zh-CN';
-    setLocale(nextLocale);
-    updateLocale(nextLocale);
-  }
 
   function openProjectForm() {
     setIsCreateOpen(true);
@@ -400,53 +361,15 @@ function HomePage() {
   ];
 
   return (
-    <div className="site-shell" id="top">
-      <header className="site-header">
-        <div className="site-header__inner">
-          <a aria-label="W Frontend" className="brand" href="#top">
-            <span aria-hidden="true" className="brand__mark">
-              W
-            </span>
-            <span className="brand__name">Frontend</span>
-            <span className="brand__tag">v1</span>
-          </a>
-
-          <nav aria-label={copy.navigationLabel} className="site-nav">
-            <a href="#workspace">{copy.navigation.workspace}</a>
-            <a href="#surfaces">{copy.navigation.surfaces}</a>
-            <a href="#typography">{copy.navigation.typography}</a>
-            <a href="#color">{copy.navigation.color}</a>
-            <a href="#components">{copy.navigation.components}</a>
-          </nav>
-
-          <div className="site-tools">
-            <Button
-              aria-label={`${copy.themeSwitchTo} ${copy.themeNames[theme === 'light' ? 'dark' : 'light']}`}
-              aria-pressed={theme === 'dark'}
-              className="tool-button"
-              onClick={toggleTheme}
-              size="sm"
-              variant="secondary"
-            >
-              <Icon name={theme === 'light' ? 'moon' : 'sun'} />
-              <span>
-                {copy.themeNames[theme === 'light' ? 'dark' : 'light']}
-              </span>
-            </Button>
-            <Button
-              aria-label={localeTargetLabel}
-              className="tool-button locale-button"
-              onClick={toggleLocale}
-              size="sm"
-              variant="secondary"
-            >
-              {localeTargetLabel}
-            </Button>
-          </div>
-        </div>
-      </header>
-
+    <>
       <main className="page-shell">
+        <nav aria-label={copy.navigationLabel} className="section-jump-bar">
+          <a href="#workspace">{copy.navigation.workspace}</a>
+          <a href="#surfaces">{copy.navigation.surfaces}</a>
+          <a href="#typography">{copy.navigation.typography}</a>
+          <a href="#color">{copy.navigation.color}</a>
+          <a href="#components">{copy.navigation.components}</a>
+        </nav>
         <section aria-labelledby="hero-title" className="hero">
           <div className="hero__copy">
             <p className="hero__pill">
@@ -468,15 +391,14 @@ function HomePage() {
                   <Icon name="arrow" />
                 </span>
               </a>
-              <a
-                className="button button--secondary button--lg"
-                href="#surfaces"
-              >
+              <Link className="button button--secondary button--lg" to="/admin">
                 <span className="button__content">
-                  <Icon name="layers" />
-                  {copy.hero.secondaryAction}
+                  <Icon name="layout" />
+                  {locale === 'zh-CN'
+                    ? '查看后台面板样例'
+                    : 'Open Admin Console'}
                 </span>
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -1183,6 +1105,6 @@ function HomePage() {
           </a>
         </div>
       </footer>
-    </div>
+    </>
   );
 }
