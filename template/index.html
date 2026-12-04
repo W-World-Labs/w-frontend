@@ -23,30 +23,32 @@
         root.dataset.wLocale = 'zh-CN';
         root.lang = 'zh-CN';
 
+        let savedLocale = null;
         try {
           const savedTheme = localStorage.getItem('w-frontend:theme');
-          const savedLocale = localStorage.getItem('w-frontend:locale');
-          const langParam =
-            typeof URLSearchParams === 'function' && window.location?.search
-              ? new URLSearchParams(window.location.search).get('lang')
-              : null;
+          savedLocale = localStorage.getItem('w-frontend:locale');
 
           if (savedTheme === 'light' || savedTheme === 'dark') {
             root.dataset.wTheme = savedTheme;
           }
-
-          if (langParam === 'zh-CN' || langParam === 'zh') {
-            root.dataset.wLocale = 'zh-CN';
-            root.lang = 'zh-CN';
-          } else if (langParam === 'en') {
-            root.dataset.wLocale = 'en';
-            root.lang = 'en';
-          } else if (savedLocale === 'zh-CN' || savedLocale === 'en') {
-            root.dataset.wLocale = savedLocale;
-            root.lang = savedLocale;
-          }
         } catch {
           root.dataset.wTheme = systemTheme;
+        }
+
+        const langParam =
+          typeof URLSearchParams === 'function' && window.location?.search
+            ? new URLSearchParams(window.location.search).get('lang')
+            : null;
+
+        if (langParam === 'zh-CN' || langParam === 'zh') {
+          root.dataset.wLocale = 'zh-CN';
+          root.lang = 'zh-CN';
+        } else if (langParam === 'en') {
+          root.dataset.wLocale = 'en';
+          root.lang = 'en';
+        } else if (savedLocale === 'zh-CN' || savedLocale === 'en') {
+          root.dataset.wLocale = savedLocale;
+          root.lang = savedLocale;
         }
 
         const localizedTitle =

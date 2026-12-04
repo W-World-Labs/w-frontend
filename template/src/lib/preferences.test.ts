@@ -86,6 +86,29 @@ describe('locale document preferences', () => {
     expect(document.title).toBe(titleData.wTitleZhCn);
   });
 
+  it('still honors ?lang=en when localStorage throws', () => {
+    const { document, root } = createDocument();
+    const localStorage = {
+      getItem: () => {
+        throw new Error('storage blocked');
+      },
+    };
+
+    runInNewContext(bootstrapScript, {
+      document,
+      localStorage,
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '?lang=en' },
+      },
+    });
+
+    expect(root.dataset.wLocale).toBe('en');
+    expect(root.lang).toBe('en');
+    expect(document.title).toBe(titleData.wTitleEn);
+  });
+
   it.each([
     { locale: 'zh-CN' as const, title: titleData.wTitleZhCn },
     { locale: 'en' as const, title: titleData.wTitleEn },
