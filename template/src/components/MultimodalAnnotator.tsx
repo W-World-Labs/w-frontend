@@ -169,6 +169,7 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
                     top: `${box.y}%`,
                     width: `${box.w}%`,
                     height: `${box.h}%`,
+                    zIndex: selectedBox?.id === box.id ? 2 : 1,
                   }}
                   type="button"
                 >
@@ -279,6 +280,22 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
                   </button>
                 )}
               </div>
+
+              {boxes.length > 0 && (
+                <div className="pm-pill-group">
+                  {boxes.map((b, i) => (
+                    <button
+                      aria-pressed={selectedBox?.id === b.id}
+                      className="pm-pill"
+                      key={b.id}
+                      onClick={() => setSelectedBoxId(b.id)}
+                      type="button"
+                    >
+                      #{i + 1} {b.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {selectedBox && (
                 <div className="pm-pill-group">
