@@ -13,21 +13,27 @@ export interface ChatAttachment {
   kind: 'doc' | 'data' | 'image';
 }
 
+type LocalizedText = string | { 'zh-CN': string; en: string };
+
 export interface ChatCitation {
   index: number;
-  title: string;
+  title: LocalizedText;
   source: string;
-  snippet: string;
+  snippet: LocalizedText;
 }
 
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
-  content: string;
+  content: LocalizedText;
   attachments?: ChatAttachment[];
   citations?: ChatCitation[];
-  thinkingSteps?: string[];
+  thinkingSteps?: LocalizedText[];
   model?: string;
+}
+
+function resolveText(value: LocalizedText, locale: Locale): string {
+  return typeof value === 'string' ? value : value[locale];
 }
 
 interface ChatThread {
@@ -46,7 +52,10 @@ const initialThreads: ChatThread[] = [
       {
         id: 'm-1',
         role: 'user',
-        content: '结合当前遥测基线，输出一份零停机灰度切流与回滚方案。',
+        content: {
+          'zh-CN': '结合当前遥测基线，输出一份零停机灰度切流与回滚方案。',
+          en: 'Using the current telemetry baseline, draft a zero-downtime canary rollout and rollback plan.',
+        },
         attachments: [
           { id: 'att-0', name: 'edge-baseline.csv', size: 18420, kind: 'data' },
         ],
@@ -56,39 +65,79 @@ const initialThreads: ChatThread[] = [
         role: 'assistant',
         model: 'GPT-5',
         thinkingSteps: [
-          '解析 edge-baseline.csv（P99=21.4ms，错误预算 99.97%）',
-          '核对 Cloudflare Pages & Workers 渐进切流规范 [1][2]',
-          '生成分阶段发布表与一键回滚命令',
+          {
+            'zh-CN': '解析 edge-baseline.csv（P99=21.4ms，错误预算 99.97%）',
+            en: 'Parsed edge-baseline.csv (P99=21.4ms, error budget 99.97%)',
+          },
+          {
+            'zh-CN': '核对 Cloudflare Pages & Workers 渐进切流规范 [1][2]',
+            en: 'Verified Cloudflare Pages & Workers progressive rollout rules [1][2]',
+          },
+          {
+            'zh-CN': '生成分阶段发布表与一键回滚命令',
+            en: 'Generated staged rollout table and rollback commands',
+          },
         ],
-        content: [
-          '### 分阶段切流策略',
-          '建议按 **5% → 25% → 100%** 三阶段推进，每阶段观察 15 分钟错误率与尾延迟 [1]。',
-          '',
-          '| 阶段 | 流量比例 | P99 阈值 | 触发回滚条件 |',
-          '| --- | --- | --- | --- |',
-          '| Canary-1 | 5% | < 28 ms | 5xx > 0.05% |',
-          '| Canary-2 | 25% | < 30 ms | 5xx > 0.05% |',
-          '| Full | 100% | < 32 ms | 连续 2 分钟超限 |',
-          '',
-          '> 若任一区域节点缓存命中率低于 `92%`，应暂停扩量并保留旧版指针 [2]。',
-          '',
-          '```bash',
-          'wrangler deployments list --name edge-gateway',
-          'wrangler rollback --message "p99 latency regression"',
-          '```',
-        ].join('\n'),
+        content: {
+          'zh-CN': [
+            '### 分阶段切流策略',
+            '建议按 **5% → 25% → 100%** 三阶段推进，每阶段观察 15 分钟错误率与尾延迟 [1]。',
+            '',
+            '| 阶段 | 流量比例 | P99 阈值 | 触发回滚条件 |',
+            '| --- | --- | --- | --- |',
+            '| Canary-1 | 5% | < 28 ms | 5xx > 0.05% |',
+            '| Canary-2 | 25% | < 30 ms | 5xx > 0.05% |',
+            '| Full | 100% | < 32 ms | 连续 2 分钟超限 |',
+            '',
+            '> 若任一区域节点缓存命中率低于 `92%`，应暂停扩量并保留旧版指针 [2]。',
+            '',
+            '```bash',
+            'wrangler deployments list --name edge-gateway',
+            'wrangler rollback --message "p99 latency regression"',
+            '```',
+          ].join('\n'),
+          en: [
+            '### Staged Rollout Strategy',
+            'Advance across **5% → 25% → 100%** traffic stages, holding 15m per stage to verify error rate and tail latency [1].',
+            '',
+            '| Stage | Traffic | P99 Budget | Rollback Trigger |',
+            '| --- | --- | --- | --- |',
+            '| Canary-1 | 5% | < 28 ms | 5xx > 0.05% |',
+            '| Canary-2 | 25% | < 30 ms | 5xx > 0.05% |',
+            '| Full | 100% | < 32 ms | 2m sustained breach |',
+            '',
+            '> Pause expansion if any regional PoP cache hit ratio drops below `92%` and keep the previous deployment pointer warm [2].',
+            '',
+            '```bash',
+            'wrangler deployments list --name edge-gateway',
+            'wrangler rollback --message "p99 latency regression"',
+            '```',
+          ].join('\n'),
+        },
         citations: [
           {
             index: 1,
-            title: 'W-Frontend 发布门禁与灰度基线',
+            title: {
+              'zh-CN': 'W-Frontend 发布门禁与灰度基线',
+              en: 'W-Frontend Release Gates & Canary Baseline',
+            },
             source: 'docs/baseline.md §4.2',
-            snippet: '生产切流需以 5% 小流量验证 P99 与错误率后再全量推进。',
+            snippet: {
+              'zh-CN': '生产切流需以 5% 小流量验证 P99 与错误率后再全量推进。',
+              en: 'Validate P99 latency and error rate at 5% traffic before expanding production rollout.',
+            },
           },
           {
             index: 2,
-            title: 'Cloudflare Edge 缓存与快速回滚指南',
+            title: {
+              'zh-CN': 'Cloudflare Edge 缓存与快速回滚指南',
+              en: 'Cloudflare Edge Cache & Rapid Rollback Guide',
+            },
             source: 'deploy/edge-runbook.md §2.1',
-            snippet: '保留最近 3 个不可变部署快照，异常时可在 10 秒内回滚。',
+            snippet: {
+              'zh-CN': '保留最近 3 个不可变部署快照，异常时可在 10 秒内回滚。',
+              en: 'Retain the latest 3 immutable deployment snapshots for sub-10s rollbacks.',
+            },
           },
         ],
       },
@@ -105,29 +154,52 @@ const initialThreads: ChatThread[] = [
       {
         id: 'm-3',
         role: 'user',
-        content: '核对暗色模式下正文与次要文字是否满足 WCAG AA 4.5:1。',
+        content: {
+          'zh-CN': '核对暗色模式下正文与次要文字是否满足 WCAG AA 4.5:1。',
+          en: 'Verify body and muted text contrast ratios in dark theme against WCAG AA 4.5:1.',
+        },
       },
       {
         id: 'm-4',
         role: 'assistant',
         model: 'Claude 4.5',
         thinkingSteps: [
-          '读取 tokens.css 暗色表面与文字令牌',
-          '计算相对亮度比值',
+          {
+            'zh-CN': '读取 tokens.css 暗色表面与文字令牌',
+            en: 'Inspected dark surface and foreground tokens in tokens.css',
+          },
+          {
+            'zh-CN': '计算相对亮度比值',
+            en: 'Computed relative luminance contrast ratios',
+          },
         ],
-        content: [
-          '### 对比度核对结果',
-          '- 正文 `--w-color-text` 在 `--w-color-canvas` 上对比度为 **15.8:1**（AAA 级）[1]。',
-          '- 次要文字 `--w-color-muted` 在 `--w-color-surface` 上为 **6.2:1**（AA 级）[1]。',
-          '- 焦点环统一使用 `var(--w-color-accent)`，键盘导航清晰可见。',
-        ].join('\n'),
+        content: {
+          'zh-CN': [
+            '### 对比度核对结果',
+            '- 正文 `--w-color-text` 在 `--w-color-canvas` 上对比度为 **15.8:1**（AAA 级）[1]。',
+            '- 次要文字 `--w-color-muted` 在 `--w-color-surface` 上为 **6.2:1**（AA 级）[1]。',
+            '- 焦点环统一使用 `var(--w-color-accent)`，键盘导航清晰可见。',
+          ].join('\n'),
+          en: [
+            '### Contrast Audit Results',
+            '- Primary text `--w-color-text` on `--w-color-canvas` scores **15.8:1** (WCAG AAA) [1].',
+            '- Muted text `--w-color-muted` on `--w-color-surface` scores **6.2:1** (WCAG AA) [1].',
+            '- Focus rings consistently use `var(--w-color-accent)` for keyboard visibility.',
+          ].join('\n'),
+        },
         citations: [
           {
             index: 1,
-            title: 'W Design 色彩与无障碍规范',
+            title: {
+              'zh-CN': 'W Design 色彩与无障碍规范',
+              en: 'W Design Color & Accessibility Spec',
+            },
             source: 'docs/design-language.md §3',
-            snippet:
-              '所有正文与控件标签在浅色与暗色主题下均需满足 WCAG AA >= 4.5:1。',
+            snippet: {
+              'zh-CN':
+                '所有正文与控件标签在浅色与暗色主题下均需满足 WCAG AA >= 4.5:1。',
+              en: 'Body copy and control labels must maintain WCAG AA >= 4.5:1 in both themes.',
+            },
           },
         ],
       },
@@ -667,7 +739,7 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                           className="pm-btn"
                           onClick={() => {
                             void navigator.clipboard
-                              ?.writeText(msg.content)
+                              ?.writeText(resolveText(msg.content, locale))
                               .then(() => setCopiedMsgId(msg.id))
                               .catch(() => setCopiedMsgId(null));
                           }}
@@ -742,7 +814,7 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                       </summary>
                       <ol>
                         {msg.thinkingSteps.map((step, sIdx) => (
-                          <li key={sIdx}>{step}</li>
+                          <li key={sIdx}>{resolveText(step, locale)}</li>
                         ))}
                       </ol>
                     </details>
@@ -769,7 +841,7 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                       zh={zh}
                     />
                   ) : (
-                    <div>{msg.content}</div>
+                    <div>{resolveText(msg.content, locale)}</div>
                   )}
 
                   {msg.citations && msg.citations.length > 0 && (
@@ -805,12 +877,14 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                                 <span className="pm-badge pm-badge--accent">
                                   [{cite.index}]
                                 </span>
-                                <strong>{cite.title}</strong>
+                                <strong>
+                                  {resolveText(cite.title, locale)}
+                                </strong>
                               </div>
                               <span className="pm-ref-card__src">
                                 {cite.source}
                               </span>
-                              <p>{cite.snippet}</p>
+                              <p>{resolveText(cite.snippet, locale)}</p>
                             </div>
                           ))}
                         </div>
