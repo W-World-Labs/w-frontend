@@ -498,7 +498,7 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
 
   const scheduleAssistantReply = (
     targetThreadId: string,
-    promptText: string,
+    _promptText: string,
     attached: ChatAttachment[],
   ) => {
     clearPendingTimers();
@@ -515,8 +515,8 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
             ? `已结合附件 **${attached.map((a) => a.name).join('、')}** 完成分析 [1]。`
             : `Analyzed with attached **${attached.map((a) => a.name).join(', ')}** [1].`
           : zh
-            ? `已围绕「${promptText.replace(/\[(\d+)\]/g, '($1)')}」生成执行建议 [1]。`
-            : `Generated execution plan for "${promptText.replace(/\[(\d+)\]/g, '($1)')}" [1].`;
+            ? '已结合当前提问与上下文完成分析并生成执行建议 [1]。'
+            : 'Analyzed your prompt and context to generate an execution plan [1].';
 
       const replyContent = [
         zh ? '### 建议执行步骤' : '### Recommended Actions',
