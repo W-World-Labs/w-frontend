@@ -147,42 +147,70 @@ export function KnowledgeGovernance({ locale }: { locale: Locale }) {
   const addUploadedDoc = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const f = files[0];
-    let rawContent: string;
-    try {
-      rawContent = (await f.text()).trim();
-    } catch {
-      rawContent = '';
-    }
-    const excerpt = rawContent.slice(0, 800);
+    const isPdf = f.name.toLowerCase().endsWith('.pdf');
+    const isCsv = f.name.toLowerCase().endsWith('.csv');
     const id = `doc-${docs.length + 1}`;
+
+    let chunks: KbChunk[];
+    if (isPdf) {
+      chunks = [
+        {
+          id: `ck-${docs.length + 1}01`,
+          section: 'PDF OCR Queue',
+          tokens: Math.max(40, Math.round(f.size / 12)),
+          quality: 'stale',
+          enabled: false,
+          text: {
+            'zh-CN': `${f.name} 为二进制 PDF，需服务端 OCR 提取文本后启用召回。`,
+            en: `${f.name} is a binary PDF; awaiting server-side OCR extraction before retrieval.`,
+          },
+        },
+      ];
+    } else {
+      let rawContent: string;
+      try {
+        rawContent = (await f.text()).trim();
+      } catch {
+        rawContent = '';
+      }
+      const chunkSize = 800;
+      const slices: string[] = [];
+      for (let pos = 0; pos < rawContent.length; pos += chunkSize) {
+        slices.push(rawContent.slice(pos, pos + chunkSize));
+      }
+      if (slices.length === 0) {
+        slices.push(f.name);
+      }
+      chunks = slices.map((slice, idx) => ({
+        id: `ck-${docs.length + 1}-${idx + 1}`,
+        section: `§${idx + 1} Parsed`,
+        tokens: Math.max(20, Math.round(slice.length / 4)),
+        quality: 'healthy',
+        enabled: true,
+        text: { 'zh-CN': slice, en: slice },
+      }));
+    }
+
     const newDoc: KbDocument = {
       id,
       name: f.name,
-      parser: f.name.endsWith('.csv')
-        ? 'CSV Schema'
-        : f.name.endsWith('.pdf')
-          ? 'PDF OCR'
-          : 'Markdown AST',
-      status: 'indexed',
-      freshness: 100,
-      chunks: [
-        {
-          id: `ck-${docs.length + 1}01`,
-          section: '§1 Auto-Parsed',
-          tokens: Math.max(40, Math.round((excerpt.length || f.size) / 4)),
-          quality: 'healthy',
-          enabled: true,
-          text: {
-            'zh-CN': excerpt || `已完成 ${f.name} 解析入库。`,
-            en: excerpt || `Parsed and indexed ${f.name}.`,
-          },
-        },
-      ],
+      parser: isCsv ? 'CSV Schema' : isPdf ? 'PDF OCR' : 'Markdown AST',
+      status: isPdf ? 'review' : 'indexed',
+      freshness: isPdf ? 60 : 100,
+      chunks,
     };
     setDocs((prev) => [newDoc, ...prev]);
     setSelectedDocId(id);
     setStatusFilter('all');
-    setNotice(zh ? `已解析入库：${f.name}` : `Parsed & indexed: ${f.name}`);
+    setNotice(
+      isPdf
+        ? zh
+          ? `已登记 PDF 等待 OCR：${f.name}`
+          : `Queued PDF for OCR: ${f.name}`
+        : zh
+          ? `已解析为 ${chunks.length} 个切片：${f.name}`
+          : `Parsed into ${chunks.length} chunk(s): ${f.name}`,
+    );
   };
 
   const deduplicateDoc = (docId: string) => {
