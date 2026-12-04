@@ -506,7 +506,12 @@ function AdminConsolePage() {
                     title={copy.emptyServicesTitle}
                   />
                 ) : (
-                  <div className="table-scroll">
+                  <div
+                    aria-label={copy.servicesTitle}
+                    className="data-table-scroll"
+                    role="region"
+                    tabIndex={0}
+                  >
                     <table className="data-table admin-table">
                       <thead>
                         <tr>
@@ -735,7 +740,12 @@ function AdminConsolePage() {
                 </form>
               )}
 
-              <div className="table-scroll">
+              <div
+                aria-label={copy.membersTitle}
+                className="data-table-scroll"
+                role="region"
+                tabIndex={0}
+              >
                 <table className="data-table admin-table">
                   <thead>
                     <tr>

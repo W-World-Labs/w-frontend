@@ -356,7 +356,12 @@ function SettingsPage() {
             id="settings-keys"
             title={copy.sections.keys}
           >
-            <div className="table-scroll">
+            <div
+              aria-label={copy.sections.keys}
+              className="data-table-scroll"
+              role="region"
+              tabIndex={0}
+            >
               <table
                 className="data-table admin-table"
                 data-density={draft.density}
