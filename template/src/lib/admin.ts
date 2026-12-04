@@ -443,7 +443,7 @@ export const adminCopy: Record<
     chartTitle: '请求吞吐趋势',
     chartSubtitle:
       '按时间分段汇总的边缘网关请求分布，悬停或聚焦柱条查看具体数值。',
-    chartPeak: '峰值区间',
+    chartPeak: '选中区间',
     servicesTitle: '服务实例与节点健康',
     servicesDesc: '点击任意行在右侧检查器查看资源水位、版本与快捷控制。',
     newService: '新建服务',
@@ -544,7 +544,7 @@ export const adminCopy: Record<
     chartTitle: 'Request Throughput',
     chartSubtitle:
       'Aggregated edge gateway volume across intervals. Hover or focus any bar to inspect.',
-    chartPeak: 'Peak bucket',
+    chartPeak: 'Selected bucket',
     servicesTitle: 'Service Fleet & Node Health',
     servicesDesc:
       'Select any row to inspect live quotas, release version, and quick controls.',

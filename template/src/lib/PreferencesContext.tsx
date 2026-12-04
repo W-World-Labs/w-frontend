@@ -8,10 +8,28 @@ import {
   type Locale,
   type Theme,
 } from './preferences';
+import {
+  applyTableDensity,
+  loadWorkspaceSettings,
+  workspaceSettingsStorageKey,
+} from './settings-store';
 import { PreferencesContext } from './usePreferences';
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, updateTheme] = useState<Theme>(readThemeFromDocument);
+
+  useEffect(() => {
+    applyTableDensity(loadWorkspaceSettings().density);
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === workspaceSettingsStorageKey) {
+        applyTableDensity(loadWorkspaceSettings().density);
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
   const [locale, updateLocale] = useState<Locale>(readLocaleFromDocument);
 
   useEffect(() => {
