@@ -22,6 +22,7 @@ export const defaultWorkspaceSettings: WorkspaceSettings = {
 
 export const workspaceSettingsStorageKey = 'w-frontend:workspace-settings';
 let memorySettings: WorkspaceSettings | null = null;
+let storageWriteFailed = false;
 
 export function applyTableDensity(density: DensityPreference): void {
   if (typeof document !== 'undefined') {
@@ -30,6 +31,10 @@ export function applyTableDensity(density: DensityPreference): void {
 }
 
 export function loadWorkspaceSettings(): WorkspaceSettings {
+  if (storageWriteFailed && memorySettings) {
+    return { ...memorySettings };
+  }
+
   try {
     const raw = window.localStorage.getItem(workspaceSettingsStorageKey);
     if (raw) {
@@ -59,8 +64,9 @@ export function saveWorkspaceSettings(settings: WorkspaceSettings): void {
       workspaceSettingsStorageKey,
       JSON.stringify(settings),
     );
+    storageWriteFailed = false;
   } catch {
-    // Ignore storage write failures in restricted contexts
+    storageWriteFailed = true;
   }
 }
 
@@ -69,8 +75,9 @@ export function resetWorkspaceSettings(): WorkspaceSettings {
   applyTableDensity(defaultWorkspaceSettings.density);
   try {
     window.localStorage.removeItem(workspaceSettingsStorageKey);
+    storageWriteFailed = false;
   } catch {
-    // Ignore storage failures
+    storageWriteFailed = true;
   }
   return { ...defaultWorkspaceSettings };
 }
