@@ -8,7 +8,7 @@
 
 ## GitHub Pages（w-frontend 展示 demo）
 
-根仓库的 `.github/workflows/pages.yml` 在 `main` push 或手动触发时构建 `template/`，以 Pages artifact 上传并部署到 `https://w-world-labs.github.io/w-frontend/`。工作流使用 Node 24（读取 `template/.nvmrc`）；仓库 Settings → Pages → Build and deployment 的 Source 必须设为 **GitHub Actions**，并允许 GitHub Actions 运行。自定义 workflow 的结构遵循 [GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)：构建 job 上传 Pages artifact，部署 job 依赖构建并仅获得 `pages: write` 与 `id-token: write` 所需权限。
+根仓库的 `.github/workflows/pages.yml` 在 `main` push 或手动触发时构建 `template/`，以 Pages artifact 上传并部署到 `https://w-world-labs.github.io/w-frontend/`（默认简体中文，可通过 `?lang=zh-CN` 与 `?lang=en` 直达中英文 demo）。工作流使用 Node 24（读取 `template/.nvmrc`）；仓库 Settings → Pages → Build and deployment 的 Source 必须设为 **GitHub Actions**，并允许 GitHub Actions 运行。自定义 workflow 的结构遵循 [GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)：构建 job 上传 Pages artifact，部署 job 依赖构建并仅获得 `pages: write` 与 `id-token: write` 所需权限。
 
 仓库项目站点的构建设置 `VITE_BASE_PATH=/w-frontend/`；Vite 使用它重写静态资源 URL，TanStack Router 从 `import.meta.env.BASE_URL` 读取同一个前缀并移除尾部斜线。未设置此环境变量时，模板默认 `base: '/'`，本地开发与根路径部署保持不变。
 

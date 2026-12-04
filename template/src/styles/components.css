@@ -1788,6 +1788,23 @@
   }
 }
 
+/* Responsive: Compact mobile (<= 30rem / 480px, incl. 390px) */
+@media (max-width: 30rem) {
+  .workspace-toolbar__controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .workspace-search {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .workspace-toolbar__controls > .button {
+    width: 100%;
+  }
+}
+
 /* Responsive: Ultra-narrow (<= 24rem / 384px, incl. 320px) */
 @media (max-width: 24rem) {
   .brand__tag {
@@ -1805,20 +1822,6 @@
 
   .workspace-toolbar {
     padding: var(--w-space-3);
-  }
-
-  .workspace-toolbar__controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .workspace-search {
-    width: 100%;
-    flex-basis: auto;
-  }
-
-  .workspace-toolbar__controls > .button {
-    width: 100%;
   }
 
   .project-row {

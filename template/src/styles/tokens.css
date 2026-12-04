@@ -33,7 +33,7 @@
   --w-color-warning-soft: #fdf6e7;
 
   /* Translucent Glass, Hairlines & Shadows */
-  --w-surface-glass: rgb(247 247 245 / 0.82);
+  --w-surface-glass: rgb(247 247 245 / 0.94);
   --w-border-hairline: rgb(20 20 19 / 0.08);
   --w-border-hairline-strong: rgb(20 20 19 / 0.16);
   --w-surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.85);
@@ -150,7 +150,7 @@ html[data-w-theme='dark'] {
   --w-color-warning: #fcd34d;
   --w-color-warning-soft: #362912;
 
-  --w-surface-glass: rgb(11 12 14 / 0.82);
+  --w-surface-glass: rgb(11 12 14 / 0.92);
   --w-border-hairline: rgb(255 255 255 / 0.08);
   --w-border-hairline-strong: rgb(255 255 255 / 0.16);
   --w-surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);

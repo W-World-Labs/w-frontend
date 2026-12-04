@@ -53,12 +53,37 @@ describe('locale document preferences', () => {
     runInNewContext(bootstrapScript, {
       document,
       localStorage,
-      window: { matchMedia: () => ({ matches: false }) },
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '' },
+      },
     });
 
     expect(root.dataset.wLocale).toBe('en');
     expect(root.lang).toBe('en');
     expect(document.title).toBe(titleData.wTitleEn);
+  });
+
+  it('honors the ?lang=zh-CN URL parameter over stored English locale', () => {
+    const { document, root } = createDocument();
+    const localStorage = {
+      getItem: (key: string) => (key === 'w-frontend:locale' ? 'en' : null),
+    };
+
+    runInNewContext(bootstrapScript, {
+      document,
+      localStorage,
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '?lang=zh-CN' },
+      },
+    });
+
+    expect(root.dataset.wLocale).toBe('zh-CN');
+    expect(root.lang).toBe('zh-CN');
+    expect(document.title).toBe(titleData.wTitleZhCn);
   });
 
   it.each([

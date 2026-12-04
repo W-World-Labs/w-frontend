@@ -54,6 +54,13 @@ export function setLocale(locale: Locale): void {
 
   try {
     window.localStorage.setItem(localeKey, locale);
+    if (window.location?.search) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('lang')) {
+        url.searchParams.set('lang', locale);
+        window.history?.replaceState?.(null, '', url.toString());
+      }
+    }
   } catch {
     return;
   }

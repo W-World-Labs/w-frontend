@@ -179,9 +179,22 @@ function HomePage() {
     [projects],
   );
 
+  const localizedProjects = useMemo(
+    () =>
+      projects.map((project) =>
+        project.description === 'local'
+          ? project
+          : {
+              ...project,
+              name: copy.workspace.sampleNames[project.description],
+            },
+      ),
+    [projects, copy.workspace.sampleNames],
+  );
+
   const filteredProjects = useMemo(
-    () => filterProjects(projects, projectView, searchQuery),
-    [projects, projectView, searchQuery],
+    () => filterProjects(localizedProjects, projectView, searchQuery),
+    [localizedProjects, projectView, searchQuery],
   );
 
   const selectedProject =
@@ -303,7 +316,7 @@ function HomePage() {
     event.preventDefault();
     const error = validateProjectName(
       projectName,
-      projects.map((project) => project.name),
+      localizedProjects.map((project) => project.name),
     );
 
     if (error) {

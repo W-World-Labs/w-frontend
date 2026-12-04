@@ -71,6 +71,7 @@ export type ShowcaseCopy = {
     emptyTitle: string;
     emptyDescription: string;
     resetFilters: string;
+    sampleNames: Record<Exclude<ProjectDescription, 'local'>, string>;
     descriptions: Record<ProjectDescription, string>;
     statuses: Record<ProjectStatus, string>;
     updated: Record<ProjectUpdated, string>;
@@ -214,7 +215,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       },
     },
     workspace: {
-      eyebrow: 'LIVE WORKBENCH',
+      eyebrow: '实时工作台',
       title: '三栏空间工作区',
       description:
         '左侧导航轨道、中间工具栏与列表、右侧属性检查器——完整演示表面层次、控件同基线对齐与即时交互状态。',
@@ -249,6 +250,11 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       emptyTitle: '没有匹配的项目',
       emptyDescription: '当前筛选或搜索词没有结果，可清空条件恢复完整列表。',
       resetFilters: '恢复全部项目',
+      sampleNames: {
+        design: 'W 设计系统',
+        portal: '客户门户',
+        notes: '现场笔记',
+      },
       descriptions: {
         design: '颜色 token、双语排版与空间面板规范源',
         portal: '面向外部用户的自助门户与文档站点',
@@ -269,7 +275,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       },
     },
     surfaces: {
-      eyebrow: '01 / SPATIAL ARCHITECTURE',
+      eyebrow: '01 / 空间架构',
       title: '四级表面与空间层次',
       description:
         '不依赖厚重阴影或花哨渐变，通过相邻表面的明度差、透明细边界（Hairline）与暗色顶部微高光建立清晰景深。',
@@ -303,7 +309,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       ],
     },
     typography: {
-      eyebrow: '02 / TYPOGRAPHY',
+      eyebrow: '02 / 双语排版',
       title: '双语排版与光学比例',
       description:
         '按阅读任务划分六级语义角色；中英文独立配置行高与字距，数据列与代码值默认启用等宽数字（tabular-nums）。',
@@ -348,7 +354,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       },
     },
     color: {
-      eyebrow: '03 / COLOR SYSTEM',
+      eyebrow: '03 / 色彩体系',
       title: '90 / 8 / 2 色彩纪律',
       description:
         '90% 暖白或深炭中性表面、8% 墨色主操作与细边界、2% 克制的钴蓝焦点与语义状态色。点击任意色卡可立即复制当前主题色值。',
@@ -365,7 +371,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
         '以上全部前景/背景组合均由 contrast.test.ts 实时读取 tokens.css 并通过 4.5:1 校验。',
     },
     components: {
-      eyebrow: '04 / COMPONENTS & STATES',
+      eyebrow: '04 / 组件与状态',
       title: '基础组件与完整状态',
       description:
         '每个交互控件都完整定义 enabled、hover、pressed、focus-visible、disabled 与 loading 状态，过渡控制在 150–190ms。',
@@ -535,6 +541,11 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       emptyDescription:
         'Nothing matches the current view or filter. Reset filters to restore the full list.',
       resetFilters: 'Reset filters',
+      sampleNames: {
+        design: 'W Design System',
+        portal: 'Customer Portal',
+        notes: 'Field Notes',
+      },
       descriptions: {
         design:
           'Color tokens, bilingual typography, and spatial panel guidelines',

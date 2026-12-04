@@ -22,4 +22,4 @@ npm test
 npm run build
 ```
 
-页面路由在 `src/routes/`，路由树由 TanStack Router Vite 插件生成。主题和语言属性、色彩对比约束及组件状态见根仓库的 `docs/design-language.md`。项目工作区示例仅保存在当前页面状态中，不代表持久化 API。
+页面路由在 `src/routes/`，路由树由 TanStack Router Vite 插件生成。主题和语言属性、色彩对比约束见 `docs/design-language.md`，空间与面板规范见 `docs/ui-patterns.md`。Demo 默认展示简体中文，支持通过 `?lang=zh-CN` 或 `?lang=en` 参数直达对应语言页面。项目工作区示例仅保存在当前页面状态中，不代表持久化 API。
