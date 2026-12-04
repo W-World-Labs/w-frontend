@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Locale } from '../lib/preferences';
 
 type Modality = 'image' | 'audio' | 'text';
@@ -57,6 +57,7 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
   const zh = locale === 'zh-CN';
   const [modality, setModality] = useState<Modality>('image');
   const [boxes, setBoxes] = useState<BBox[]>(initialBoxes);
+  const boxSeqRef = useRef(initialBoxes.length + 1);
   const [selectedBoxId, setSelectedBoxId] = useState<string>('b1');
   const [selectedSpanId, setSelectedSpanId] = useState<string>('a1');
   const [nerTags, setNerTags] = useState<Record<string, string>>({
@@ -78,8 +79,10 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
   ).length;
 
   const addBox = () => {
-    const id = `b-${boxes.length + 1}`;
-    const offset = (boxes.length * 7) % 35;
+    const seq = boxSeqRef.current;
+    boxSeqRef.current += 1;
+    const id = `b-${seq}`;
+    const offset = ((seq - 1) * 7) % 42;
     const next: BBox = {
       id,
       label: 'UI Control',
