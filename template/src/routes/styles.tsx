@@ -672,11 +672,13 @@ function StyleLabPage() {
                   { d: zh ? '周日' : 'Sun', h: 74 },
                 ].map((bar) => (
                   <div className="sw-bar" key={bar.d}>
-                    <div
-                      className="sw-bar__fill"
-                      data-peak={bar.peak ? 'true' : undefined}
-                      style={{ height: `${bar.h}%` }}
-                    />
+                    <div className="sw-bar__track">
+                      <div
+                        className="sw-bar__fill"
+                        data-peak={bar.peak ? 'true' : undefined}
+                        style={{ height: `${bar.h}%` }}
+                      />
+                    </div>
                     <span className="sw-bar__lbl">{bar.d}</span>
                   </div>
                 ))}
