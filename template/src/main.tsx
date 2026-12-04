@@ -7,6 +7,7 @@ import { routeTree } from './routeTree.gen';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/components.css';
+import './styles/styles-gallery.css';
 
 const queryClient = new QueryClient();
 const router = createRouter({

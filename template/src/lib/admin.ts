@@ -445,7 +445,7 @@ export const adminCopy: Record<
       '按时间分段汇总的边缘网关请求分布，悬停或聚焦柱条查看具体数值。',
     chartPeak: '选中区间',
     servicesTitle: '服务实例与节点健康',
-    servicesDesc: '点击任意行在右侧检查器查看资源水位、版本与快捷控制。',
+    servicesDesc: '',
     newService: '新建服务',
     searchServices: '按名称、ID、区域或负责人筛选',
     statusFilterLabel: '服务状态筛选',
@@ -490,7 +490,7 @@ export const adminCopy: Record<
       duplicate: '已存在同名服务实例。',
     },
     membersTitle: '成员与访问角色',
-    membersDesc: '按最小权限原则分配角色，并统一跟踪 MFA 安全覆盖率。',
+    membersDesc: '',
     inviteMember: '邀请成员',
     inviteEmailLabel: '工作邮箱',
     inviteEmailPlaceholder: 'name@w-world.dev',
@@ -518,7 +518,7 @@ export const adminCopy: Record<
     cycleRole: '切换角色',
     ownerLocked: '受保护',
     auditTitle: '近期安全与运维审计',
-    auditDesc: '关键发布、策略变更与异常告警均按时间倒序记录。',
+    auditDesc: '',
     auditSeverity: { info: '记录', success: '发布', warning: '告警' },
   },
   en: {
@@ -542,12 +542,10 @@ export const adminCopy: Record<
       errors: { label: '5xx Error Rate', hint: 'SLA ceiling 0.10%' },
     },
     chartTitle: 'Request Throughput',
-    chartSubtitle:
-      'Aggregated edge gateway volume across intervals. Hover or focus any bar to inspect.',
+    chartSubtitle: '',
     chartPeak: 'Selected bucket',
     servicesTitle: 'Service Fleet & Node Health',
-    servicesDesc:
-      'Select any row to inspect live quotas, release version, and quick controls.',
+    servicesDesc: '',
     newService: 'New Service',
     searchServices: 'Filter by name, ID, region, or owner',
     statusFilterLabel: 'Filter by service status',
@@ -596,8 +594,7 @@ export const adminCopy: Record<
       duplicate: 'A service with this name already exists.',
     },
     membersTitle: 'Members & Access Control',
-    membersDesc:
-      'Enforce least-privilege roles and monitor MFA enrollment across teams.',
+    membersDesc: '',
     inviteMember: 'Invite Member',
     inviteEmailLabel: 'Work email',
     inviteEmailPlaceholder: 'name@w-world.dev',
@@ -625,8 +622,7 @@ export const adminCopy: Record<
     cycleRole: 'Cycle role',
     ownerLocked: 'Protected',
     auditTitle: 'Security & Operations Audit',
-    auditDesc:
-      'Production releases, policy updates, and threshold alerts in reverse chronological order.',
+    auditDesc: '',
     auditSeverity: { info: 'Event', success: 'Release', warning: 'Alert' },
   },
 };

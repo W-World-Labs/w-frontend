@@ -64,14 +64,14 @@ const settingsCopy = {
       keys: 'API 密钥',
       danger: '危险操作',
     },
-    generalDesc: '维护工作区基础标识、告警联系人与默认界面密度。',
+    generalDesc: '',
     orgName: '工作区名称',
     orgSlug: '工作区标识',
     contactEmail: '告警接收邮箱',
     emailError: '请输入有效的邮箱地址。',
     densityLabel: '默认表格密度',
     densities: { comfortable: '标准留白', compact: '紧凑信息' },
-    securityDesc: '通过无障碍开关统一配置身份认证与实时通知策略。',
+    securityDesc: '',
     toggles: {
       sso: {
         title: '强制单点登录（SSO）',
@@ -86,7 +86,7 @@ const settingsCopy = {
         desc: '任意边缘服务连续 3 分钟超过 100 ms 时发送告警通知。',
       },
     },
-    keysDesc: '按最小权限签发可撤销令牌，避免在客户端或公开仓库暴露明文。',
+    keysDesc: '',
     newKey: '签发只读密钥',
     revoke: '撤销',
     revoked: '已撤销',
@@ -102,24 +102,21 @@ const settingsCopy = {
   },
   en: {
     title: 'Workspace Settings & Security',
-    subtitle:
-      'Reference pattern for grouped forms, accessible switches, scoped API tokens, and guarded destructive actions.',
+    subtitle: '',
     sections: {
       general: 'General',
       security: 'Security & Alerts',
       keys: 'API Keys',
       danger: 'Danger Zone',
     },
-    generalDesc:
-      'Configure workspace identity, alert contact email, and default table density.',
+    generalDesc: '',
     orgName: 'Workspace name',
     orgSlug: 'Workspace slug',
     contactEmail: 'Alert contact email',
     emailError: 'Enter a valid email address.',
     densityLabel: 'Default table density',
     densities: { comfortable: 'Comfortable', compact: 'Compact' },
-    securityDesc:
-      'Accessible switches controlling identity enforcement and operational notifications.',
+    securityDesc: '',
     toggles: {
       sso: {
         title: 'Enforce Single Sign-On (SSO)',
@@ -134,8 +131,7 @@ const settingsCopy = {
         desc: 'Notify on-call engineers when any edge service exceeds 100 ms for 3 minutes.',
       },
     },
-    keysDesc:
-      'Issue least-privilege revocable tokens without exposing secrets in client bundles.',
+    keysDesc: '',
     newKey: 'Issue read-only key',
     revoke: 'Revoke',
     revoked: 'Revoked',

@@ -8,9 +8,10 @@ const headerCopy = {
   'zh-CN': {
     navLabel: '主导航',
     routes: {
-      home: '设计语言',
+      styles: '风格对比',
       admin: '后台面板',
       settings: '系统设置',
+      home: '设计语言',
     },
     themeSwitchTo: '切换到',
     themeNames: { light: '浅色', dark: '深色' },
@@ -18,9 +19,10 @@ const headerCopy = {
   en: {
     navLabel: 'Primary navigation',
     routes: {
-      home: 'Design System',
+      styles: 'Style Lab',
       admin: 'Admin Console',
       settings: 'Settings',
+      home: 'Design System',
     },
     themeSwitchTo: 'Switch to',
     themeNames: { light: 'Light', dark: 'Dark' },
@@ -41,9 +43,10 @@ export function SiteHeader() {
   const localeTargetLabel = getLocaleTargetLabel(locale);
 
   const navItems = [
-    { to: '/' as const, label: copy.routes.home },
+    { to: '/styles' as const, label: copy.routes.styles },
     { to: '/admin' as const, label: copy.routes.admin },
     { to: '/settings' as const, label: copy.routes.settings },
+    { to: '/' as const, label: copy.routes.home },
   ];
 
   return (
