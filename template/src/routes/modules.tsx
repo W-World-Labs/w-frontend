@@ -292,7 +292,9 @@ export function ProductModulesPage() {
         </nav>
 
         {/* 01 AI COPILOT */}
-        {activeMod === 'copilot' && <ChatWorkbench locale={locale} />}
+        <div hidden={activeMod !== 'copilot'}>
+          <ChatWorkbench locale={locale} />
+        </div>
 
         {/* 02 SPLIT INBOX */}
         {activeMod === 'inbox' && (
