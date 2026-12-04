@@ -118,6 +118,7 @@ export type ShowcaseCopy = {
     >;
     tableTitle: string;
     tableCaption: string;
+    tableScrollLabel: string;
     tableHeaders: { component: string; state: string; token: string };
     tableRows: Record<'action' | 'focus' | 'disabled', ComponentStateRow>;
     emptyTitle: string;
@@ -294,6 +295,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       },
       tableTitle: '状态对照表',
       tableCaption: '组件状态与对应语义 token',
+      tableScrollLabel: '可横向滚动的组件对照表',
       tableHeaders: { component: '组件', state: '状态', token: '语义 token' },
       tableRows: {
         action: {
@@ -490,6 +492,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
       },
       tableTitle: 'State reference',
       tableCaption: 'Component states and their semantic tokens',
+      tableScrollLabel: 'Scrollable component reference table',
       tableHeaders: {
         component: 'Component',
         state: 'State',

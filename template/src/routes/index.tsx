@@ -710,7 +710,12 @@ function HomePage() {
               className="specimen-block specimen-block--wide"
             >
               <h3 id="table-title">{copy.components.tableTitle}</h3>
-              <div className="data-table-scroll">
+              <div
+                aria-label={copy.components.tableScrollLabel}
+                className="data-table-scroll"
+                role="region"
+                tabIndex={0}
+              >
                 <table className="data-table">
                   <caption>{copy.components.tableCaption}</caption>
                   <thead>
