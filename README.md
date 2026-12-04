@@ -22,7 +22,7 @@ W-Frontend 是 W-World-Labs 新建 Web 前端的统一工程基线、可运行�
 
 ## 用模板初始化项目
 
-以下命令适用于 Bash（Linux/macOS）；`my-app` 可替换为新项目目录。仓库为私有仓库，执行前需有 GitHub 访问权限。
+以下命令适用于 Bash（Linux/macOS）；`my-app` 可替换为新项目目录。在线设计系统与组件展示：[W Design Demo（简体中文）](https://w-frontend.pages.dev/?lang=zh-CN) / [English](https://w-frontend.pages.dev/?lang=en)。
 
 ```bash
 git clone https://github.com/W-World-Labs/w-frontend.git
