@@ -8,6 +8,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/components.css';
 import './styles/styles-gallery.css';
+import './styles/product-modules.css';
 
 const queryClient = new QueryClient();
 const router = createRouter({
