@@ -11,7 +11,7 @@
 根仓库的 `.github/workflows/pages.yml` 在 `main` push 或手动触发时构建 `template/`（默认根路径 `base: '/'`），通过 Wrangler 将 `template/dist` 部署到 Cloudflare Pages 项目 `w-frontend`：
 
 - 在线地址：`https://w-frontend.pages.dev/`（默认简体中文，可通过 `https://w-frontend.pages.dev/?lang=zh-CN` 与 `https://w-frontend.pages.dev/?lang=en` 直达中英文 demo）。
-- 仓库需配置 `CLOUDFLARE_API_TOKEN`（Secret）与 `CLOUDFLARE_ACCOUNT_ID`（Variable 或 Secret），工作流使用 Node 24（读取 `template/.nvmrc`）。
+- 需配置 `CLOUDFLARE_API_TOKEN`（组织级或仓库级 Secret）；单账号 token 下 Wrangler 自动识别账号，多账号时可额外设置 `CLOUDFLARE_ACCOUNT_ID`（Variable 或 Secret）。工作流使用 Node 24（读取 `template/.nvmrc`）。
 - 若子项目需要部署在子路径（例如 GitHub Pages 项目站点 `/<repository-name>/`），构建时可设置 `VITE_BASE_PATH=/<repository-name>/`；Vite 会重写静态资源 URL，TanStack Router 会从 `import.meta.env.BASE_URL` 自动读取同一前缀。
 
 ## Cloudflare Workers Assets
