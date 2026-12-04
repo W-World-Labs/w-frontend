@@ -26,9 +26,11 @@ export function SegmentedControl<Key extends string>({
 
     switch (event.key) {
       case 'ArrowRight':
+      case 'ArrowDown':
         nextIndex = (currentIndex + 1) % items.length;
         break;
       case 'ArrowLeft':
+      case 'ArrowUp':
         nextIndex = (currentIndex - 1 + items.length) % items.length;
         break;
       case 'Home':
