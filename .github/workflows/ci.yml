@@ -3,7 +3,9 @@ name: Frontend baseline CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'devin/**'
 
 permissions:
   contents: read
