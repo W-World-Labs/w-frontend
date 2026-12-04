@@ -146,10 +146,12 @@ function InlineRichText({
   text,
   onSelectCitation,
   activeCitation,
+  validCitations,
 }: {
   text: string;
   onSelectCitation?: (index: number) => void;
   activeCitation: number | null;
+  validCitations?: Set<number>;
 }) {
   const tokens = parseInlineMarkdown(text);
   return (
@@ -165,6 +167,9 @@ function InlineRichText({
           );
         }
         if (tok.type === 'citation') {
+          if (validCitations && !validCitations.has(tok.index)) {
+            return <span key={idx}>[{tok.index}]</span>;
+          }
           const isActive = activeCitation === tok.index;
           return (
             <button
@@ -189,11 +194,13 @@ function MarkdownView({
   zh,
   activeCitation,
   onSelectCitation,
+  validCitations,
 }: {
   content: string;
   zh: boolean;
   activeCitation: number | null;
   onSelectCitation: (index: number) => void;
+  validCitations: Set<number>;
 }) {
   const blocks = parseMarkdownBlocks(content);
   const [copiedCodeIdx, setCopiedCodeIdx] = useState<number | null>(null);
@@ -208,6 +215,7 @@ function MarkdownView({
               <InlineRichText
                 activeCitation={activeCitation}
                 onSelectCitation={onSelectCitation}
+                validCitations={validCitations}
                 text={block.text}
               />
             </Tag>
@@ -251,6 +259,7 @@ function MarkdownView({
               <InlineRichText
                 activeCitation={activeCitation}
                 onSelectCitation={onSelectCitation}
+                validCitations={validCitations}
                 text={block.text}
               />
             </blockquote>
@@ -266,6 +275,7 @@ function MarkdownView({
                   <InlineRichText
                     activeCitation={activeCitation}
                     onSelectCitation={onSelectCitation}
+                    validCitations={validCitations}
                     text={item}
                   />
                 </li>
@@ -310,6 +320,7 @@ function MarkdownView({
             <InlineRichText
               activeCitation={activeCitation}
               onSelectCitation={onSelectCitation}
+              validCitations={validCitations}
               text={block.text}
             />
           </p>
@@ -432,8 +443,8 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
             ? `已结合附件 **${attached.map((a) => a.name).join('、')}** 完成分析 [1]。`
             : `Analyzed with attached **${attached.map((a) => a.name).join(', ')}** [1].`
           : zh
-            ? `已围绕「${promptText}」生成执行建议 [1]。`
-            : `Generated execution plan for "${promptText}" [1].`;
+            ? `已围绕「${promptText.replace(/\[(\d+)\]/g, '($1)')}」生成执行建议 [1]。`
+            : `Generated execution plan for "${promptText.replace(/\[(\d+)\]/g, '($1)')}" [1].`;
 
       const replyContent = [
         zh ? '### 建议执行步骤' : '### Recommended Actions',
@@ -740,7 +751,14 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                   {msg.role === 'assistant' ? (
                     <MarkdownView
                       activeCitation={activeCite}
-                      content={msg.content}
+                      content={
+                        typeof msg.content === 'string'
+                          ? msg.content
+                          : msg.content[locale]
+                      }
+                      validCitations={
+                        new Set((msg.citations ?? []).map((c) => c.index))
+                      }
                       onSelectCitation={(index) => {
                         setActiveCitationByMsg((p) => ({
                           ...p,
