@@ -8,6 +8,7 @@ const headerCopy = {
   'zh-CN': {
     navLabel: '主导航',
     routes: {
+      modules: '产品模块',
       styles: '风格对比',
       admin: '后台面板',
       settings: '系统设置',
@@ -19,6 +20,7 @@ const headerCopy = {
   en: {
     navLabel: 'Primary navigation',
     routes: {
+      modules: 'Modules',
       styles: 'Style Lab',
       admin: 'Admin Console',
       settings: 'Settings',
@@ -43,6 +45,7 @@ export function SiteHeader() {
   const localeTargetLabel = getLocaleTargetLabel(locale);
 
   const navItems = [
+    { to: '/modules' as const, label: copy.routes.modules },
     { to: '/styles' as const, label: copy.routes.styles },
     { to: '/admin' as const, label: copy.routes.admin },
     { to: '/settings' as const, label: copy.routes.settings },

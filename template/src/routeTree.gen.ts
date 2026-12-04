@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StylesRouteImport } from './routes/styles'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesRoute = ModulesRouteImport.update({
+  id: '/modules',
+  path: '/modules',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -38,12 +44,14 @@ const StylesRoute = StylesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/modules': typeof ModulesRoute
   '/settings': typeof SettingsRoute
   '/styles': typeof StylesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/modules': typeof ModulesRoute
   '/settings': typeof SettingsRoute
   '/styles': typeof StylesRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/modules': typeof ModulesRoute
   '/settings': typeof SettingsRoute
   '/styles': typeof StylesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/settings' | '/styles'
+  fullPaths: '/' | '/admin' | '/modules' | '/settings' | '/styles'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/settings' | '/styles'
-  id: '__root__' | '/' | '/admin' | '/settings' | '/styles'
+  to: '/' | '/admin' | '/modules' | '/settings' | '/styles'
+  id: '__root__' | '/' | '/admin' | '/modules' | '/settings' | '/styles'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  ModulesRoute: typeof ModulesRoute
   SettingsRoute: typeof SettingsRoute
   StylesRoute: typeof StylesRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules': {
+      id: '/modules'
+      path: '/modules'
+      fullPath: '/modules'
+      preLoaderRoute: typeof ModulesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  ModulesRoute: ModulesRoute,
   SettingsRoute: SettingsRoute,
   StylesRoute: StylesRoute,
 }
