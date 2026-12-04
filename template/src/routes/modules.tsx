@@ -249,6 +249,7 @@ export function ProductModulesPage() {
   const [feather, setFeather] = useState(12);
   const [gain, setGain] = useState(85);
   const [exportFmt, setExportFmt] = useState<'PNG' | 'WebP' | 'WAV'>('PNG');
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
 
   // 06 Auth & Command Palette state
   const [authMethod, setAuthMethod] = useState<'passkey' | 'email'>('passkey');
@@ -988,19 +989,52 @@ export function ProductModulesPage() {
                   />
                 </label>
 
-                <button
-                  className="pm-btn pm-btn--primary"
-                  onClick={() => {
-                    setThreshold(42);
-                    setFeather(12);
-                    setGain(85);
-                  }}
-                  type="button"
-                >
-                  {zh
-                    ? `重置并导出 ${exportFmt}`
-                    : `Reset & Export ${exportFmt}`}
-                </button>
+                <div className="pm-composer__row">
+                  <button
+                    className="pm-btn"
+                    onClick={() => {
+                      setThreshold(42);
+                      setFeather(12);
+                      setGain(85);
+                      setExportStatus(null);
+                    }}
+                    type="button"
+                  >
+                    {zh ? '重置参数' : 'Reset'}
+                  </button>
+                  <button
+                    className="pm-btn pm-btn--primary"
+                    onClick={() => {
+                      const payload = JSON.stringify(
+                        { format: exportFmt, threshold, feather, gain },
+                        null,
+                        2,
+                      );
+                      const blob = new Blob([payload], {
+                        type: 'application/json',
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `w-studio-${exportFmt.toLowerCase()}.preset.json`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      setExportStatus(
+                        zh
+                          ? `已导出 ${exportFmt} 参数预设`
+                          : `Exported ${exportFmt} preset`,
+                      );
+                    }}
+                    type="button"
+                  >
+                    {zh ? `导出 ${exportFmt} 预设` : `Export ${exportFmt}`}
+                  </button>
+                </div>
+                {exportStatus && (
+                  <span className="pm-badge pm-badge--ok" role="status">
+                    {exportStatus}
+                  </span>
+                )}
               </aside>
             </div>
           </section>
