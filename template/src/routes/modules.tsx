@@ -417,7 +417,12 @@ export function ProductModulesPage() {
                         {msg.role === 'assistant' && (
                           <button
                             className="pm-btn"
-                            onClick={() => setCopiedId(msg.id)}
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(msg.text)
+                                .then(() => setCopiedId(msg.id))
+                                .catch(() => setCopiedId(null));
+                            }}
                             type="button"
                           >
                             {copiedId === msg.id
