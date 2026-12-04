@@ -22,6 +22,13 @@ export interface ChatCitation {
   snippet: LocalizedText;
 }
 
+export interface ChatToolCall {
+  name: string;
+  args: string;
+  latencyMs: number;
+  result: LocalizedText;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -29,6 +36,8 @@ export interface ChatMessage {
   attachments?: ChatAttachment[];
   citations?: ChatCitation[];
   thinkingSteps?: LocalizedText[];
+  toolCalls?: ChatToolCall[];
+  stopped?: boolean;
   model?: string;
 }
 
@@ -64,6 +73,27 @@ const initialThreads: ChatThread[] = [
         id: 'm-2',
         role: 'assistant',
         model: 'GPT-5',
+        toolCalls: [
+          {
+            name: 'read_csv',
+            args: 'file="edge-baseline.csv", cols=["p99","err_budget"]',
+            latencyMs: 38,
+            result: {
+              'zh-CN': '200 OK · 142 行，P99=21.4ms，可用率 99.97%',
+              en: '200 OK · 142 rows, P99=21.4ms, availability 99.97%',
+            },
+          },
+          {
+            name: 'kb_search',
+            args: 'query="canary rollback", top_k=2',
+            latencyMs: 54,
+            result: {
+              'zh-CN':
+                '命中 docs/baseline.md §4.2 与 deploy/edge-runbook.md §2.1',
+              en: 'Matched docs/baseline.md §4.2 and deploy/edge-runbook.md §2.1',
+            },
+          },
+        ],
         thinkingSteps: [
           {
             'zh-CN': '解析 edge-baseline.csv（P99=21.4ms，错误预算 99.97%）',
@@ -420,6 +450,12 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
     null,
   );
   const [streamingStep, setStreamingStep] = useState(0);
+  const [streamPreview, setStreamPreview] = useState('');
+  const [deepThink, setDeepThink] = useState(true);
+  const [webRefs, setWebRefs] = useState(true);
+  const [threadQuery, setThreadQuery] = useState('');
+  const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState('');
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [feedbackByMsg, setFeedbackByMsg] = useState<
     Record<string, 'up' | 'down' | null>
@@ -492,8 +528,26 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
 
   const stopGenerating = () => {
     clearPendingTimers();
+    if (streamingThreadId && streamPreview.trim()) {
+      seqRef.current += 1;
+      const partialMsg: ChatMessage = {
+        id: `m-${seqRef.current}`,
+        role: 'assistant',
+        model,
+        stopped: true,
+        content: streamPreview,
+      };
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === streamingThreadId
+            ? { ...t, messages: [...t.messages, partialMsg] }
+            : t,
+        ),
+      );
+    }
     setStreamingThreadId(null);
     setStreamingStep(0);
+    setStreamPreview('');
   };
 
   const scheduleAssistantReply = (
@@ -504,8 +558,15 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
     clearPendingTimers();
     setStreamingThreadId(targetThreadId);
     setStreamingStep(1);
+    const partialText = zh
+      ? '### 建议执行步骤\n正在汇总上下文与发布门禁约束...'
+      : '### Recommended Actions\nSynthesizing thread context and release gates...';
+    setStreamPreview('');
 
-    const t1 = window.setTimeout(() => setStreamingStep(2), 450);
+    const t1 = window.setTimeout(() => {
+      setStreamingStep(2);
+      setStreamPreview(partialText);
+    }, 380);
     const t2 = window.setTimeout(() => {
       seqRef.current += 1;
       const replyId = `m-${seqRef.current}`;
@@ -538,36 +599,55 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
         id: replyId,
         role: 'assistant',
         model,
-        thinkingSteps: zh
+        toolCalls: webRefs
           ? [
-              `读取上下文与 ${attached.length} 个附件`,
-              '检索设计基线与发布规范 [1][2]',
-              '整理 Markdown 结论与代码片段',
+              {
+                name: 'kb_search',
+                args: 'scope="baseline,monitoring", top_k=2',
+                latencyMs: 41,
+                result: {
+                  'zh-CN': '返回 2 条高置信度参考片段',
+                  en: 'Returned 2 high-confidence reference chunks',
+                },
+              },
             ]
-          : [
-              `Read thread context & ${attached.length} attachment(s)`,
-              'Cross-checked baseline & rollout specs [1][2]',
-              'Formatted Markdown summary and snippet',
-            ],
+          : undefined,
+        thinkingSteps: deepThink
+          ? zh
+            ? [
+                `读取上下文与 ${attached.length} 个附件`,
+                '检索设计基线与发布规范 [1][2]',
+                '整理 Markdown 结论与代码片段',
+              ]
+            : [
+                `Read thread context & ${attached.length} attachment(s)`,
+                'Cross-checked baseline & rollout specs [1][2]',
+                'Formatted Markdown summary and snippet',
+              ]
+          : undefined,
         content: replyContent,
-        citations: [
-          {
-            index: 1,
-            title: zh ? '工程基线验证规范' : 'Frontend Baseline Verification',
-            source: 'docs/baseline.md §5',
-            snippet: zh
-              ? '合并前必须通过 lint、typecheck、Vitest 与生产构建检查。'
-              : 'All PRs must pass lint, typecheck, Vitest, and production build checks.',
-          },
-          {
-            index: 2,
-            title: zh ? '边缘发布监控指标' : 'Edge Release Telemetry',
-            source: 'deploy/monitoring.md §1.4',
-            snippet: zh
-              ? '灰度阶段核心指标为 P99 < 30ms 与 5xx < 0.05%。'
-              : 'Canary gates enforce P99 < 30ms and 5xx < 0.05%.',
-          },
-        ],
+        citations: webRefs
+          ? [
+              {
+                index: 1,
+                title: zh
+                  ? '工程基线验证规范'
+                  : 'Frontend Baseline Verification',
+                source: 'docs/baseline.md §5',
+                snippet: zh
+                  ? '合并前必须通过 lint、typecheck、Vitest 与生产构建检查。'
+                  : 'All PRs must pass lint, typecheck, Vitest, and production build checks.',
+              },
+              {
+                index: 2,
+                title: zh ? '边缘发布监控指标' : 'Edge Release Telemetry',
+                source: 'deploy/monitoring.md §1.4',
+                snippet: zh
+                  ? '灰度阶段核心指标为 P99 < 30ms 与 5xx < 0.05%。'
+                  : 'Canary gates enforce P99 < 30ms and 5xx < 0.05%.',
+              },
+            ]
+          : undefined,
       };
 
       setThreads((prev) =>
@@ -580,6 +660,7 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
       setOpenRefsByMsg((prev) => ({ ...prev, [replyId]: true }));
       setStreamingThreadId(null);
       setStreamingStep(0);
+      setStreamPreview('');
     }, 950);
 
     timersRef.current = [t1, t2];
@@ -687,20 +768,33 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
           >
             {zh ? '+ 新建对话' : '+ New chat'}
           </button>
-          {threads.map((t) => (
-            <button
-              aria-pressed={activeThread.id === t.id}
-              className="pm-thread-btn"
-              key={t.id}
-              onClick={() => setActiveThreadId(t.id)}
-              type="button"
-            >
-              <strong>{t.title[locale]}</strong>
-              <span>
-                {t.messages.length} {zh ? '条消息' : 'msgs'} · {t.updated}
-              </span>
-            </button>
-          ))}
+          <input
+            aria-label={zh ? '搜索对话' : 'Search threads'}
+            className="pm-input"
+            onChange={(e) => setThreadQuery(e.target.value)}
+            placeholder={zh ? '搜索对话...' : 'Filter threads...'}
+            value={threadQuery}
+          />
+          {threads
+            .filter((t) =>
+              t.title[locale]
+                .toLowerCase()
+                .includes(threadQuery.trim().toLowerCase()),
+            )
+            .map((t) => (
+              <button
+                aria-pressed={activeThread.id === t.id}
+                className="pm-thread-btn"
+                key={t.id}
+                onClick={() => setActiveThreadId(t.id)}
+                type="button"
+              >
+                <strong>{t.title[locale]}</strong>
+                <span>
+                  {t.messages.length} {zh ? '条消息' : 'msgs'} · {t.updated}
+                </span>
+              </button>
+            ))}
         </aside>
 
         <div className="pm-chat-main">
@@ -733,6 +827,18 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                           : 'You'
                         : (msg.model ?? model)}
                     </span>
+                    {msg.role === 'user' && (
+                      <button
+                        className="pm-btn"
+                        onClick={() => {
+                          setEditingMsgId(msg.id);
+                          setEditingText(resolveText(msg.content, locale));
+                        }}
+                        type="button"
+                      >
+                        {zh ? '编辑' : 'Edit'}
+                      </button>
+                    )}
                     {msg.role === 'assistant' && (
                       <div className="pm-pill-group">
                         <button
@@ -805,6 +911,33 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                     </div>
                   )}
 
+                  {msg.toolCalls && msg.toolCalls.length > 0 && (
+                    <div className="pm-tool-list">
+                      {msg.toolCalls.map((tc, tIdx) => (
+                        <details className="pm-tool-card" key={tIdx}>
+                          <summary>
+                            <code>{tc.name}</code>
+                            <span className="pm-badge pm-badge--ok tabular-nums">
+                              {tc.latencyMs}ms
+                            </span>
+                          </summary>
+                          <div className="pm-tool-card__body">
+                            <code>{tc.args}</code>
+                            <span>{resolveText(tc.result, locale)}</span>
+                          </div>
+                        </details>
+                      ))}
+                    </div>
+                  )}
+
+                  {msg.stopped && (
+                    <span className="pm-badge pm-badge--warn">
+                      {zh
+                        ? '已中止生成（保留部分内容）'
+                        : 'Generation stopped (partial)'}
+                    </span>
+                  )}
+
                   {msg.thinkingSteps && msg.thinkingSteps.length > 0 && (
                     <details className="pm-thinking">
                       <summary>
@@ -840,6 +973,45 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                       }}
                       zh={zh}
                     />
+                  ) : editingMsgId === msg.id ? (
+                    <div className="pm-composer__row">
+                      <input
+                        aria-label={zh ? '编辑消息' : 'Edit message'}
+                        className="pm-input"
+                        onChange={(e) => setEditingText(e.target.value)}
+                        value={editingText}
+                      />
+                      <button
+                        className="pm-btn"
+                        onClick={() => {
+                          const next = editingText.trim();
+                          if (!next) return;
+                          setThreads((prev) =>
+                            prev.map((t) =>
+                              t.id === activeThread.id
+                                ? {
+                                    ...t,
+                                    messages: t.messages.map((m) =>
+                                      m.id === msg.id
+                                        ? { ...m, content: next }
+                                        : m,
+                                    ),
+                                  }
+                                : t,
+                            ),
+                          );
+                          setEditingMsgId(null);
+                          scheduleAssistantReply(
+                            activeThread.id,
+                            next,
+                            msg.attachments ?? [],
+                          );
+                        }}
+                        type="button"
+                      >
+                        {zh ? '保存重发' : 'Save & Run'}
+                      </button>
+                    </div>
                   ) : (
                     <div>{resolveText(msg.content, locale)}</div>
                   )}
@@ -919,10 +1091,17 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                         : 'Streaming Markdown response & citations...'}
                   </span>
                 </div>
-                <div aria-hidden="true" className="pm-skeleton-lines">
-                  <span />
-                  <span />
-                </div>
+                {streamPreview ? (
+                  <p className="pm-stream-preview">
+                    {streamPreview}
+                    <span aria-hidden="true" className="pm-cursor" />
+                  </p>
+                ) : (
+                  <div aria-hidden="true" className="pm-skeleton-lines">
+                    <span />
+                    <span />
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -992,6 +1171,22 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
               >
                 {zh ? '+ 示例附件 (.md)' : '+ Sample (.md)'}
               </button>
+              <button
+                aria-pressed={deepThink}
+                className="pm-pill"
+                onClick={() => setDeepThink((v) => !v)}
+                type="button"
+              >
+                {zh ? '深度思考' : 'Deep Think'}
+              </button>
+              <button
+                aria-pressed={webRefs}
+                className="pm-pill"
+                onClick={() => setWebRefs((v) => !v)}
+                type="button"
+              >
+                {zh ? '引用检索' : 'Citations'}
+              </button>
               {[
                 zh ? '输出发布检查表' : 'Draft release table',
                 zh ? '生成回滚命令' : 'Generate rollback cmd',
@@ -1007,21 +1202,70 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
               ))}
             </div>
 
+            {currentDraft.startsWith('/') && (
+              <div className="pm-slash-menu" role="listbox">
+                {[
+                  {
+                    cmd: '/table',
+                    prompt: zh
+                      ? '输出阶段发布对照表'
+                      : 'Output rollout comparison table',
+                  },
+                  {
+                    cmd: '/code',
+                    prompt: zh
+                      ? '生成回滚 CLI 命令脚本'
+                      : 'Generate rollback CLI script',
+                  },
+                  {
+                    cmd: '/audit',
+                    prompt: zh
+                      ? '审查明暗主题对比度与无障碍'
+                      : 'Audit theme contrast & a11y',
+                  },
+                ].map((s) => (
+                  <button
+                    className="pm-pill"
+                    key={s.cmd}
+                    onClick={() =>
+                      setDraftsByThread((prev) => ({
+                        ...prev,
+                        [activeThread.id]: s.prompt,
+                      }))
+                    }
+                    type="button"
+                  >
+                    {s.cmd} · {s.prompt}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="pm-composer__row">
-              <input
+              <textarea
                 aria-label={zh ? '输入指令' : 'Prompt input'}
-                className="pm-input"
+                className="pm-input pm-textarea"
                 onChange={(e) =>
                   setDraftsByThread((prev) => ({
                     ...prev,
                     [activeThread.id]: e.target.value,
                   }))
                 }
+                onKeyDown={(e) => {
+                  if (
+                    e.key === 'Enter' &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
                 placeholder={
                   zh
-                    ? '输入指令，或拖拽文件到此处上传...'
-                    : 'Type a prompt, or drop files here to attach...'
+                    ? '输入指令（Enter 发送，Shift+Enter 换行，输入 / 唤出快捷指令）...'
+                    : 'Enter to send, Shift+Enter for newline, / for slash commands...'
                 }
+                rows={2}
                 value={currentDraft}
               />
               {isStreamingHere ? (

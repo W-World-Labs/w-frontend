@@ -931,3 +931,210 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- CHAT TOOL CALLS, TEXTAREA, STREAMING & SLASH MENU ---------- */
+.pm-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+  margin-bottom: var(--w-space-2);
+}
+
+.pm-tool-card {
+  padding: var(--w-space-2) var(--w-space-3);
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-md);
+  background: var(--w-color-surface);
+  font-size: var(--w-font-size-caption);
+}
+
+.pm-tool-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--w-space-2);
+  cursor: pointer;
+  font-family: var(--w-font-mono);
+}
+
+.pm-tool-card__body {
+  margin-top: var(--w-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-1);
+  color: var(--w-color-muted);
+}
+
+.pm-textarea {
+  resize: vertical;
+  min-height: 2.75rem;
+  font-family: var(--w-font-ui);
+}
+
+.pm-slash-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--w-space-2);
+  padding: var(--w-space-2);
+  border: 1px solid var(--w-color-accent);
+  border-radius: var(--w-radius-md);
+  background: var(--w-color-surface);
+}
+
+.pm-stream-preview {
+  margin: var(--w-space-2) 0 0;
+  font-size: var(--w-font-size-body);
+  white-space: pre-line;
+}
+
+.pm-cursor {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 1em;
+  margin-left: 0.25rem;
+  vertical-align: text-bottom;
+  background: var(--w-color-accent);
+  animation: pm-pulse 0.8s step-end infinite;
+}
+
+/* ---------- MULTI-AGENT WORKFLOW DAG ---------- */
+.pm-agent-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 21rem;
+  min-height: 30rem;
+}
+
+.pm-dag-canvas {
+  padding: var(--w-space-4);
+  border-right: 1px solid var(--w-color-border);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--w-space-3);
+  align-content: start;
+  background: var(--w-color-canvas);
+}
+
+.pm-dag-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-3);
+  min-width: 0;
+}
+
+.pm-dag-stage {
+  font-family: var(--w-font-mono);
+  font-size: var(--w-font-size-caption);
+  color: var(--w-color-muted);
+  text-transform: uppercase;
+}
+
+.pm-agent-node {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+  width: 100%;
+  padding: var(--w-space-3);
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-lg);
+  background: var(--w-color-surface);
+  color: var(--w-color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pm-agent-node[aria-pressed='true'] {
+  border-color: var(--w-color-accent);
+  box-shadow: var(--w-shadow-sm);
+}
+
+.pm-agent-node__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--w-font-size-caption);
+  color: var(--w-color-muted);
+}
+
+.pm-agent-node__tool {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--w-font-mono);
+  font-size: var(--w-font-size-caption);
+  color: var(--w-color-muted);
+}
+
+.pm-agent-inspector {
+  padding: var(--w-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-3);
+  min-width: 0;
+}
+
+.pm-handoffs {
+  margin-top: var(--w-space-2);
+  padding-top: var(--w-space-3);
+  border-top: 1px solid var(--w-color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+}
+
+.pm-handoff-row {
+  padding: var(--w-space-2) var(--w-space-3);
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-md);
+  background: var(--w-color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: var(--w-font-size-caption);
+}
+
+.pm-handoff-row span {
+  color: var(--w-color-muted);
+}
+
+/* ---------- KNOWLEDGE BASE GOVERNANCE ---------- */
+.pm-kb-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-3);
+}
+
+.pm-chunk-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+}
+
+.pm-card[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.pm-kb-test {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+  padding-top: var(--w-space-3);
+  border-top: 1px solid var(--w-color-border);
+}
+
+@media (max-width: 72rem) {
+  .pm-agent-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pm-dag-canvas {
+    border-right: 0;
+    border-bottom: 1px solid var(--w-color-border);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .pm-dag-canvas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

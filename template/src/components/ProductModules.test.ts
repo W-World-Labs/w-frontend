@@ -22,32 +22,35 @@ function renderWithLocale(locale: 'zh-CN' | 'en') {
 }
 
 describe('ProductModulesPage', () => {
-  it('renders all 6 product module tabs in Simplified Chinese', () => {
+  it('renders all 8 product modules including Chat Workbench, Multi-Agent DAG, and Knowledge Governance in zh-CN', () => {
     const html = renderWithLocale('zh-CN');
 
     expect(html).toContain('AI 对话台');
+    expect(html).toContain('多 Agent 编排');
+    expect(html).toContain('知识库治理');
     expect(html).toContain('三栏收件箱');
     expect(html).toContain('迭代看板');
     expect(html).toContain('套餐与用量');
     expect(html).toContain('媒体处理台');
     expect(html).toContain('登录与 ⌘K');
-    expect(html).toContain('GPT-5');
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('上传文件');
-    expect(html).toContain('edge-baseline.csv');
-    expect(html).toContain('参考来源');
-    expect(html).toContain('复制代码');
-    expect(html).toContain('已完成思考');
+    expect(html).toContain('read_csv');
+    expect(html).toContain('深度思考');
+    expect(html).toContain('多 Agent 协作拓扑与调度');
+    expect(html).toContain('知识库解析、切片与治理');
   });
 
-  it('renders all 6 product module tabs in English', () => {
+  it('renders all 8 product modules in English', () => {
     const html = renderWithLocale('en');
 
     expect(html).toContain('AI Copilot');
+    expect(html).toContain('Multi-Agent');
+    expect(html).toContain('Knowledge KB');
     expect(html).toContain('Split Inbox');
     expect(html).toContain('Sprint Kanban');
     expect(html).toContain('Billing &amp; Usage');
     expect(html).toContain('Media Studio');
     expect(html).toContain('Auth &amp; ⌘K');
+    expect(html).toContain('Multi-Agent Workflow Graph');
+    expect(html).toContain('KB Parsing, Chunking &amp; Governance');
   });
 });

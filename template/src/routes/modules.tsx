@@ -1,13 +1,23 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { AgentOrchestration } from '../components/AgentOrchestration';
 import { ChatWorkbench } from '../components/ChatWorkbench';
+import { KnowledgeGovernance } from '../components/KnowledgeGovernance';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/modules')({
   component: ProductModulesPage,
 });
 
-type ModuleId = 'copilot' | 'inbox' | 'kanban' | 'billing' | 'media' | 'auth';
+type ModuleId =
+  | 'copilot'
+  | 'agents'
+  | 'knowledge'
+  | 'inbox'
+  | 'kanban'
+  | 'billing'
+  | 'media'
+  | 'auth';
 type KanbanCol = 'todo' | 'doing' | 'done';
 
 interface MailItem {
@@ -57,7 +67,7 @@ const moduleTabs: {
     idx: '05',
     label: { 'zh-CN': '媒体处理台', en: 'Media Studio' },
   },
-  { id: 'auth', idx: '06', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
+  { id: 'auth', idx: '08', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
 ];
 
 const initialMails: MailItem[] = [
@@ -294,6 +304,14 @@ export function ProductModulesPage() {
         {/* 01 AI COPILOT */}
         <div hidden={activeMod !== 'copilot'}>
           <ChatWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'agents'}>
+          <AgentOrchestration locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'knowledge'}>
+          <KnowledgeGovernance locale={locale} />
         </div>
 
         {/* 02 SPLIT INBOX */}
