@@ -1,0 +1,100 @@
+import { Link, useRouterState } from '@tanstack/react-router';
+import { getLocaleTargetLabel } from '../lib/preferences';
+import { usePreferences } from '../lib/usePreferences';
+import { Button } from './Button';
+import { Icon } from './Icon';
+
+const headerCopy = {
+  'zh-CN': {
+    navLabel: '主导航',
+    routes: {
+      home: '设计语言',
+      admin: '后台面板',
+      settings: '系统设置',
+    },
+    themeSwitchTo: '切换到',
+    themeNames: { light: '浅色', dark: '深色' },
+  },
+  en: {
+    navLabel: 'Primary navigation',
+    routes: {
+      home: 'Design System',
+      admin: 'Admin Console',
+      settings: 'Settings',
+    },
+    themeSwitchTo: 'Switch to',
+    themeNames: { light: 'Light', dark: 'Dark' },
+  },
+} as const;
+
+export function SiteHeader() {
+  const { theme, locale, toggleTheme, toggleLocale } = usePreferences();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const copy = headerCopy[locale];
+  const localeTargetLabel = getLocaleTargetLabel(locale);
+
+  const navItems = [
+    { to: '/' as const, label: copy.routes.home },
+    { to: '/admin' as const, label: copy.routes.admin },
+    { to: '/settings' as const, label: copy.routes.settings },
+  ];
+
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link aria-label="W Frontend" className="brand" to="/">
+          <span aria-hidden="true" className="brand__mark">
+            W
+          </span>
+          <span className="brand__name">Frontend</span>
+          <span className="brand__tag">v1</span>
+        </Link>
+
+        <nav aria-label={copy.navLabel} className="site-nav">
+          {navItems.map((item) => {
+            const active =
+              item.to === '/'
+                ? pathname === '/' || pathname === ''
+                : pathname.startsWith(item.to);
+
+            return (
+              <Link
+                aria-current={active ? 'page' : undefined}
+                className={active ? 'site-nav__link--active' : undefined}
+                key={item.to}
+                to={item.to}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="site-tools">
+          <Button
+            aria-label={`${copy.themeSwitchTo} ${copy.themeNames[theme === 'light' ? 'dark' : 'light']}`}
+            aria-pressed={theme === 'dark'}
+            className="tool-button"
+            onClick={toggleTheme}
+            size="sm"
+            variant="secondary"
+          >
+            <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+            <span>{copy.themeNames[theme === 'light' ? 'dark' : 'light']}</span>
+          </Button>
+          <Button
+            aria-label={localeTargetLabel}
+            className="tool-button locale-button"
+            onClick={toggleLocale}
+            size="sm"
+            variant="secondary"
+          >
+            {localeTargetLabel}
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

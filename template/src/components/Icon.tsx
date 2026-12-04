@@ -1,23 +1,38 @@
 import type { ReactNode } from 'react';
 
 export type IconName =
+  | 'activity'
   | 'arrow'
+  | 'bell'
   | 'check'
   | 'copy'
   | 'folder'
   | 'info'
+  | 'key'
   | 'layers'
+  | 'layout'
   | 'moon'
   | 'plus'
   | 'search'
+  | 'server'
+  | 'settings'
+  | 'shield'
   | 'sliders'
   | 'sparkles'
   | 'star'
   | 'sun'
+  | 'users'
   | 'x';
 
 const glyphs: Record<IconName, ReactNode> = {
+  activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  bell: (
+    <>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </>
+  ),
   check: <path d="m5 12 4.5 4.5L19 7" />,
   copy: (
     <>
@@ -34,11 +49,23 @@ const glyphs: Record<IconName, ReactNode> = {
       <path d="M12 11v5m0-8h.01" />
     </>
   ),
+  key: (
+    <>
+      <circle cx="7.5" cy="15.5" r="4.5" />
+      <path d="m11 12 9-9m-3 3 2 2m-5 1 2 2" />
+    </>
+  ),
   layers: (
     <>
       <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
       <path d="m3 12 9 4.5 9-4.5" />
       <path d="m3 16.5 9 4.5 9-4.5" />
+    </>
+  ),
+  layout: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16M3 10h6" />
     </>
   ),
   moon: <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" />,
@@ -49,6 +76,20 @@ const glyphs: Record<IconName, ReactNode> = {
       <path d="m20 20-4.2-4.2" />
     </>
   ),
+  server: (
+    <>
+      <rect x="3" y="4" width="18" height="6" rx="2" />
+      <rect x="3" y="14" width="18" height="6" rx="2" />
+      <path d="M7 7h.01M7 17h.01" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </>
+  ),
+  shield: <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" />,
   sliders: (
     <>
       <path d="M4 6h16M4 12h16M4 18h16" />
@@ -67,6 +108,13 @@ const glyphs: Record<IconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2.5v2m0 15v2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4M2.5 12h2m15 0h2M5.3 18.7l1.4-1.4m10.6-10.6 1.4-1.4" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
   x: <path d="M6 6l12 12M18 6 6 18" />,
