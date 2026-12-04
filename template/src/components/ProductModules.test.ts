@@ -22,27 +22,51 @@ function renderWithLocale(locale: 'zh-CN' | 'en') {
 }
 
 describe('ProductModulesPage', () => {
-  it('renders all 6 product module tabs in Simplified Chinese', () => {
+  it('renders all 8 product modules including Chat Workbench, Multi-Agent DAG, and Knowledge Governance in zh-CN', () => {
     const html = renderWithLocale('zh-CN');
 
     expect(html).toContain('AI 对话台');
+    expect(html).toContain('多 Agent 编排');
+    expect(html).toContain('知识库治理');
+    expect(html).toContain('多模态标注');
+    expect(html).toContain('RSI 自提升闭环');
+    expect(html).toContain('多模态数据标注与质检台');
+    expect(html).toContain('RSI 自主迭代与评测门禁闭环');
+    expect(html).toContain('Prompt 评测台');
+    expect(html).toContain('模型路由观测');
+    expect(html).toContain('Prompt 调试与双模型评测对比');
+    expect(html).toContain('模型路由网关与 Trace 瀑布观测');
     expect(html).toContain('三栏收件箱');
     expect(html).toContain('迭代看板');
     expect(html).toContain('套餐与用量');
     expect(html).toContain('媒体处理台');
     expect(html).toContain('登录与 ⌘K');
-    expect(html).toContain('GPT-5');
-    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('read_csv');
+    expect(html).toContain('深度思考');
+    expect(html).toContain('多 Agent 协作拓扑与调度');
+    expect(html).toContain('知识库解析、切片与治理');
   });
 
-  it('renders all 6 product module tabs in English', () => {
+  it('renders all 8 product modules in English', () => {
     const html = renderWithLocale('en');
 
     expect(html).toContain('AI Copilot');
+    expect(html).toContain('Multi-Agent');
+    expect(html).toContain('Knowledge KB');
+    expect(html).toContain('Multimodal QA');
+    expect(html).toContain('RSI Eval Loop');
+    expect(html).toContain('Multimodal Annotation &amp; QA Studio');
+    expect(html).toContain('RSI Self-Improvement &amp; Eval Gate Loop');
+    expect(html).toContain('Eval Arena');
+    expect(html).toContain('LLM Gateway');
+    expect(html).toContain('Prompt Studio &amp; Model Eval Arena');
+    expect(html).toContain('LLM Routing Gateway &amp; Trace Waterfall');
     expect(html).toContain('Split Inbox');
     expect(html).toContain('Sprint Kanban');
     expect(html).toContain('Billing &amp; Usage');
     expect(html).toContain('Media Studio');
     expect(html).toContain('Auth &amp; ⌘K');
+    expect(html).toContain('Multi-Agent Workflow Graph');
+    expect(html).toContain('KB Parsing, Chunking &amp; Governance');
   });
 });
