@@ -482,7 +482,7 @@ function AdminConsolePage() {
                       hideLabel
                       id="admin-service-search"
                       label={copy.searchServices}
-                      leadingIcon="search"
+                      leadingIcon={<Icon name="search" />}
                       onChange={(e) => setServiceQuery(e.target.value)}
                       placeholder={copy.searchServices}
                       value={serviceQuery}
