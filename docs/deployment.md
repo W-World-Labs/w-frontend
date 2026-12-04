@@ -6,13 +6,13 @@
 
 适合无需自定义 Worker 运行时的静态 SPA。模板 build 输出 `dist/`；Cloudflare Pages 的构建命令为 `npm ci && npm run build`，产物目录 `dist`。正式环境应通过仓库 CI/受控部署流程发布，并配置 SPA history fallback 与安全响应头。图片/文件上传、CSP、缓存等产品策略需单独审查。
 
-## GitHub Pages（w-frontend 展示 demo）
+## Cloudflare Pages（w-frontend 展示 demo）
 
-根仓库的 `.github/workflows/pages.yml` 在 `main` push 或手动触发时构建 `template/`，以 Pages artifact 上传并部署到 `https://w-world-labs.github.io/w-frontend/`（默认简体中文，可通过 `?lang=zh-CN` 与 `?lang=en` 直达中英文 demo）。工作流使用 Node 24（读取 `template/.nvmrc`）；仓库 Settings → Pages → Build and deployment 的 Source 必须设为 **GitHub Actions**，并允许 GitHub Actions 运行。自定义 workflow 的结构遵循 [GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)：构建 job 上传 Pages artifact，部署 job 依赖构建并仅获得 `pages: write` 与 `id-token: write` 所需权限。
+根仓库的 `.github/workflows/pages.yml` 在 `main` push 或手动触发时构建 `template/`（默认根路径 `base: '/'`），通过 Wrangler 将 `template/dist` 部署到 Cloudflare Pages 项目 `w-frontend`：
 
-仓库项目站点的构建设置 `VITE_BASE_PATH=/w-frontend/`；Vite 使用它重写静态资源 URL，TanStack Router 从 `import.meta.env.BASE_URL` 读取同一个前缀并移除尾部斜线。未设置此环境变量时，模板默认 `base: '/'`，本地开发与根路径部署保持不变。
-
-初始化新项目时，在 Pages build workflow 里将 `VITE_BASE_PATH` 设置为 `/<repository-name>/`（例如 `/my-app/`）；`setup-node` 继续读取项目 `.nvmrc`，上传其 build 输出目录。组织/用户站点、根域名或自托管在域名根路径运行时使用 `/`。应用使用客户端 history 路由时，还需确认目标 Pages 托管提供合适的 SPA fallback；不要假定所有自定义 Pages 路径都支持服务器回退。
+- 在线地址：`https://w-frontend.pages.dev/`（默认简体中文，可通过 `https://w-frontend.pages.dev/?lang=zh-CN` 与 `https://w-frontend.pages.dev/?lang=en` 直达中英文 demo）。
+- 仓库需配置 `CLOUDFLARE_API_TOKEN`（Secret）与 `CLOUDFLARE_ACCOUNT_ID`（Variable 或 Secret），工作流使用 Node 24（读取 `template/.nvmrc`）。
+- 若子项目需要部署在子路径（例如 GitHub Pages 项目站点 `/<repository-name>/`），构建时可设置 `VITE_BASE_PATH=/<repository-name>/`；Vite 会重写静态资源 URL，TanStack Router 会从 `import.meta.env.BASE_URL` 自动读取同一前缀。
 
 ## Cloudflare Workers Assets
 
