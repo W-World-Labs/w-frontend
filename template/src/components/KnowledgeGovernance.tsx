@@ -147,7 +147,7 @@ export function KnowledgeGovernance({ locale }: { locale: Locale }) {
   const addUploadedDoc = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const f = files[0];
-    let rawContent = '';
+    let rawContent: string;
     try {
       rawContent = (await f.text()).trim();
     } catch {

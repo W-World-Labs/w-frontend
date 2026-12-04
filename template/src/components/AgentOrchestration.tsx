@@ -186,6 +186,10 @@ export function AgentOrchestration({ locale }: { locale: Locale }) {
     return () => window.clearTimeout(timer);
   }, [isSimulating, nodes]);
 
+  const selected = nodes.find((n) => n.id === selectedId) ?? nodes[0];
+  const totalTokens = nodes.reduce((sum, n) => sum + n.tokens, 0);
+  const doneCount = nodes.filter((n) => n.status === 'done').length;
+
   const runSimulation = () => {
     setNodes((prev) =>
       prev.map((n) => ({
