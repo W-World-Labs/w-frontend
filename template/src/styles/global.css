@@ -1,0 +1,73 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--w-color-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: var(--w-layout-min);
+  min-height: 100vh;
+  margin: 0;
+  background: var(--w-color-canvas);
+  color: var(--w-color-text);
+  font-family: var(--w-font-ui);
+  font-size: var(--w-font-size-body);
+  font-weight: var(--w-font-weight-regular);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  line-height: var(--w-line-height-body);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+a {
+  color: var(--w-color-accent);
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--w-font-mono);
+}
+
+:focus-visible {
+  outline: var(--w-focus-ring-width) solid var(--w-color-accent);
+  outline-offset: var(--w-focus-ring-offset);
+}
+
+::selection {
+  background: var(--w-color-accent-soft);
+  color: var(--w-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

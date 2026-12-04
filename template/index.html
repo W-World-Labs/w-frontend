@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN" data-w-theme="light" data-w-locale="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="W Design 统一设计语言与前端组件展示" />
+    <title
+      data-w-title-zh-cn="W Design — 设计语言"
+      data-w-title-en="W Design — Design Language"
+    >
+      W Design — 设计语言
+    </title>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const titleElement = document.querySelector('title');
+        const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)')
+          ?.matches
+          ? 'dark'
+          : 'light';
+
+        root.dataset.wTheme = systemTheme;
+        root.dataset.wLocale = 'zh-CN';
+        root.lang = 'zh-CN';
+
+        let savedLocale = null;
+        try {
+          const savedTheme = localStorage.getItem('w-frontend:theme');
+          savedLocale = localStorage.getItem('w-frontend:locale');
+
+          if (savedTheme === 'light' || savedTheme === 'dark') {
+            root.dataset.wTheme = savedTheme;
+          }
+        } catch {
+          root.dataset.wTheme = systemTheme;
+        }
+
+        const langParam =
+          typeof URLSearchParams === 'function' && window.location?.search
+            ? new URLSearchParams(window.location.search).get('lang')
+            : null;
+
+        if (langParam === 'zh-CN' || langParam === 'zh') {
+          root.dataset.wLocale = 'zh-CN';
+          root.lang = 'zh-CN';
+        } else if (langParam === 'en') {
+          root.dataset.wLocale = 'en';
+          root.lang = 'en';
+        } else if (savedLocale === 'zh-CN' || savedLocale === 'en') {
+          root.dataset.wLocale = savedLocale;
+          root.lang = savedLocale;
+        }
+
+        const localizedTitle =
+          root.dataset.wLocale === 'en'
+            ? titleElement?.dataset.wTitleEn
+            : titleElement?.dataset.wTitleZhCn;
+
+        if (localizedTitle) {
+          document.title = localizedTitle;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
