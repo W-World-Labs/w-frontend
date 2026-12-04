@@ -7,6 +7,7 @@ export type ProjectNameError =
 
 export type ProjectRecord = {
   id: number;
+  code: string;
   name: string;
   description: ProjectDescription;
   status: ProjectStatus;
@@ -14,6 +15,16 @@ export type ProjectRecord = {
   starred: boolean;
   recent: boolean;
 };
+
+const statusCycle: Record<ProjectStatus, ProjectStatus> = {
+  draft: 'review',
+  review: 'active',
+  active: 'draft',
+};
+
+export function nextProjectStatus(status: ProjectStatus): ProjectStatus {
+  return statusCycle[status];
+}
 
 export function filterProjects(
   projects: readonly ProjectRecord[],
@@ -27,7 +38,9 @@ export function filterProjects(
       view === 'all' ||
       (view === 'recent' && project.recent) ||
       (view === 'starred' && project.starred);
-    const matchesQuery = project.name.toLowerCase().includes(normalizedQuery);
+    const matchesQuery =
+      project.name.toLowerCase().includes(normalizedQuery) ||
+      project.code.toLowerCase().includes(normalizedQuery);
 
     return matchesView && matchesQuery;
   });

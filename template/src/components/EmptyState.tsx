@@ -1,6 +1,8 @@
 import { Button } from './Button';
+import { Icon, type IconName } from './Icon';
 
 type EmptyStateProps = {
+  icon?: IconName;
   title: string;
   description: string;
   actionLabel?: string;
@@ -8,6 +10,7 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({
+  icon = 'folder',
   title,
   description,
   actionLabel,
@@ -15,10 +18,13 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="empty-state" role="status">
+      <span aria-hidden="true" className="empty-state__icon">
+        <Icon name={icon} />
+      </span>
       <h3>{title}</h3>
       <p>{description}</p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} variant="secondary">
+        <Button onClick={onAction} size="sm" variant="secondary">
           {actionLabel}
         </Button>
       )}

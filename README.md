@@ -53,6 +53,7 @@ npm run build
 
 - [工程基线与选型理由](docs/baseline.md)
 - [设计语言规范](docs/design-language.md)
+- [应用空间与面板规范](docs/ui-patterns.md)
 - [目录与命名约定](docs/project-structure.md)
 - [部署目标指引](docs/deployment.md)
 - [非 React 例外与变更流程](docs/exceptions.md)

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterProjects,
+  nextProjectStatus,
   validateProjectName,
   type ProjectRecord,
 } from './workspace';
@@ -8,6 +9,7 @@ import {
 const projects: ProjectRecord[] = [
   {
     id: 1,
+    code: 'WDS-01',
     name: 'W Design System',
     description: 'design',
     status: 'active',
@@ -17,6 +19,7 @@ const projects: ProjectRecord[] = [
   },
   {
     id: 2,
+    code: 'WCP-02',
     name: 'Customer Portal',
     description: 'portal',
     status: 'review',
@@ -26,6 +29,7 @@ const projects: ProjectRecord[] = [
   },
   {
     id: 3,
+    code: 'WFN-03',
     name: 'Field Notes',
     description: 'notes',
     status: 'draft',
@@ -36,7 +40,7 @@ const projects: ProjectRecord[] = [
 ];
 
 describe('filterProjects', () => {
-  it('filters views and case-insensitive project names', () => {
+  it('filters views and case-insensitive project names or codes', () => {
     expect(filterProjects(projects, 'all', '')).toHaveLength(3);
     expect(filterProjects(projects, 'recent', '').map(({ id }) => id)).toEqual([
       1, 2,
@@ -47,6 +51,17 @@ describe('filterProjects', () => {
     expect(
       filterProjects(projects, 'all', 'customer').map(({ id }) => id),
     ).toEqual([2]);
+    expect(
+      filterProjects(projects, 'all', 'wfn-03').map(({ id }) => id),
+    ).toEqual([3]);
+  });
+});
+
+describe('nextProjectStatus', () => {
+  it('cycles draft -> review -> active -> draft', () => {
+    expect(nextProjectStatus('draft')).toBe('review');
+    expect(nextProjectStatus('review')).toBe('active');
+    expect(nextProjectStatus('active')).toBe('draft');
   });
 });
 

@@ -1,10 +1,15 @@
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
   background: var(--w-color-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -16,11 +21,24 @@ body {
   font-family: var(--w-font-ui);
   font-size: var(--w-font-size-body);
   font-weight: var(--w-font-weight-regular);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   line-height: var(--w-line-height-body);
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -30,6 +48,12 @@ button {
 
 a {
   color: var(--w-color-accent);
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--w-font-mono);
 }
 
 :focus-visible {

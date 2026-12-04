@@ -31,15 +31,18 @@ const palettes = {
 
 const textPairs = [
   ['--w-color-text', '--w-color-canvas'],
+  ['--w-color-text', '--w-color-surface-subtle'],
   ['--w-color-text', '--w-color-surface'],
   ['--w-color-text', '--w-color-surface-muted'],
   ['--w-color-text', '--w-color-surface-raised'],
   ['--w-color-text', '--w-color-accent-soft'],
   ['--w-color-muted', '--w-color-canvas'],
+  ['--w-color-muted', '--w-color-surface-subtle'],
   ['--w-color-muted', '--w-color-surface'],
   ['--w-color-muted', '--w-color-surface-muted'],
   ['--w-color-muted', '--w-color-surface-raised'],
   ['--w-color-accent', '--w-color-canvas'],
+  ['--w-color-accent', '--w-color-surface-subtle'],
   ['--w-color-accent', '--w-color-surface'],
   ['--w-color-accent', '--w-color-surface-muted'],
   ['--w-color-accent', '--w-color-surface-raised'],
@@ -48,8 +51,11 @@ const textPairs = [
   ['--w-color-on-action', '--w-color-action-hover'],
   ['--w-color-on-action', '--w-color-action-pressed'],
   ['--w-color-danger', '--w-color-canvas'],
+  ['--w-color-danger', '--w-color-surface'],
   ['--w-color-danger', '--w-color-danger-soft'],
+  ['--w-color-success', '--w-color-surface'],
   ['--w-color-success', '--w-color-success-soft'],
+  ['--w-color-warning', '--w-color-surface'],
   ['--w-color-warning', '--w-color-warning-soft'],
 ];
 
