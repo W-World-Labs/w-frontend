@@ -550,15 +550,21 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
     setActiveThreadId(id);
   };
 
-  const regenerateLast = () => {
-    const lastUser = [...activeThread.messages]
+  const regenerateForMessage = (assistantMsgId: string) => {
+    const idx = activeThread.messages.findIndex((m) => m.id === assistantMsgId);
+    if (idx <= 0) return;
+    const precedingUser = [...activeThread.messages.slice(0, idx)]
       .reverse()
       .find((m) => m.role === 'user');
-    if (!lastUser) return;
+    if (!precedingUser) return;
+    const promptText =
+      typeof precedingUser.content === 'string'
+        ? precedingUser.content
+        : precedingUser.content[locale];
     scheduleAssistantReply(
       activeThread.id,
-      lastUser.content,
-      lastUser.attachments ?? [],
+      promptText,
+      precedingUser.attachments ?? [],
     );
   };
 
@@ -666,7 +672,7 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                         </button>
                         <button
                           className="pm-btn"
-                          onClick={regenerateLast}
+                          onClick={() => regenerateForMessage(msg.id)}
                           type="button"
                         >
                           {zh ? '重试' : 'Retry'}
