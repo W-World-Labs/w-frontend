@@ -1049,6 +1049,7 @@ function StyleLabPage() {
             <div className="tm-bar__controls">
               {(['ALL', 'INFO', 'WARN'] as const).map((lvl) => (
                 <button
+                  aria-pressed={tmLevel === lvl}
                   className="tm-btn"
                   data-active={tmLevel === lvl}
                   key={lvl}
@@ -1159,6 +1160,7 @@ function StyleLabPage() {
             <div className="bt-tasks">
               {btTasks.map((task) => (
                 <button
+                  aria-pressed={task.done}
                   className="bt-task"
                   data-done={task.done}
                   key={task.id}
@@ -1296,6 +1298,7 @@ function StyleLabPage() {
             </div>
             <div className="at-tabs">
               <button
+                aria-pressed={atBucket === 'all'}
                 className="at-tab"
                 data-active={atBucket === 'all'}
                 onClick={() => setAtBucket('all')}
@@ -1304,6 +1307,7 @@ function StyleLabPage() {
                 {zh ? '全部资产' : 'All Assets'}
               </button>
               <button
+                aria-pressed={atBucket === 'liquid'}
                 className="at-tab"
                 data-active={atBucket === 'liquid'}
                 onClick={() => setAtBucket('liquid')}
