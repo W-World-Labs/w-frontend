@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.repository == 'W-World-Labs/w-frontend' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
