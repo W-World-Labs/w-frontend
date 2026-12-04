@@ -891,13 +891,13 @@ export function ProductModulesPage() {
                     ? [
                         {
                           label: zh ? 'API 调用量' : 'API Calls',
-                          val: '1.42M / ∞',
-                          pct: 18,
+                          val: zh ? '1.42M · 不限量' : '1.42M · Unlimited',
+                          pct: null as number | null,
                         },
                         {
                           label: zh ? '团队席位' : 'Active Seats',
-                          val: '18 / ∞',
-                          pct: 15,
+                          val: zh ? '18 · 不限量' : '18 · Unlimited',
+                          pct: null as number | null,
                         },
                         {
                           label: zh ? '构建分钟' : 'Build Minutes',
@@ -928,12 +928,18 @@ export function ProductModulesPage() {
                       <span>{u.label}</span>
                       <strong className="tabular-nums">{u.val}</strong>
                     </div>
-                    <div className="pm-meter-track">
-                      <div
-                        className="pm-meter-fill"
-                        style={{ width: `${u.pct}%` }}
-                      />
-                    </div>
+                    {u.pct === null ? (
+                      <span className="pm-badge pm-badge--ok">
+                        {zh ? '无上限配额' : 'Unlimited quota'}
+                      </span>
+                    ) : (
+                      <div className="pm-meter-track">
+                        <div
+                          className="pm-meter-fill"
+                          style={{ width: `${u.pct}%` }}
+                        />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
