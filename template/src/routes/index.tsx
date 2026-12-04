@@ -1063,6 +1063,7 @@ function HomePage() {
                 className="tab-specimen"
                 id="density-tab-panel"
                 role="tabpanel"
+                tabIndex={0}
               >
                 <strong>
                   {copy.components.tabDetails[componentTab].title}
