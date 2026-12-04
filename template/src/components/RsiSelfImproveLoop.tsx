@@ -74,6 +74,7 @@ export function RsiSelfImproveLoop({ locale }: { locale: Locale }) {
   const [passRate, setPassRate] = useState(94.6);
   const [hallucination, setHallucination] = useState(1.2);
   const [promotedVer, setPromotedVer] = useState('v2.14');
+  const [prevProdVer, setPrevProdVer] = useState('v2.13');
   const [candidateVer, setCandidateVer] = useState('v2.15-rc1');
   const [gateStatus, setGateStatus] = useState<
     'ready' | 'promoted' | 'rolled_back'
@@ -92,12 +93,16 @@ export function RsiSelfImproveLoop({ locale }: { locale: Locale }) {
   };
 
   const promoteCandidate = () => {
-    setPromotedVer(candidateVer.replace('-rc1', ''));
+    const nextProd = candidateVer.replace('-rc1', '');
+    if (nextProd !== promotedVer) {
+      setPrevProdVer(promotedVer);
+      setPromotedVer(nextProd);
+    }
     setGateStatus('promoted');
   };
 
   const rollbackBaseline = () => {
-    setPromotedVer(`v2.${Math.max(11, cycle - 1)}`);
+    setPromotedVer(prevProdVer);
     setGateStatus('rolled_back');
   };
 
