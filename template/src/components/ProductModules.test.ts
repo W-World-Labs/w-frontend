@@ -33,6 +33,11 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('登录与 ⌘K');
     expect(html).toContain('GPT-5');
     expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('上传文件');
+    expect(html).toContain('edge-baseline.csv');
+    expect(html).toContain('参考来源');
+    expect(html).toContain('复制代码');
+    expect(html).toContain('已完成思考');
   });
 
   it('renders all 6 product module tabs in English', () => {

@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { ChatWorkbench } from '../components/ChatWorkbench';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/modules')({
@@ -8,12 +9,6 @@ export const Route = createFileRoute('/modules')({
 
 type ModuleId = 'copilot' | 'inbox' | 'kanban' | 'billing' | 'media' | 'auth';
 type KanbanCol = 'todo' | 'doing' | 'done';
-
-interface ChatMsg {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-}
 
 interface MailItem {
   id: string;
@@ -161,54 +156,6 @@ export function ProductModulesPage() {
 
   const [activeMod, setActiveMod] = useState<ModuleId>('copilot');
 
-  // 01 AI Copilot state
-  const [model, setModel] = useState<'GPT-5' | 'Claude 4.5' | 'Gemini 2.5'>(
-    'GPT-5',
-  );
-  const [threadId, setThreadId] = useState<'t1' | 't2'>('t1');
-  const [chatDrafts, setChatDrafts] = useState<Record<'t1' | 't2', string>>({
-    t1: '',
-    t2: '',
-  });
-  const chatInput = chatDrafts[threadId];
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [messagesByThread, setMessagesByThread] = useState<
-    Record<'t1' | 't2', ChatMsg[]>
-  >({
-    t1: [
-      {
-        id: 'c1',
-        role: 'user',
-        text: zh
-          ? '帮我生成边缘网关的零停机灰度发布检查项'
-          : 'Draft a zero-downtime canary checklist for edge-gateway',
-      },
-      {
-        id: 'c2',
-        role: 'assistant',
-        text: zh
-          ? '1. 5% 流量切入新版本并观察 P99 < 30ms；2. 核对错误率 < 0.05%；3. 15 分钟后扩量至 50% 并保留一键回滚指针。'
-          : '1. Route 5% traffic and verify P99 < 30ms; 2. Confirm error rate < 0.05%; 3. Expand to 50% after 15m with instant rollback pointer.',
-      },
-    ],
-    t2: [
-      {
-        id: 'c3',
-        role: 'user',
-        text: zh
-          ? '对比 PNG 与 WebP 透明通道体积'
-          : 'Compare PNG vs WebP alpha payload sizes',
-      },
-      {
-        id: 'c4',
-        role: 'assistant',
-        text: zh
-          ? '同分辨率透明图像下，无损 WebP 平均减少 26% 体积，有损 WebP (Q90) 可减少 62%。'
-          : 'At equal resolution with alpha, lossless WebP averages 26% smaller; lossy WebP (Q90) saves ~62%.',
-      },
-    ],
-  });
-
   // 02 Inbox state
   const [mails, setMails] = useState<MailItem[]>(initialMails);
   const [mailFilter, setMailFilter] = useState<'all' | 'unread' | 'starred'>(
@@ -294,29 +241,6 @@ export function ProductModulesPage() {
     c.label.toLowerCase().includes(cmdQuery.trim().toLowerCase()),
   );
 
-  const sendChat = (textToSend: string) => {
-    const trimmed = textToSend.trim();
-    if (!trimmed) return;
-    setMessagesByThread((prev) => {
-      const seq = prev[threadId].length + 1;
-      return {
-        ...prev,
-        [threadId]: [
-          ...prev[threadId],
-          { id: `u-${seq}`, role: 'user', text: trimmed },
-          {
-            id: `a-${seq + 1}`,
-            role: 'assistant',
-            text: zh
-              ? `[${model}] 已收到「${trimmed}」，建议直接执行验证并写入监控指标。`
-              : `[${model}] Processed "${trimmed}". Ready to apply and attach telemetry checks.`,
-          },
-        ],
-      };
-    });
-    setChatDrafts((prev) => ({ ...prev, [threadId]: '' }));
-  };
-
   const moveCard = (id: string, dir: -1 | 1) => {
     const order: KanbanCol[] = ['todo', 'doing', 'done'];
     setCards((curr) =>
@@ -368,137 +292,7 @@ export function ProductModulesPage() {
         </nav>
 
         {/* 01 AI COPILOT */}
-        {activeMod === 'copilot' && (
-          <section
-            aria-label={zh ? 'AI 对话台' : 'AI Copilot'}
-            className="pm-surface"
-          >
-            <header className="pm-bar">
-              <h1 className="pm-bar__title">
-                {zh ? 'AI 对话与指令工作台' : 'AI Copilot Workspace'}
-              </h1>
-              <div className="pm-pill-group">
-                {(['GPT-5', 'Claude 4.5', 'Gemini 2.5'] as const).map((m) => (
-                  <button
-                    aria-pressed={model === m}
-                    className="pm-pill"
-                    key={m}
-                    onClick={() => setModel(m)}
-                    type="button"
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </header>
-
-            <div className="pm-chat-grid">
-              <aside className="pm-chat-rail">
-                <button
-                  aria-pressed={threadId === 't1'}
-                  className="pm-thread-btn"
-                  onClick={() => setThreadId('t1')}
-                  type="button"
-                >
-                  <strong>{zh ? '灰度发布检查' : 'Canary Rollout'}</strong>
-                  <span>2 {zh ? '条消息' : 'messages'}</span>
-                </button>
-                <button
-                  aria-pressed={threadId === 't2'}
-                  className="pm-thread-btn"
-                  onClick={() => setThreadId('t2')}
-                  type="button"
-                >
-                  <strong>{zh ? '图像压缩对比' : 'Alpha Payload'}</strong>
-                  <span>2 {zh ? '条消息' : 'messages'}</span>
-                </button>
-              </aside>
-
-              <div className="pm-chat-main">
-                <div className="pm-chat-stream">
-                  {messagesByThread[threadId].map((msg) => (
-                    <div
-                      className={`pm-msg ${msg.role === 'user' ? 'pm-msg--user' : ''}`}
-                      key={msg.id}
-                    >
-                      <div className="pm-msg__meta">
-                        <span>
-                          {msg.role === 'user' ? (zh ? '你' : 'You') : model}
-                        </span>
-                        {msg.role === 'assistant' && (
-                          <button
-                            className="pm-btn"
-                            onClick={() => {
-                              void navigator.clipboard
-                                ?.writeText(msg.text)
-                                .then(() => setCopiedId(msg.id))
-                                .catch(() => setCopiedId(null));
-                            }}
-                            type="button"
-                          >
-                            {copiedId === msg.id
-                              ? zh
-                                ? '已复制'
-                                : 'Copied'
-                              : zh
-                                ? '复制'
-                                : 'Copy'}
-                          </button>
-                        )}
-                      </div>
-                      <div>{msg.text}</div>
-                    </div>
-                  ))}
-                </div>
-
-                <form
-                  className="pm-composer"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    sendChat(chatInput);
-                  }}
-                >
-                  <div className="pm-pill-group">
-                    {[
-                      zh ? '生成回滚脚本' : 'Generate rollback script',
-                      zh ? '输出 SLA 摘要' : 'Summarize SLA metrics',
-                    ].map((chip) => (
-                      <button
-                        className="pm-pill"
-                        key={chip}
-                        onClick={() => sendChat(chip)}
-                        type="button"
-                      >
-                        + {chip}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="pm-composer__row">
-                    <input
-                      aria-label={zh ? '输入指令' : 'Prompt input'}
-                      className="pm-input"
-                      onChange={(e) =>
-                        setChatDrafts((prev) => ({
-                          ...prev,
-                          [threadId]: e.target.value,
-                        }))
-                      }
-                      placeholder={
-                        zh
-                          ? '输入指令并回车发送...'
-                          : 'Type a prompt and press Enter...'
-                      }
-                      value={chatInput}
-                    />
-                    <button className="pm-btn pm-btn--primary" type="submit">
-                      {zh ? '发送' : 'Send'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </section>
-        )}
+        {activeMod === 'copilot' && <ChatWorkbench locale={locale} />}
 
         {/* 02 SPLIT INBOX */}
         {activeMod === 'inbox' && (

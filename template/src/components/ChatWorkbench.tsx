@@ -1,0 +1,948 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  formatFileSize,
+  parseInlineMarkdown,
+  parseMarkdownBlocks,
+} from '../lib/markdown';
+import type { Locale } from '../lib/preferences';
+
+export interface ChatAttachment {
+  id: string;
+  name: string;
+  size: number;
+  kind: 'doc' | 'data' | 'image';
+}
+
+export interface ChatCitation {
+  index: number;
+  title: string;
+  source: string;
+  snippet: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  attachments?: ChatAttachment[];
+  citations?: ChatCitation[];
+  thinkingSteps?: string[];
+  model?: string;
+}
+
+interface ChatThread {
+  id: string;
+  title: { 'zh-CN': string; en: string };
+  updated: string;
+  messages: ChatMessage[];
+}
+
+const initialThreads: ChatThread[] = [
+  {
+    id: 't1',
+    title: { 'zh-CN': '边缘网关灰度发布方案', en: 'Edge Gateway Canary Plan' },
+    updated: '14:02',
+    messages: [
+      {
+        id: 'm-1',
+        role: 'user',
+        content: '结合当前遥测基线，输出一份零停机灰度切流与回滚方案。',
+        attachments: [
+          { id: 'att-0', name: 'edge-baseline.csv', size: 18420, kind: 'data' },
+        ],
+      },
+      {
+        id: 'm-2',
+        role: 'assistant',
+        model: 'GPT-5',
+        thinkingSteps: [
+          '解析 edge-baseline.csv（P99=21.4ms，错误预算 99.97%）',
+          '核对 Cloudflare Pages & Workers 渐进切流规范 [1][2]',
+          '生成分阶段发布表与一键回滚命令',
+        ],
+        content: [
+          '### 分阶段切流策略',
+          '建议按 **5% → 25% → 100%** 三阶段推进，每阶段观察 15 分钟错误率与尾延迟 [1]。',
+          '',
+          '| 阶段 | 流量比例 | P99 阈值 | 触发回滚条件 |',
+          '| --- | --- | --- | --- |',
+          '| Canary-1 | 5% | < 28 ms | 5xx > 0.05% |',
+          '| Canary-2 | 25% | < 30 ms | 5xx > 0.05% |',
+          '| Full | 100% | < 32 ms | 连续 2 分钟超限 |',
+          '',
+          '> 若任一区域节点缓存命中率低于 `92%`，应暂停扩量并保留旧版指针 [2]。',
+          '',
+          '```bash',
+          'wrangler deployments list --name edge-gateway',
+          'wrangler rollback --message "p99 latency regression"',
+          '```',
+        ].join('\n'),
+        citations: [
+          {
+            index: 1,
+            title: 'W-Frontend 发布门禁与灰度基线',
+            source: 'docs/baseline.md §4.2',
+            snippet: '生产切流需以 5% 小流量验证 P99 与错误率后再全量推进。',
+          },
+          {
+            index: 2,
+            title: 'Cloudflare Edge 缓存与快速回滚指南',
+            source: 'deploy/edge-runbook.md §2.1',
+            snippet: '保留最近 3 个不可变部署快照，异常时可在 10 秒内回滚。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 't2',
+    title: {
+      'zh-CN': '前端设计令牌对比度审查',
+      en: 'Design Token Contrast Audit',
+    },
+    updated: '11:30',
+    messages: [
+      {
+        id: 'm-3',
+        role: 'user',
+        content: '核对暗色模式下正文与次要文字是否满足 WCAG AA 4.5:1。',
+      },
+      {
+        id: 'm-4',
+        role: 'assistant',
+        model: 'Claude 4.5',
+        thinkingSteps: [
+          '读取 tokens.css 暗色表面与文字令牌',
+          '计算相对亮度比值',
+        ],
+        content: [
+          '### 对比度核对结果',
+          '- 正文 `--w-color-text` 在 `--w-color-canvas` 上对比度为 **15.8:1**（AAA 级）[1]。',
+          '- 次要文字 `--w-color-muted` 在 `--w-color-surface` 上为 **6.2:1**（AA 级）[1]。',
+          '- 焦点环统一使用 `var(--w-color-accent)`，键盘导航清晰可见。',
+        ].join('\n'),
+        citations: [
+          {
+            index: 1,
+            title: 'W Design 色彩与无障碍规范',
+            source: 'docs/design-language.md §3',
+            snippet:
+              '所有正文与控件标签在浅色与暗色主题下均需满足 WCAG AA >= 4.5:1。',
+          },
+        ],
+      },
+    ],
+  },
+];
+
+function inferKind(name: string): ChatAttachment['kind'] {
+  const lower = name.toLowerCase();
+  if (/\.(png|jpe?g|webp|gif|svg)$/.test(lower)) return 'image';
+  if (/\.(csv|json|parquet|tsv)$/.test(lower)) return 'data';
+  return 'doc';
+}
+
+function InlineRichText({
+  text,
+  onSelectCitation,
+  activeCitation,
+}: {
+  text: string;
+  onSelectCitation?: (index: number) => void;
+  activeCitation: number | null;
+}) {
+  const tokens = parseInlineMarkdown(text);
+  return (
+    <>
+      {tokens.map((tok, idx) => {
+        if (tok.type === 'bold') return <strong key={idx}>{tok.value}</strong>;
+        if (tok.type === 'italic') return <em key={idx}>{tok.value}</em>;
+        if (tok.type === 'code') {
+          return (
+            <code className="pm-md-inline-code" key={idx}>
+              {tok.value}
+            </code>
+          );
+        }
+        if (tok.type === 'citation') {
+          const isActive = activeCitation === tok.index;
+          return (
+            <button
+              aria-pressed={isActive}
+              className="pm-cite-btn"
+              key={idx}
+              onClick={() => onSelectCitation?.(tok.index)}
+              type="button"
+            >
+              [{tok.index}]
+            </button>
+          );
+        }
+        return <span key={idx}>{tok.value}</span>;
+      })}
+    </>
+  );
+}
+
+function MarkdownView({
+  content,
+  zh,
+  activeCitation,
+  onSelectCitation,
+}: {
+  content: string;
+  zh: boolean;
+  activeCitation: number | null;
+  onSelectCitation: (index: number) => void;
+}) {
+  const blocks = parseMarkdownBlocks(content);
+  const [copiedCodeIdx, setCopiedCodeIdx] = useState<number | null>(null);
+
+  return (
+    <div className="pm-md">
+      {blocks.map((block, idx) => {
+        if (block.type === 'heading') {
+          const Tag = block.level === 2 ? 'h2' : 'h3';
+          return (
+            <Tag className="pm-md-heading" key={idx}>
+              <InlineRichText
+                activeCitation={activeCitation}
+                onSelectCitation={onSelectCitation}
+                text={block.text}
+              />
+            </Tag>
+          );
+        }
+
+        if (block.type === 'code') {
+          return (
+            <div className="pm-md-codeblock" key={idx}>
+              <div className="pm-md-codeblock__bar">
+                <span>{block.lang}</span>
+                <button
+                  className="pm-btn"
+                  onClick={() => {
+                    void navigator.clipboard
+                      ?.writeText(block.code)
+                      .then(() => setCopiedCodeIdx(idx))
+                      .catch(() => setCopiedCodeIdx(null));
+                  }}
+                  type="button"
+                >
+                  {copiedCodeIdx === idx
+                    ? zh
+                      ? '已复制代码'
+                      : 'Copied'
+                    : zh
+                      ? '复制代码'
+                      : 'Copy code'}
+                </button>
+              </div>
+              <pre>
+                <code>{block.code}</code>
+              </pre>
+            </div>
+          );
+        }
+
+        if (block.type === 'blockquote') {
+          return (
+            <blockquote className="pm-md-quote" key={idx}>
+              <InlineRichText
+                activeCitation={activeCitation}
+                onSelectCitation={onSelectCitation}
+                text={block.text}
+              />
+            </blockquote>
+          );
+        }
+
+        if (block.type === 'list') {
+          const ListTag = block.ordered ? 'ol' : 'ul';
+          return (
+            <ListTag className="pm-md-list" key={idx}>
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>
+                  <InlineRichText
+                    activeCitation={activeCitation}
+                    onSelectCitation={onSelectCitation}
+                    text={item}
+                  />
+                </li>
+              ))}
+            </ListTag>
+          );
+        }
+
+        if (block.type === 'table') {
+          return (
+            <div className="pm-md-table-wrap" key={idx}>
+              <table className="pm-md-table">
+                <thead>
+                  <tr>
+                    {block.headers.map((h, hIdx) => (
+                      <th key={hIdx}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx}>
+                          <InlineRichText
+                            activeCitation={activeCitation}
+                            onSelectCitation={onSelectCitation}
+                            text={cell}
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        return (
+          <p className="pm-md-p" key={idx}>
+            <InlineRichText
+              activeCitation={activeCitation}
+              onSelectCitation={onSelectCitation}
+              text={block.text}
+            />
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ChatWorkbench({ locale }: { locale: Locale }) {
+  const zh = locale === 'zh-CN';
+  const [model, setModel] = useState<'GPT-5' | 'Claude 4.5' | 'Gemini 2.5'>(
+    'GPT-5',
+  );
+  const [threads, setThreads] = useState<ChatThread[]>(initialThreads);
+  const [activeThreadId, setActiveThreadId] = useState<string>('t1');
+  const [draftsByThread, setDraftsByThread] = useState<Record<string, string>>(
+    {},
+  );
+  const [attachmentsByThread, setAttachmentsByThread] = useState<
+    Record<string, ChatAttachment[]>
+  >({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [streamingThreadId, setStreamingThreadId] = useState<string | null>(
+    null,
+  );
+  const [streamingStep, setStreamingStep] = useState(0);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [feedbackByMsg, setFeedbackByMsg] = useState<
+    Record<string, 'up' | 'down' | null>
+  >({});
+  const [activeCitationByMsg, setActiveCitationByMsg] = useState<
+    Record<string, number | null>
+  >({});
+  const [openRefsByMsg, setOpenRefsByMsg] = useState<Record<string, boolean>>({
+    'm-2': true,
+  });
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const seqRef = useRef(10);
+
+  const clearPendingTimers = () => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  };
+
+  useEffect(() => clearPendingTimers, []);
+
+  const activeThread =
+    threads.find((t) => t.id === activeThreadId) ?? threads[0];
+  const currentDraft = draftsByThread[activeThread.id] ?? '';
+  const currentAttachments = attachmentsByThread[activeThread.id] ?? [];
+  const isStreamingHere = streamingThreadId === activeThread.id;
+
+  const appendFiles = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const added: ChatAttachment[] = Array.from(fileList).map((f) => {
+      seqRef.current += 1;
+      return {
+        id: `att-${seqRef.current}`,
+        name: f.name,
+        size: f.size,
+        kind: inferKind(f.name),
+      };
+    });
+    setAttachmentsByThread((prev) => ({
+      ...prev,
+      [activeThread.id]: [...(prev[activeThread.id] ?? []), ...added],
+    }));
+  };
+
+  const attachSampleDoc = () => {
+    seqRef.current += 1;
+    const sample: ChatAttachment = {
+      id: `att-${seqRef.current}`,
+      name: 'release-checklist.md',
+      size: 6420,
+      kind: 'doc',
+    };
+    setAttachmentsByThread((prev) => ({
+      ...prev,
+      [activeThread.id]: [...(prev[activeThread.id] ?? []), sample],
+    }));
+  };
+
+  const removeAttachment = (attId: string) => {
+    setAttachmentsByThread((prev) => ({
+      ...prev,
+      [activeThread.id]: (prev[activeThread.id] ?? []).filter(
+        (a) => a.id !== attId,
+      ),
+    }));
+  };
+
+  const stopGenerating = () => {
+    clearPendingTimers();
+    setStreamingThreadId(null);
+    setStreamingStep(0);
+  };
+
+  const scheduleAssistantReply = (
+    targetThreadId: string,
+    promptText: string,
+    attached: ChatAttachment[],
+  ) => {
+    clearPendingTimers();
+    setStreamingThreadId(targetThreadId);
+    setStreamingStep(1);
+
+    const t1 = window.setTimeout(() => setStreamingStep(2), 450);
+    const t2 = window.setTimeout(() => {
+      seqRef.current += 1;
+      const replyId = `m-${seqRef.current}`;
+      const attNote =
+        attached.length > 0
+          ? zh
+            ? `已结合附件 **${attached.map((a) => a.name).join('、')}** 完成分析 [1]。`
+            : `Analyzed with attached **${attached.map((a) => a.name).join(', ')}** [1].`
+          : zh
+            ? `已围绕「${promptText}」生成执行建议 [1]。`
+            : `Generated execution plan for "${promptText}" [1].`;
+
+      const replyContent = [
+        zh ? '### 建议执行步骤' : '### Recommended Actions',
+        attNote,
+        '',
+        zh
+          ? '1. 在预发环境运行 `npm run build && npm test` 确认零回归 [1]。'
+          : '1. Run `npm run build && npm test` on staging to confirm zero regressions [1].',
+        zh
+          ? '2. 开启 10% 灰度放量并监控 P99 延迟与错误率 [2]。'
+          : '2. Roll out 10% canary traffic and monitor P99 latency & error rate [2].',
+        '',
+        '```ts',
+        'export const rollout = { stage: "canary-10", p99BudgetMs: 30 };',
+        '```',
+      ].join('\n');
+
+      const newReply: ChatMessage = {
+        id: replyId,
+        role: 'assistant',
+        model,
+        thinkingSteps: zh
+          ? [
+              `读取上下文与 ${attached.length} 个附件`,
+              '检索设计基线与发布规范 [1][2]',
+              '整理 Markdown 结论与代码片段',
+            ]
+          : [
+              `Read thread context & ${attached.length} attachment(s)`,
+              'Cross-checked baseline & rollout specs [1][2]',
+              'Formatted Markdown summary and snippet',
+            ],
+        content: replyContent,
+        citations: [
+          {
+            index: 1,
+            title: zh ? '工程基线验证规范' : 'Frontend Baseline Verification',
+            source: 'docs/baseline.md §5',
+            snippet: zh
+              ? '合并前必须通过 lint、typecheck、Vitest 与生产构建检查。'
+              : 'All PRs must pass lint, typecheck, Vitest, and production build checks.',
+          },
+          {
+            index: 2,
+            title: zh ? '边缘发布监控指标' : 'Edge Release Telemetry',
+            source: 'deploy/monitoring.md §1.4',
+            snippet: zh
+              ? '灰度阶段核心指标为 P99 < 30ms 与 5xx < 0.05%。'
+              : 'Canary gates enforce P99 < 30ms and 5xx < 0.05%.',
+          },
+        ],
+      };
+
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === targetThreadId
+            ? { ...t, messages: [...t.messages, newReply] }
+            : t,
+        ),
+      );
+      setOpenRefsByMsg((prev) => ({ ...prev, [replyId]: true }));
+      setStreamingThreadId(null);
+      setStreamingStep(0);
+    }, 950);
+
+    timersRef.current = [t1, t2];
+  };
+
+  const handleSend = (overridePrompt?: string) => {
+    const raw = (overridePrompt ?? currentDraft).trim();
+    if (!raw && currentAttachments.length === 0) return;
+    const text =
+      raw ||
+      (zh
+        ? `请分析已上传的 ${currentAttachments.length} 个文件`
+        : `Analyze the ${currentAttachments.length} attached file(s)`);
+
+    seqRef.current += 1;
+    const userMsg: ChatMessage = {
+      id: `m-${seqRef.current}`,
+      role: 'user',
+      content: text,
+      attachments:
+        currentAttachments.length > 0 ? [...currentAttachments] : undefined,
+    };
+
+    const attachedSnapshot = [...currentAttachments];
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? { ...t, messages: [...t.messages, userMsg] }
+          : t,
+      ),
+    );
+    setDraftsByThread((prev) => ({ ...prev, [activeThread.id]: '' }));
+    setAttachmentsByThread((prev) => ({ ...prev, [activeThread.id]: [] }));
+    scheduleAssistantReply(activeThread.id, text, attachedSnapshot);
+  };
+
+  const createNewThread = () => {
+    stopGenerating();
+    seqRef.current += 1;
+    const id = `t-${seqRef.current}`;
+    const fresh: ChatThread = {
+      id,
+      title: {
+        'zh-CN': `新对话 #${threads.length + 1}`,
+        en: `New Chat #${threads.length + 1}`,
+      },
+      updated: zh ? '刚刚' : 'Now',
+      messages: [],
+    };
+    setThreads((prev) => [fresh, ...prev]);
+    setActiveThreadId(id);
+  };
+
+  const regenerateLast = () => {
+    const lastUser = [...activeThread.messages]
+      .reverse()
+      .find((m) => m.role === 'user');
+    if (!lastUser) return;
+    scheduleAssistantReply(
+      activeThread.id,
+      lastUser.content,
+      lastUser.attachments ?? [],
+    );
+  };
+
+  return (
+    <section
+      aria-label={zh ? 'AI 对话台' : 'AI Copilot'}
+      className="pm-surface"
+    >
+      <header className="pm-bar">
+        <div className="pm-pill-group">
+          <h1 className="pm-bar__title">
+            {zh ? 'AI 对话与指令工作台' : 'AI Copilot Workspace'}
+          </h1>
+          <span className="pm-badge pm-badge--accent">Markdown · Refs</span>
+        </div>
+        <div className="pm-pill-group">
+          {(['GPT-5', 'Claude 4.5', 'Gemini 2.5'] as const).map((m) => (
+            <button
+              aria-pressed={model === m}
+              className="pm-pill"
+              key={m}
+              onClick={() => setModel(m)}
+              type="button"
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div className="pm-chat-grid">
+        <aside className="pm-chat-rail">
+          <button
+            className="pm-btn pm-btn--primary"
+            onClick={createNewThread}
+            type="button"
+          >
+            {zh ? '+ 新建对话' : '+ New chat'}
+          </button>
+          {threads.map((t) => (
+            <button
+              aria-pressed={activeThread.id === t.id}
+              className="pm-thread-btn"
+              key={t.id}
+              onClick={() => setActiveThreadId(t.id)}
+              type="button"
+            >
+              <strong>{t.title[locale]}</strong>
+              <span>
+                {t.messages.length} {zh ? '条消息' : 'msgs'} · {t.updated}
+              </span>
+            </button>
+          ))}
+        </aside>
+
+        <div className="pm-chat-main">
+          <div className="pm-chat-stream">
+            {activeThread.messages.length === 0 && !isStreamingHere && (
+              <div className="pm-chat-empty">
+                <strong>
+                  {zh
+                    ? '上传文件或输入指令开始对话'
+                    : 'Attach files or enter a prompt to start'}
+                </strong>
+              </div>
+            )}
+
+            {activeThread.messages.map((msg) => {
+              const activeCite = activeCitationByMsg[msg.id] ?? null;
+              const refsOpen = Boolean(openRefsByMsg[msg.id]);
+              const fb = feedbackByMsg[msg.id] ?? null;
+
+              return (
+                <article
+                  className={`pm-msg ${msg.role === 'user' ? 'pm-msg--user' : ''}`}
+                  key={msg.id}
+                >
+                  <div className="pm-msg__meta">
+                    <span>
+                      {msg.role === 'user'
+                        ? zh
+                          ? '你'
+                          : 'You'
+                        : (msg.model ?? model)}
+                    </span>
+                    {msg.role === 'assistant' && (
+                      <div className="pm-pill-group">
+                        <button
+                          className="pm-btn"
+                          onClick={() => {
+                            void navigator.clipboard
+                              ?.writeText(msg.content)
+                              .then(() => setCopiedMsgId(msg.id))
+                              .catch(() => setCopiedMsgId(null));
+                          }}
+                          type="button"
+                        >
+                          {copiedMsgId === msg.id
+                            ? zh
+                              ? '已复制'
+                              : 'Copied'
+                            : zh
+                              ? '复制'
+                              : 'Copy'}
+                        </button>
+                        <button
+                          className="pm-btn"
+                          onClick={regenerateLast}
+                          type="button"
+                        >
+                          {zh ? '重试' : 'Retry'}
+                        </button>
+                        <button
+                          aria-label={zh ? '赞同回答' : 'Helpful response'}
+                          aria-pressed={fb === 'up'}
+                          className="pm-btn"
+                          onClick={() =>
+                            setFeedbackByMsg((p) => ({
+                              ...p,
+                              [msg.id]: p[msg.id] === 'up' ? null : 'up',
+                            }))
+                          }
+                          type="button"
+                        >
+                          {fb === 'up' ? '▲ 1' : '▲'}
+                        </button>
+                        <button
+                          aria-label={zh ? '不满意回答' : 'Unhelpful response'}
+                          aria-pressed={fb === 'down'}
+                          className="pm-btn"
+                          onClick={() =>
+                            setFeedbackByMsg((p) => ({
+                              ...p,
+                              [msg.id]: p[msg.id] === 'down' ? null : 'down',
+                            }))
+                          }
+                          type="button"
+                        >
+                          ▼
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {msg.attachments && msg.attachments.length > 0 && (
+                    <div className="pm-att-list">
+                      {msg.attachments.map((att) => (
+                        <span className="pm-att-chip" key={att.id}>
+                          <span>{att.name}</span>
+                          <span className="pm-att-chip__size">
+                            {formatFileSize(att.size)}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {msg.thinkingSteps && msg.thinkingSteps.length > 0 && (
+                    <details className="pm-thinking">
+                      <summary>
+                        {zh
+                          ? `已完成思考（${msg.thinkingSteps.length} 步）`
+                          : `Reasoned for ${msg.thinkingSteps.length} steps`}
+                      </summary>
+                      <ol>
+                        {msg.thinkingSteps.map((step, sIdx) => (
+                          <li key={sIdx}>{step}</li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
+
+                  {msg.role === 'assistant' ? (
+                    <MarkdownView
+                      activeCitation={activeCite}
+                      content={msg.content}
+                      onSelectCitation={(index) => {
+                        setActiveCitationByMsg((p) => ({
+                          ...p,
+                          [msg.id]: index,
+                        }));
+                        setOpenRefsByMsg((p) => ({ ...p, [msg.id]: true }));
+                      }}
+                      zh={zh}
+                    />
+                  ) : (
+                    <div>{msg.content}</div>
+                  )}
+
+                  {msg.citations && msg.citations.length > 0 && (
+                    <div className="pm-refs">
+                      <button
+                        aria-expanded={refsOpen}
+                        className="pm-refs__toggle"
+                        onClick={() =>
+                          setOpenRefsByMsg((p) => ({
+                            ...p,
+                            [msg.id]: !refsOpen,
+                          }))
+                        }
+                        type="button"
+                      >
+                        <span>
+                          {zh
+                            ? `参考来源 (${msg.citations.length})`
+                            : `References (${msg.citations.length})`}
+                        </span>
+                        <span>{refsOpen ? '−' : '+'}</span>
+                      </button>
+
+                      {refsOpen && (
+                        <div className="pm-refs__grid">
+                          {msg.citations.map((cite) => (
+                            <div
+                              className="pm-ref-card"
+                              data-active={activeCite === cite.index}
+                              key={cite.index}
+                            >
+                              <div className="pm-ref-card__head">
+                                <span className="pm-badge pm-badge--accent">
+                                  [{cite.index}]
+                                </span>
+                                <strong>{cite.title}</strong>
+                              </div>
+                              <span className="pm-ref-card__src">
+                                {cite.source}
+                              </span>
+                              <p>{cite.snippet}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+
+            {isStreamingHere && (
+              <div className="pm-msg pm-msg--loading" role="status">
+                <div className="pm-msg__meta">
+                  <span>{model}</span>
+                  <button
+                    className="pm-btn"
+                    onClick={stopGenerating}
+                    type="button"
+                  >
+                    {zh ? '停止生成' : 'Stop'}
+                  </button>
+                </div>
+                <div className="pm-loading-row">
+                  <span aria-hidden="true" className="pm-pulse-dot" />
+                  <span>
+                    {streamingStep <= 1
+                      ? zh
+                        ? '正在解析附件与检索参考文档...'
+                        : 'Analyzing attachments & retrieving sources...'
+                      : zh
+                        ? '正在流式生成 Markdown 与引用...'
+                        : 'Streaming Markdown response & citations...'}
+                  </span>
+                </div>
+                <div aria-hidden="true" className="pm-skeleton-lines">
+                  <span />
+                  <span />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <form
+            className="pm-composer"
+            data-dragging={isDragging}
+            onDragLeave={() => setIsDragging(false)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              appendFiles(e.dataTransfer.files);
+            }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+          >
+            {currentAttachments.length > 0 && (
+              <div className="pm-att-list">
+                {currentAttachments.map((att) => (
+                  <span className="pm-att-chip" key={att.id}>
+                    <span>{att.name}</span>
+                    <span className="pm-att-chip__size">
+                      {formatFileSize(att.size)}
+                    </span>
+                    <button
+                      aria-label={`${zh ? '移除' : 'Remove'} ${att.name}`}
+                      className="pm-att-chip__rm"
+                      onClick={() => removeAttachment(att.id)}
+                      type="button"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="pm-pill-group">
+              <input
+                aria-label={zh ? '选择上传文件' : 'Choose files to attach'}
+                hidden
+                multiple
+                onChange={(e) => {
+                  appendFiles(e.target.files);
+                  e.target.value = '';
+                }}
+                ref={fileInputRef}
+                type="file"
+              />
+              <button
+                className="pm-btn"
+                onClick={() => fileInputRef.current?.click()}
+                type="button"
+              >
+                {zh ? '+ 上传文件' : '+ Attach file'}
+              </button>
+              <button
+                className="pm-pill"
+                onClick={attachSampleDoc}
+                type="button"
+              >
+                {zh ? '+ 示例附件 (.md)' : '+ Sample (.md)'}
+              </button>
+              {[
+                zh ? '输出发布检查表' : 'Draft release table',
+                zh ? '生成回滚命令' : 'Generate rollback cmd',
+              ].map((chip) => (
+                <button
+                  className="pm-pill"
+                  key={chip}
+                  onClick={() => handleSend(chip)}
+                  type="button"
+                >
+                  + {chip}
+                </button>
+              ))}
+            </div>
+
+            <div className="pm-composer__row">
+              <input
+                aria-label={zh ? '输入指令' : 'Prompt input'}
+                className="pm-input"
+                onChange={(e) =>
+                  setDraftsByThread((prev) => ({
+                    ...prev,
+                    [activeThread.id]: e.target.value,
+                  }))
+                }
+                placeholder={
+                  zh
+                    ? '输入指令，或拖拽文件到此处上传...'
+                    : 'Type a prompt, or drop files here to attach...'
+                }
+                value={currentDraft}
+              />
+              {isStreamingHere ? (
+                <button
+                  className="pm-btn"
+                  onClick={stopGenerating}
+                  type="button"
+                >
+                  {zh ? '停止' : 'Stop'}
+                </button>
+              ) : (
+                <button className="pm-btn pm-btn--primary" type="submit">
+                  {zh ? '发送' : 'Send'}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}
