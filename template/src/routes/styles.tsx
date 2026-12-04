@@ -446,10 +446,25 @@ function StyleLabPage() {
                       {item.title[locale]}
                     </span>
                     <span className="obs-tag">{item.tag}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`obs-state-dot obs-state-dot--${item.state}`}
-                    />
+                    <span className="obs-state">
+                      <span
+                        aria-hidden="true"
+                        className={`obs-state-dot obs-state-dot--${item.state}`}
+                      />
+                      <span>
+                        {item.state === 'live'
+                          ? zh
+                            ? '已发布'
+                            : 'Live'
+                          : item.state === 'progress'
+                            ? zh
+                              ? '进行中'
+                              : 'Active'
+                            : zh
+                              ? '告警'
+                              : 'Alert'}
+                      </span>
+                    </span>
                   </button>
                 ))}
               </div>
