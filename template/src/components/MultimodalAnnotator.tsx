@@ -94,6 +94,7 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
     };
     setBoxes((prev) => [...prev, next]);
     setSelectedBoxId(id);
+    setReviewMap((prev) => ({ ...prev, image: 'pending' }));
   };
 
   const updateBoxLabel = (label: string) => {
@@ -101,10 +102,12 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
     setBoxes((prev) =>
       prev.map((b) => (b.id === selectedBox.id ? { ...b, label } : b)),
     );
+    setReviewMap((prev) => ({ ...prev, image: 'pending' }));
   };
 
   const removeBox = (id: string) => {
     setBoxes((prev) => prev.filter((b) => b.id !== id));
+    setReviewMap((prev) => ({ ...prev, image: 'pending' }));
   };
 
   const setReview = (state: ReviewState) => {
