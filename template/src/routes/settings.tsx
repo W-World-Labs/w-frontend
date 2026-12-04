@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../components/Button';
 import { Callout } from '../components/Callout';
 import { Icon } from '../components/Icon';
@@ -10,14 +10,20 @@ import {
 } from '../components/SegmentedControl';
 import { StatusBadge } from '../components/StatusBadge';
 import { TextField } from '../components/TextField';
+import {
+  applyTableDensity,
+  loadWorkspaceSettings,
+  resetWorkspaceSettings,
+  saveWorkspaceSettings,
+  type DensityPreference,
+  type WorkspaceSettings,
+} from '../lib/settings-store';
 import { usePreferences } from '../lib/usePreferences';
 import { isValidEmail } from '../lib/validation';
 
 export const Route = createFileRoute('/settings')({
   component: SettingsPage,
 });
-
-type DensityPreference = 'comfortable' | 'compact';
 
 type ApiKeyRecord = {
   id: string;
@@ -149,50 +155,63 @@ function SettingsPage() {
   const { locale } = usePreferences();
   const copy = settingsCopy[locale];
 
-  const [orgName, setOrgName] = useState('W-World-Labs');
-  const [orgSlug, setOrgSlug] = useState('w-world-labs');
-  const [contactEmail, setContactEmail] = useState('ops@w-world.dev');
-  const [density, setDensity] = useState<DensityPreference>('comfortable');
-  const [enforceSso, setEnforceSso] = useState(true);
-  const [requireMfa, setRequireMfa] = useState(true);
-  const [latencyAlerts, setLatencyAlerts] = useState(true);
+  const [saved, setSaved] = useState<WorkspaceSettings>(loadWorkspaceSettings);
+  const [draft, setDraft] = useState<WorkspaceSettings>(saved);
   const [apiKeys, setApiKeys] = useState<ApiKeyRecord[]>(initialApiKeys);
 
-  const [isDirty, setIsDirty] = useState(false);
   const [saveNotice, setSaveNotice] = useState(false);
   const [emailError, setEmailError] = useState(false);
+
+  const isDirty =
+    draft.orgName !== saved.orgName ||
+    draft.orgSlug !== saved.orgSlug ||
+    draft.contactEmail !== saved.contactEmail ||
+    draft.density !== saved.density ||
+    draft.enforceSso !== saved.enforceSso ||
+    draft.requireMfa !== saved.requireMfa ||
+    draft.latencyAlerts !== saved.latencyAlerts;
+
+  useEffect(() => {
+    applyTableDensity(draft.density);
+  }, [draft.density]);
 
   const densityOptions: SegmentedOption<DensityPreference>[] = [
     { id: 'comfortable', label: copy.densities.comfortable },
     { id: 'compact', label: copy.densities.compact },
   ];
 
-  function markDirty() {
-    setIsDirty(true);
+  function updateDraft<Key extends keyof WorkspaceSettings>(
+    key: Key,
+    value: WorkspaceSettings[Key],
+  ) {
+    setDraft((current) => ({ ...current, [key]: value }));
     setSaveNotice(false);
   }
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isValidEmail(contactEmail)) {
+    if (!isValidEmail(draft.contactEmail)) {
       setEmailError(true);
       return;
     }
     setEmailError(false);
-    setIsDirty(false);
+    saveWorkspaceSettings(draft);
+    setSaved({ ...draft });
     setSaveNotice(true);
   }
 
-  function handleReset() {
-    setOrgName('W-World-Labs');
-    setOrgSlug('w-world-labs');
-    setContactEmail('ops@w-world.dev');
-    setDensity('comfortable');
-    setEnforceSso(true);
-    setRequireMfa(true);
-    setLatencyAlerts(true);
+  function handleDiscard() {
+    setDraft({ ...saved });
+    applyTableDensity(saved.density);
     setEmailError(false);
-    setIsDirty(false);
+    setSaveNotice(false);
+  }
+
+  function handleFactoryReset() {
+    const defaults = resetWorkspaceSettings();
+    setSaved(defaults);
+    setDraft(defaults);
+    setEmailError(false);
     setSaveNotice(false);
   }
 
@@ -242,44 +261,34 @@ function SettingsPage() {
               <TextField
                 id="settings-org-name"
                 label={copy.orgName}
-                onChange={(e) => {
-                  setOrgName(e.target.value);
-                  markDirty();
-                }}
-                value={orgName}
+                onChange={(e) => updateDraft('orgName', e.target.value)}
+                value={draft.orgName}
               />
               <TextField
                 id="settings-org-slug"
                 label={copy.orgSlug}
-                onChange={(e) => {
-                  setOrgSlug(e.target.value);
-                  markDirty();
-                }}
-                value={orgSlug}
+                onChange={(e) => updateDraft('orgSlug', e.target.value)}
+                value={draft.orgSlug}
               />
               <TextField
                 error={emailError ? copy.emailError : undefined}
                 id="settings-contact-email"
                 label={copy.contactEmail}
                 onChange={(e) => {
-                  setContactEmail(e.target.value);
+                  updateDraft('contactEmail', e.target.value);
                   setEmailError(false);
-                  markDirty();
                 }}
                 type="email"
-                value={contactEmail}
+                value={draft.contactEmail}
               />
               <div className="settings-control-field">
                 <span className="field__label">{copy.densityLabel}</span>
                 <SegmentedControl
                   id="settings-density"
-                  label={copy.densityLabel}
-                  onChange={(value) => {
-                    setDensity(value);
-                    markDirty();
-                  }}
                   items={densityOptions}
-                  value={density}
+                  label={copy.densityLabel}
+                  onChange={(value) => updateDraft('density', value)}
+                  value={draft.density}
                 />
               </div>
             </div>
@@ -295,27 +304,19 @@ function SettingsPage() {
                 [
                   {
                     id: 'sso',
-                    checked: enforceSso,
-                    toggle: () => {
-                      setEnforceSso((v) => !v);
-                      markDirty();
-                    },
+                    checked: draft.enforceSso,
+                    toggle: () => updateDraft('enforceSso', !draft.enforceSso),
                   },
                   {
                     id: 'mfa',
-                    checked: requireMfa,
-                    toggle: () => {
-                      setRequireMfa((v) => !v);
-                      markDirty();
-                    },
+                    checked: draft.requireMfa,
+                    toggle: () => updateDraft('requireMfa', !draft.requireMfa),
                   },
                   {
                     id: 'alerts',
-                    checked: latencyAlerts,
-                    toggle: () => {
-                      setLatencyAlerts((v) => !v);
-                      markDirty();
-                    },
+                    checked: draft.latencyAlerts,
+                    toggle: () =>
+                      updateDraft('latencyAlerts', !draft.latencyAlerts),
                   },
                 ] as const
               ).map((item) => (
@@ -356,7 +357,10 @@ function SettingsPage() {
             title={copy.sections.keys}
           >
             <div className="table-scroll">
-              <table className="data-table admin-table">
+              <table
+                className="data-table admin-table"
+                data-density={draft.density}
+              >
                 <tbody>
                   {apiKeys.map((key) => (
                     <tr key={key.id}>
@@ -395,7 +399,7 @@ function SettingsPage() {
               <p>{copy.dangerBody}</p>
               <div className="danger-actions">
                 <Button
-                  onClick={handleReset}
+                  onClick={handleFactoryReset}
                   size="sm"
                   type="button"
                   variant="danger"
@@ -413,7 +417,7 @@ function SettingsPage() {
             <div className="settings-savebar__actions">
               <Button
                 disabled={!isDirty}
-                onClick={handleReset}
+                onClick={handleDiscard}
                 size="sm"
                 type="button"
                 variant="ghost"

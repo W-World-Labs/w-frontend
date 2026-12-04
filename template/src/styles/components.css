@@ -2590,3 +2590,12 @@
     gap: 0.25rem;
   }
 }
+
+/* Table density preference */
+html[data-w-density='compact'] .admin-table th,
+html[data-w-density='compact'] .admin-table td,
+.admin-table[data-density='compact'] th,
+.admin-table[data-density='compact'] td {
+  padding-top: var(--w-space-2);
+  padding-bottom: var(--w-space-2);
+}
