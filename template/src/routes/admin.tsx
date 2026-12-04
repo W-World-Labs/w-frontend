@@ -186,6 +186,8 @@ function AdminConsolePage() {
     };
 
     setServices((current) => [created, ...current]);
+    setStatusFilter('all');
+    setServiceQuery('');
     setSelectedServiceId(created.id);
     setAuditEntries((current) => [
       {
@@ -312,7 +314,7 @@ function AdminConsolePage() {
             </div>
 
             <div className="admin-topbar__actions">
-              {(showOverview || activeSection === 'services') && (
+              {showOverview && (
                 <SegmentedControl
                   id="admin-range"
                   label={copy.rangeLabel}
@@ -399,6 +401,7 @@ function AdminConsolePage() {
                         className={`throughput-bar ${selected ? 'throughput-bar--active' : ''}`.trim()}
                         key={point.label}
                         onClick={() => setActiveBarIndex(index)}
+                        onFocus={() => setActiveBarIndex(index)}
                         onMouseEnter={() => setActiveBarIndex(index)}
                         type="button"
                       >
