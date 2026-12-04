@@ -29,9 +29,14 @@ const headerCopy = {
 
 export function SiteHeader() {
   const { theme, locale, toggleTheme, toggleLocale } = usePreferences();
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
+  const { pathname, searchStr } = useRouterState({
+    select: (state) => ({
+      pathname: state.location.pathname,
+      searchStr: state.location.searchStr,
+    }),
   });
+  const langParam = new URLSearchParams(searchStr).get('lang');
+  const preservedSearch = langParam ? { lang: langParam } : undefined;
   const copy = headerCopy[locale];
   const localeTargetLabel = getLocaleTargetLabel(locale);
 
@@ -44,7 +49,12 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link aria-label="W Frontend" className="brand" to="/">
+        <Link
+          aria-label="W Frontend"
+          className="brand"
+          search={preservedSearch}
+          to="/"
+        >
           <span aria-hidden="true" className="brand__mark">
             W
           </span>
@@ -64,6 +74,7 @@ export function SiteHeader() {
                 aria-current={active ? 'page' : undefined}
                 className={active ? 'site-nav__link--active' : undefined}
                 key={item.to}
+                search={preservedSearch}
                 to={item.to}
               >
                 {item.label}
