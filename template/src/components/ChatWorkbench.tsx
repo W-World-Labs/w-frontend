@@ -570,25 +570,27 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
     const t2 = window.setTimeout(() => {
       seqRef.current += 1;
       const replyId = `m-${seqRef.current}`;
+      const c1 = webRefs ? ' [1]' : '';
+      const c2 = webRefs ? ' [2]' : '';
       const attNote =
         attached.length > 0
           ? zh
-            ? `已结合附件 **${attached.map((a) => a.name).join('、')}** 完成分析 [1]。`
-            : `Analyzed with attached **${attached.map((a) => a.name).join(', ')}** [1].`
+            ? `已结合附件 **${attached.map((a) => a.name).join('、')}** 完成分析${c1}。`
+            : `Analyzed with attached **${attached.map((a) => a.name).join(', ')}**${c1}.`
           : zh
-            ? '已结合当前提问与上下文完成分析并生成执行建议 [1]。'
-            : 'Analyzed your prompt and context to generate an execution plan [1].';
+            ? `已结合当前提问与上下文完成分析并生成执行建议${c1}。`
+            : `Analyzed your prompt and context to generate an execution plan${c1}.`;
 
       const replyContent = [
         zh ? '### 建议执行步骤' : '### Recommended Actions',
         attNote,
         '',
         zh
-          ? '1. 在预发环境运行 `npm run build && npm test` 确认零回归 [1]。'
-          : '1. Run `npm run build && npm test` on staging to confirm zero regressions [1].',
+          ? `1. 在预发环境运行 \`npm run build && npm test\` 确认零回归${c1}。`
+          : `1. Run \`npm run build && npm test\` on staging to confirm zero regressions${c1}.`,
         zh
-          ? '2. 开启 10% 灰度放量并监控 P99 延迟与错误率 [2]。'
-          : '2. Roll out 10% canary traffic and monitor P99 latency & error rate [2].',
+          ? `2. 开启 10% 灰度放量并监控 P99 延迟与错误率${c2}。`
+          : `2. Roll out 10% canary traffic and monitor P99 latency & error rate${c2}.`,
         '',
         '```ts',
         'export const rollout = { stage: "canary-10", p99BudgetMs: 30 };',
@@ -616,12 +618,16 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
           ? zh
             ? [
                 `读取上下文与 ${attached.length} 个附件`,
-                '检索设计基线与发布规范 [1][2]',
+                webRefs
+                  ? '检索设计基线与发布规范 [1][2]'
+                  : '基于当前对话上下文整理步骤',
                 '整理 Markdown 结论与代码片段',
               ]
             : [
                 `Read thread context & ${attached.length} attachment(s)`,
-                'Cross-checked baseline & rollout specs [1][2]',
+                webRefs
+                  ? 'Cross-checked baseline & rollout specs [1][2]'
+                  : 'Organized steps from active thread context',
                 'Formatted Markdown summary and snippet',
               ]
           : undefined,
