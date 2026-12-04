@@ -286,22 +286,23 @@ export function ProductModulesPage() {
   const sendChat = (textToSend: string) => {
     const trimmed = textToSend.trim();
     if (!trimmed) return;
-    const nextId = `u-${Date.now()}`;
-    const replyId = `a-${Date.now() + 1}`;
-    setMessagesByThread((prev) => ({
-      ...prev,
-      [threadId]: [
-        ...prev[threadId],
-        { id: nextId, role: 'user', text: trimmed },
-        {
-          id: replyId,
-          role: 'assistant',
-          text: zh
-            ? `[${model}] 已收到「${trimmed}」，建议直接执行验证并写入监控指标。`
-            : `[${model}] Processed "${trimmed}". Ready to apply and attach telemetry checks.`,
-        },
-      ],
-    }));
+    setMessagesByThread((prev) => {
+      const seq = prev[threadId].length + 1;
+      return {
+        ...prev,
+        [threadId]: [
+          ...prev[threadId],
+          { id: `u-${seq}`, role: 'user', text: trimmed },
+          {
+            id: `a-${seq + 1}`,
+            role: 'assistant',
+            text: zh
+              ? `[${model}] 已收到「${trimmed}」，建议直接执行验证并写入监控指标。`
+              : `[${model}] Processed "${trimmed}". Ready to apply and attach telemetry checks.`,
+          },
+        ],
+      };
+    });
     setChatInput('');
   };
 
