@@ -7,7 +7,15 @@ export const Route = createFileRoute('/styles')({
   component: StyleLabPage,
 });
 
-type StyleId = 'obsidian' | 'editorial' | 'swiss' | 'glass';
+type StyleId =
+  | 'obsidian'
+  | 'editorial'
+  | 'swiss'
+  | 'glass'
+  | 'terminal'
+  | 'botanical'
+  | 'brutalist'
+  | 'atelier';
 
 type ObsidianIssue = {
   id: string;
@@ -270,7 +278,106 @@ const dockItems: {
     dot: '#38bdf8',
     label: { 'zh-CN': '04 空间流体', en: '04 Spatial Glass' },
   },
+  {
+    id: 'terminal',
+    dot: '#4ade80',
+    label: { 'zh-CN': '05 终端极客', en: '05 Terminal' },
+  },
+  {
+    id: 'botanical',
+    dot: '#2d6a4f',
+    label: { 'zh-CN': '06 森系自然', en: '06 Botanical' },
+  },
+  {
+    id: 'brutalist',
+    dot: '#fde047',
+    label: { 'zh-CN': '07 工业硬朗', en: '07 Brutalist' },
+  },
+  {
+    id: 'atelier',
+    dot: '#d4af37',
+    label: { 'zh-CN': '08 暖金黑曜', en: '08 Atelier' },
+  },
 ];
+
+const botanicalInitialTasks = [
+  {
+    id: 't1',
+    title: { 'zh-CN': '设计令牌对比度复核', en: 'Token contrast sign-off' },
+    tag: { 'zh-CN': '规范', en: 'Spec' },
+    done: true,
+  },
+  {
+    id: 't2',
+    title: {
+      'zh-CN': '边缘路由灰度切流 25%',
+      en: 'Shift 25% edge canary traffic',
+    },
+    tag: { 'zh-CN': '发布', en: 'Release' },
+    done: true,
+  },
+  {
+    id: 't3',
+    title: {
+      'zh-CN': '移动端手势与键盘回归',
+      en: 'Mobile touch & keyboard pass',
+    },
+    tag: { 'zh-CN': '质检', en: 'QA' },
+    done: false,
+  },
+  {
+    id: 't4',
+    title: {
+      'zh-CN': '归档第四季度性能基线',
+      en: 'Archive Q4 latency baseline',
+    },
+    tag: { 'zh-CN': '指标', en: 'Metrics' },
+    done: false,
+  },
+];
+
+const atelierPortfolios = {
+  all: {
+    total: '$14,820,400',
+    cards: [
+      {
+        name: { 'zh-CN': '核心股权', en: 'Core Equities' },
+        val: '$7,410,000',
+        y: '+14.8% YTD',
+      },
+      {
+        name: { 'zh-CN': '主权债券', en: 'Sovereign Fixed' },
+        val: '$4,920,400',
+        y: '+5.2% APY',
+      },
+      {
+        name: { 'zh-CN': '私募配置', en: 'Private Ventures' },
+        val: '$2,490,000',
+        y: '+22.4% IRR',
+      },
+    ],
+  },
+  liquid: {
+    total: '$12,330,400',
+    cards: [
+      {
+        name: { 'zh-CN': '美元现金池', en: 'USD Treasury' },
+        val: '$3,120,000',
+        y: '+4.9% APY',
+      },
+      {
+        name: { 'zh-CN': '全球蓝筹', en: 'Global Large Cap' },
+        val: '$6,410,400',
+        y: '+13.1% YTD',
+      },
+      {
+        name: { 'zh-CN': '黄金现货', en: 'Bullion Reserve' },
+        val: '$2,800,000',
+        y: '+9.6% YTD',
+      },
+    ],
+  },
+} as const;
 
 function StyleLabPage() {
   const { locale } = usePreferences();
@@ -297,6 +404,26 @@ function StyleLabPage() {
   // Style 4: Spatial Glass state
   const [glActiveAgent, setGlActiveAgent] = useState('ag-1');
   const [glPausedRuns, setGlPausedRuns] = useState<Record<string, boolean>>({});
+
+  // Style 5: Terminal Mono state
+  const [tmLevel, setTmLevel] = useState<'ALL' | 'INFO' | 'WARN'>('ALL');
+
+  // Style 6: Botanical state
+  const [btTasks, setBtTasks] = useState(botanicalInitialTasks);
+
+  // Style 7: Neo-Brutalist state
+  const [brModules, setBrModules] = useState<Record<string, boolean>>({
+    edge: true,
+    waf: true,
+    canary: false,
+  });
+
+  // Style 8: Luxury Atelier state
+  const [atBucket, setAtBucket] = useState<'all' | 'liquid'>('all');
+
+  const btDoneCount = btTasks.filter((t) => t.done).length;
+  const btPercent = Math.round((btDoneCount / btTasks.length) * 100);
+  const brEnabledCount = Object.values(brModules).filter(Boolean).length;
 
   const visibleObs = obsItems.filter((item) =>
     obsFilter === 'all' ? true : item.state === obsFilter,
@@ -912,6 +1039,294 @@ function StyleLabPage() {
         )}
       </div>
 
+      {/* ================= STYLE 5: TERMINAL MONO ================= */}
+      {styleId === 'terminal' && (
+        <section aria-label="Terminal Mono" className="tm-frame">
+          <header className="tm-bar">
+            <span className="tm-bar__title">
+              W-TELEMETRY // CLUSTER-AP-EAST-01
+            </span>
+            <div className="tm-bar__controls">
+              {(['ALL', 'INFO', 'WARN'] as const).map((lvl) => (
+                <button
+                  className="tm-btn"
+                  data-active={tmLevel === lvl}
+                  key={lvl}
+                  onClick={() => setTmLevel(lvl)}
+                  type="button"
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+          </header>
+
+          <div className="tm-grid">
+            <div className="tm-cell">
+              <span>REQ/SEC</span>
+              <strong className="tabular-nums">48,290</strong>
+            </div>
+            <div className="tm-cell">
+              <span>P99 LATENCY</span>
+              <strong className="tabular-nums">19.4 ms</strong>
+            </div>
+            <div className="tm-cell">
+              <span>CPU LOAD</span>
+              <strong className="tabular-nums">38.2%</strong>
+            </div>
+            <div className="tm-cell">
+              <span>ERR BUDGET</span>
+              <strong className="tabular-nums">99.97%</strong>
+            </div>
+          </div>
+
+          <div className="tm-body">
+            <div className="tm-logs">
+              {[
+                {
+                  ts: '14:02:11',
+                  lvl: 'INFO',
+                  msg: 'edge-gw-04 promoted release sha=4764549',
+                },
+                {
+                  ts: '14:02:09',
+                  lvl: 'WARN',
+                  msg: 'eu-relay-02 queue_depth=812 threshold=750',
+                },
+                {
+                  ts: '14:02:04',
+                  lvl: 'INFO',
+                  msg: 'kv-sync replicated 14,200 keys in 42ms',
+                },
+                {
+                  ts: '14:01:58',
+                  lvl: 'INFO',
+                  msg: 'tls-cert renewed *.w-world.dev (90d)',
+                },
+                {
+                  ts: '14:01:51',
+                  lvl: 'WARN',
+                  msg: 'ap-pop-11 cache_hit_ratio dipped to 91.4%',
+                },
+              ]
+                .filter((row) => tmLevel === 'ALL' || row.lvl === tmLevel)
+                .map((row) => (
+                  <div
+                    className="tm-log-row"
+                    data-level={row.lvl}
+                    key={row.ts + row.msg}
+                  >
+                    <span className="tabular-nums">{row.ts}</span>
+                    <span className="tm-lvl">{row.lvl}</span>
+                    <span>{row.msg}</span>
+                  </div>
+                ))}
+            </div>
+
+            <div className="tm-nodes">
+              {[
+                { id: 'NODE-HKG-01', load: 42 },
+                { id: 'NODE-TYO-02', load: 56 },
+                { id: 'NODE-FRA-03', load: 78 },
+                { id: 'NODE-SJC-04', load: 31 },
+              ].map((n) => (
+                <div className="tm-node" key={n.id}>
+                  <div className="tm-node__top tabular-nums">
+                    <span>{n.id}</span>
+                    <span>{n.load}%</span>
+                  </div>
+                  <div className="tm-node__bar">
+                    <i style={{ width: `${n.load}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ================= STYLE 6: BOTANICAL CALM ================= */}
+      {styleId === 'botanical' && (
+        <section aria-label="Botanical Calm" className="bt-layout">
+          <div className="bt-card">
+            <header className="bt-head">
+              <h1>{zh ? '本周发布清单' : 'Weekly Release Rhythm'}</h1>
+              <span className="bt-pill tabular-nums">
+                {btDoneCount} / {btTasks.length}
+              </span>
+            </header>
+
+            <div className="bt-tasks">
+              {btTasks.map((task) => (
+                <button
+                  className="bt-task"
+                  data-done={task.done}
+                  key={task.id}
+                  onClick={() =>
+                    setBtTasks((curr) =>
+                      curr.map((item) =>
+                        item.id === task.id
+                          ? { ...item, done: !item.done }
+                          : item,
+                      ),
+                    )
+                  }
+                  type="button"
+                >
+                  <span className="bt-task__left">
+                    <span aria-hidden="true" className="bt-check">
+                      {task.done && <Icon name="check" />}
+                    </span>
+                    <strong>{task.title[locale]}</strong>
+                  </span>
+                  <span className="bt-tag">{task.tag[locale]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <aside className="bt-side">
+            <div className="bt-card">
+              <div className="bt-head">
+                <strong>{zh ? '完成进度' : 'Completion'}</strong>
+                <span className="bt-pill tabular-nums">{btPercent}%</span>
+              </div>
+              <div className="bt-progress-track">
+                <div
+                  className="bt-progress-fill"
+                  style={{ width: `${btPercent}%` }}
+                />
+              </div>
+              <div className="bt-stat-row">
+                <div className="bt-stat">
+                  <span>{zh ? '深度专注' : 'Deep Focus'}</span>
+                  <strong className="tabular-nums">6.4 h</strong>
+                </div>
+                <div className="bt-stat">
+                  <span>{zh ? '发布健康度' : 'Release Score'}</span>
+                  <strong className="tabular-nums">98</strong>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+      )}
+
+      {/* ================= STYLE 7: NEO-BRUTALIST GRID ================= */}
+      {styleId === 'brutalist' && (
+        <section aria-label="Neo-Brutalist Grid" className="br-grid">
+          <article className="br-box br-box--yellow">
+            <div>
+              <span className="br-kicker">BUILD // V2.14</span>
+              <p className="br-big tabular-nums">
+                {brEnabledCount}/3 {zh ? '模块就绪' : 'READY'}
+              </p>
+            </div>
+            <span className="br-kicker">W-LAUNCHPAD</span>
+          </article>
+
+          <article className="br-box br-box--coral">
+            <div className="br-switches">
+              {(
+                [
+                  { id: 'edge', label: zh ? '边缘缓存' : 'EDGE CACHE' },
+                  { id: 'waf', label: zh ? '安全防护' : 'WAF SHIELD' },
+                  { id: 'canary', label: zh ? '灰度放量' : 'CANARY 10%' },
+                ] as const
+              ).map((mod) => {
+                const on = Boolean(brModules[mod.id]);
+                return (
+                  <button
+                    aria-pressed={on}
+                    className="br-mod"
+                    data-on={on}
+                    key={mod.id}
+                    onClick={() =>
+                      setBrModules((curr) => ({
+                        ...curr,
+                        [mod.id]: !curr[mod.id],
+                      }))
+                    }
+                    type="button"
+                  >
+                    <strong>{mod.label}</strong>
+                    <span className="br-mod__state">{on ? 'ON' : 'OFF'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </article>
+
+          <article className="br-box br-box--full">
+            <div className="br-strip">
+              <div className="br-meter">
+                <span>TTFB</span>
+                <strong className="tabular-nums">22 ms</strong>
+              </div>
+              <div className="br-meter">
+                <span>BUNDLE</span>
+                <strong className="tabular-nums">105 KB</strong>
+              </div>
+              <div className="br-meter">
+                <span>TESTS</span>
+                <strong className="tabular-nums">80 PASS</strong>
+              </div>
+              <div className="br-meter">
+                <span>UPTIME</span>
+                <strong className="tabular-nums">99.99%</strong>
+              </div>
+            </div>
+          </article>
+        </section>
+      )}
+
+      {/* ================= STYLE 8: LUXURY ATELIER ================= */}
+      {styleId === 'atelier' && (
+        <section aria-label="Luxury Atelier" className="at-frame">
+          <header className="at-top">
+            <div>
+              <span className="at-label">
+                {zh
+                  ? '私人资产总览 · W-PRIVATE'
+                  : 'PRIVATE PORTFOLIO · W-PRIVATE'}
+              </span>
+              <p className="at-total tabular-nums">
+                {atelierPortfolios[atBucket].total}
+              </p>
+            </div>
+            <div className="at-tabs">
+              <button
+                className="at-tab"
+                data-active={atBucket === 'all'}
+                onClick={() => setAtBucket('all')}
+                type="button"
+              >
+                {zh ? '全部资产' : 'All Assets'}
+              </button>
+              <button
+                className="at-tab"
+                data-active={atBucket === 'liquid'}
+                onClick={() => setAtBucket('liquid')}
+                type="button"
+              >
+                {zh ? '高流动性' : 'Liquid Only'}
+              </button>
+            </div>
+          </header>
+
+          <div className="at-cards">
+            {atelierPortfolios[atBucket].cards.map((card) => (
+              <article className="at-card" key={card.name.en}>
+                <span className="at-card__name">{card.name[locale]}</span>
+                <strong className="at-card__val tabular-nums">
+                  {card.val}
+                </strong>
+                <span className="at-card__yield tabular-nums">{card.y}</span>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {/* Floating bottom style switcher dock */}
       <div
         aria-label={zh ? '切换设计风格' : 'Switch design style'}
