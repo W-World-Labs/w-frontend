@@ -48,23 +48,33 @@ const moduleTabs: {
     label: { 'zh-CN': 'AI 对话台', en: 'AI Copilot' },
   },
   {
-    id: 'inbox',
+    id: 'agents',
     idx: '02',
+    label: { 'zh-CN': '多 Agent 编排', en: 'Multi-Agent' },
+  },
+  {
+    id: 'knowledge',
+    idx: '03',
+    label: { 'zh-CN': '知识库治理', en: 'Knowledge KB' },
+  },
+  {
+    id: 'inbox',
+    idx: '04',
     label: { 'zh-CN': '三栏收件箱', en: 'Split Inbox' },
   },
   {
     id: 'kanban',
-    idx: '03',
+    idx: '05',
     label: { 'zh-CN': '迭代看板', en: 'Sprint Kanban' },
   },
   {
     id: 'billing',
-    idx: '04',
+    idx: '06',
     label: { 'zh-CN': '套餐与用量', en: 'Billing & Usage' },
   },
   {
     id: 'media',
-    idx: '05',
+    idx: '07',
     label: { 'zh-CN': '媒体处理台', en: 'Media Studio' },
   },
   { id: 'auth', idx: '08', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
