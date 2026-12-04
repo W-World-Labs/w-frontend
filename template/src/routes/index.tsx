@@ -18,6 +18,7 @@ import {
   type Theme,
 } from '../lib/preferences';
 import { messages } from '../lib/showcase-copy';
+import { isValidEmail } from '../lib/validation';
 import {
   filterProjects,
   validateProjectName,
@@ -233,8 +234,7 @@ function HomePage() {
 
   function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-    setEmailState(isValid ? 'success' : 'error');
+    setEmailState(isValidEmail(email) ? 'success' : 'error');
   }
 
   async function copyToken(name: string, value: string) {
