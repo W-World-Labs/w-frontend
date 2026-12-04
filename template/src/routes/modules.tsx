@@ -215,6 +215,9 @@ export function ProductModulesPage() {
     'all',
   );
   const [selectedMailId, setSelectedMailId] = useState('m1');
+  const [openedInCurrentFilterId, setOpenedInCurrentFilterId] = useState<
+    string | null
+  >(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [replySent, setReplySent] = useState(false);
 
@@ -230,7 +233,12 @@ export function ProductModulesPage() {
     [mails, mailFilter],
   );
   const activeMail =
-    mails.find((m) => m.id === selectedMailId) ?? visibleMails[0] ?? null;
+    visibleMails.find((m) => m.id === selectedMailId) ??
+    (openedInCurrentFilterId === selectedMailId
+      ? mails.find((m) => m.id === selectedMailId)
+      : undefined) ??
+    visibleMails[0] ??
+    null;
 
   // 03 Kanban state
   const [cards, setCards] = useState<KanbanCard[]>(initialCards);
@@ -514,7 +522,10 @@ export function ProductModulesPage() {
                     aria-pressed={mailFilter === f.id}
                     className="pm-pill"
                     key={f.id}
-                    onClick={() => setMailFilter(f.id)}
+                    onClick={() => {
+                      setMailFilter(f.id);
+                      setOpenedInCurrentFilterId(null);
+                    }}
                     type="button"
                   >
                     {f.label}
@@ -532,6 +543,7 @@ export function ProductModulesPage() {
                     key={m.id}
                     onClick={() => {
                       setSelectedMailId(m.id);
+                      setOpenedInCurrentFilterId(m.id);
                       setReplySent(false);
                       setMails((curr) =>
                         curr.map((item) =>
