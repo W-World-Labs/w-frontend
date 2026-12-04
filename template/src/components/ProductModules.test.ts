@@ -28,6 +28,10 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('AI 对话台');
     expect(html).toContain('多 Agent 编排');
     expect(html).toContain('知识库治理');
+    expect(html).toContain('多模态标注');
+    expect(html).toContain('RSI 自提升闭环');
+    expect(html).toContain('多模态数据标注与质检台');
+    expect(html).toContain('RSI 自主迭代与评测门禁闭环');
     expect(html).toContain('三栏收件箱');
     expect(html).toContain('迭代看板');
     expect(html).toContain('套餐与用量');
@@ -45,6 +49,10 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('AI Copilot');
     expect(html).toContain('Multi-Agent');
     expect(html).toContain('Knowledge KB');
+    expect(html).toContain('Multimodal QA');
+    expect(html).toContain('RSI Eval Loop');
+    expect(html).toContain('Multimodal Annotation &amp; QA Studio');
+    expect(html).toContain('RSI Self-Improvement &amp; Eval Gate Loop');
     expect(html).toContain('Split Inbox');
     expect(html).toContain('Sprint Kanban');
     expect(html).toContain('Billing &amp; Usage');

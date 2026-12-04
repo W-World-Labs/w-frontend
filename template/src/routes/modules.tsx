@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { AgentOrchestration } from '../components/AgentOrchestration';
 import { ChatWorkbench } from '../components/ChatWorkbench';
 import { KnowledgeGovernance } from '../components/KnowledgeGovernance';
+import { MultimodalAnnotator } from '../components/MultimodalAnnotator';
+import { RsiSelfImproveLoop } from '../components/RsiSelfImproveLoop';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/modules')({
@@ -13,6 +15,8 @@ type ModuleId =
   | 'copilot'
   | 'agents'
   | 'knowledge'
+  | 'annotator'
+  | 'rsi'
   | 'inbox'
   | 'kanban'
   | 'billing'
@@ -58,26 +62,36 @@ const moduleTabs: {
     label: { 'zh-CN': '知识库治理', en: 'Knowledge KB' },
   },
   {
-    id: 'inbox',
+    id: 'annotator',
     idx: '04',
+    label: { 'zh-CN': '多模态标注', en: 'Multimodal QA' },
+  },
+  {
+    id: 'rsi',
+    idx: '05',
+    label: { 'zh-CN': 'RSI 自提升闭环', en: 'RSI Eval Loop' },
+  },
+  {
+    id: 'inbox',
+    idx: '06',
     label: { 'zh-CN': '三栏收件箱', en: 'Split Inbox' },
   },
   {
     id: 'kanban',
-    idx: '05',
+    idx: '07',
     label: { 'zh-CN': '迭代看板', en: 'Sprint Kanban' },
   },
   {
     id: 'billing',
-    idx: '06',
+    idx: '08',
     label: { 'zh-CN': '套餐与用量', en: 'Billing & Usage' },
   },
   {
     id: 'media',
-    idx: '07',
+    idx: '09',
     label: { 'zh-CN': '媒体处理台', en: 'Media Studio' },
   },
-  { id: 'auth', idx: '08', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
+  { id: 'auth', idx: '10', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
 ];
 
 const initialMails: MailItem[] = [
@@ -322,6 +336,14 @@ export function ProductModulesPage() {
 
         <div hidden={activeMod !== 'knowledge'}>
           <KnowledgeGovernance locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'annotator'}>
+          <MultimodalAnnotator locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'rsi'}>
+          <RsiSelfImproveLoop locale={locale} />
         </div>
 
         {/* 02 SPLIT INBOX */}

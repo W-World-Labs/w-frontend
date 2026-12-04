@@ -1138,3 +1138,82 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- MULTIMODAL ANNOTATOR & RSI SELF-IMPROVEMENT LOOP ---------- */
+.pm-anno-canvas {
+  position: relative;
+  height: 17rem;
+  border-radius: var(--w-radius-lg);
+  border: 1px solid var(--w-color-border);
+  background:
+    radial-gradient(
+      circle at 28% 35%,
+      var(--w-color-accent-soft),
+      transparent 45%
+    ),
+    var(--w-color-surface-subtle);
+  overflow: hidden;
+}
+
+.pm-bbox {
+  position: absolute;
+  border: 2px solid var(--w-color-accent);
+  border-radius: var(--w-radius-sm);
+  background: var(--w-color-accent-soft);
+  color: var(--w-color-text);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pm-bbox[aria-pressed='true'] {
+  border-color: var(--w-color-warning);
+  box-shadow: var(--w-shadow-sm);
+}
+
+.pm-bbox__tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.125rem var(--w-space-2);
+  background: var(--w-color-action);
+  color: var(--w-color-on-action);
+  font-family: var(--w-font-mono);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.pm-card--btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pm-card--btn[aria-pressed='true'] {
+  border-color: var(--w-color-accent);
+}
+
+.pm-ner-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--w-space-3);
+}
+
+.pm-rsi-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--w-space-3);
+}
+
+@media (max-width: 72rem) {
+  .pm-rsi-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .pm-ner-wrap,
+  .pm-rsi-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
