@@ -12,6 +12,7 @@ export function TextField({
   label,
   hint,
   error,
+  className,
   ...inputProps
 }: TextFieldProps) {
   const generatedId = useId();
@@ -28,7 +29,7 @@ export function TextField({
         {label}
       </label>
       <input
-        className="text-field__control"
+        className={`text-field__control ${className ?? ''}`.trim()}
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}

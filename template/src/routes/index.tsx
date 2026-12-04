@@ -120,7 +120,12 @@ function HomePage() {
     'idle',
   );
   const [componentTab, setComponentTab] = useState<ComponentTab>('standard');
-  const [copyFeedback, setCopyFeedback] = useState('');
+  const [copyFeedback, setCopyFeedback] = useState<{
+    name: string;
+    message: string;
+    kind: 'success' | 'error';
+  } | null>(null);
+  const copyFeedbackTimer = useRef<number | null>(null);
   const nextProjectId = useRef(4);
   const copy = messages[locale];
   const localeTargetLabel = getLocaleTargetLabel(locale);
@@ -161,6 +166,15 @@ function HomePage() {
     media.addEventListener('change', syncSystemTheme);
     return () => media.removeEventListener('change', syncSystemTheme);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (copyFeedbackTimer.current !== null) {
+        window.clearTimeout(copyFeedbackTimer.current);
+      }
+    },
+    [],
+  );
 
   function toggleTheme() {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
@@ -237,17 +251,33 @@ function HomePage() {
     setEmailState(isValidEmail(email) ? 'success' : 'error');
   }
 
+  function showCopyFeedback(
+    name: string,
+    message: string,
+    kind: 'success' | 'error',
+  ) {
+    if (copyFeedbackTimer.current !== null) {
+      window.clearTimeout(copyFeedbackTimer.current);
+    }
+
+    setCopyFeedback({ name, message, kind });
+    copyFeedbackTimer.current = window.setTimeout(() => {
+      setCopyFeedback(null);
+      copyFeedbackTimer.current = null;
+    }, 1800);
+  }
+
   async function copyToken(name: string, value: string) {
     if (!navigator.clipboard?.writeText) {
-      setCopyFeedback(copy.color.copyUnavailable);
+      showCopyFeedback(name, copy.color.copyUnavailable, 'error');
       return;
     }
 
     try {
       await navigator.clipboard.writeText(value);
-      setCopyFeedback(`${copy.color.copied}: ${name}`);
+      showCopyFeedback(name, copy.color.copied, 'success');
     } catch {
-      setCopyFeedback(copy.color.copyUnavailable);
+      showCopyFeedback(name, copy.color.copyUnavailable, 'error');
     }
   }
 
@@ -571,26 +601,34 @@ function HomePage() {
                   <code>{name}</code>
                 </div>
                 <code className="token-row__value">{value}</code>
-                <Button
-                  aria-label={`${copy.color.copyLabel} ${name}`}
-                  className="token-copy"
-                  disabled={!value}
-                  onClick={() => copyToken(name, value)}
-                  variant="secondary"
-                >
-                  <Icon name="copy" />
-                  <span>{copy.color.copyLabel}</span>
-                </Button>
+                <div className="token-copy">
+                  <Button
+                    aria-label={`${copy.color.copyLabel} ${name}`}
+                    className="token-copy__button"
+                    disabled={!value}
+                    onClick={() => copyToken(name, value)}
+                    variant="secondary"
+                  >
+                    <Icon name="copy" />
+                    <span>{copy.color.copyLabel}</span>
+                  </Button>
+                  <span
+                    aria-atomic="true"
+                    aria-live="polite"
+                    className="token-copy__feedback"
+                    data-kind={
+                      copyFeedback?.name === name
+                        ? copyFeedback.kind
+                        : undefined
+                    }
+                    role="status"
+                  >
+                    {copyFeedback?.name === name ? copyFeedback.message : ''}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
-          <p
-            aria-live="polite"
-            className="feedback-line token-feedback"
-            role="status"
-          >
-            {copyFeedback}
-          </p>
         </section>
 
         <section

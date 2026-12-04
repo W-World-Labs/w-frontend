@@ -23,7 +23,9 @@ export function Button({
       {...props}
     >
       {loading && <span aria-hidden="true" className="button__spinner" />}
-      <span>{loading ? (loadingLabel ?? children) : children}</span>
+      <span className="button__content">
+        {loading ? (loadingLabel ?? children) : children}
+      </span>
     </button>
   );
 }

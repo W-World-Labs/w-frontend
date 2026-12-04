@@ -248,7 +248,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
         '浅色以暖白和墨色为基调，深色重新建立层次。选中任一值即可复制当前主题的实际 token。',
       copyLabel: '复制',
       copied: '已复制',
-      copyUnavailable: '剪贴板不可用，可直接选中并复制该值。',
+      copyUnavailable: '复制失败',
     },
     components: {
       title: '组件与交互状态',
@@ -440,8 +440,7 @@ export const messages: Record<Locale, ShowcaseCopy> = {
         'Warm whites and ink set the light theme; dark mode uses its own tonal steps. Copy a token to get its current value.',
       copyLabel: 'Copy',
       copied: 'Copied',
-      copyUnavailable:
-        'Clipboard unavailable. Select and copy the value directly.',
+      copyUnavailable: 'Copy failed',
     },
     components: {
       title: 'Components and interaction states',
