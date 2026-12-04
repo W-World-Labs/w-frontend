@@ -166,7 +166,11 @@ export function ProductModulesPage() {
     'GPT-5',
   );
   const [threadId, setThreadId] = useState<'t1' | 't2'>('t1');
-  const [chatInput, setChatInput] = useState('');
+  const [chatDrafts, setChatDrafts] = useState<Record<'t1' | 't2', string>>({
+    t1: '',
+    t2: '',
+  });
+  const chatInput = chatDrafts[threadId];
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [messagesByThread, setMessagesByThread] = useState<
     Record<'t1' | 't2', ChatMsg[]>
@@ -211,7 +215,7 @@ export function ProductModulesPage() {
     'all',
   );
   const [selectedMailId, setSelectedMailId] = useState('m1');
-  const [replyText, setReplyText] = useState('');
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [replySent, setReplySent] = useState(false);
 
   const visibleMails = useMemo(
@@ -303,7 +307,7 @@ export function ProductModulesPage() {
         ],
       };
     });
-    setChatInput('');
+    setChatDrafts((prev) => ({ ...prev, [threadId]: '' }));
   };
 
   const moveCard = (id: string, dir: -1 | 1) => {
@@ -466,7 +470,12 @@ export function ProductModulesPage() {
                     <input
                       aria-label={zh ? '输入指令' : 'Prompt input'}
                       className="pm-input"
-                      onChange={(e) => setChatInput(e.target.value)}
+                      onChange={(e) =>
+                        setChatDrafts((prev) => ({
+                          ...prev,
+                          [threadId]: e.target.value,
+                        }))
+                      }
                       placeholder={
                         zh
                           ? '输入指令并回车发送...'
@@ -608,17 +617,26 @@ export function ProductModulesPage() {
                       className="pm-composer__row"
                       onSubmit={(e) => {
                         e.preventDefault();
-                        if (!replyText.trim()) return;
+                        const draft = replyDrafts[activeMail.id] ?? '';
+                        if (!draft.trim()) return;
                         setReplySent(true);
-                        setReplyText('');
+                        setReplyDrafts((prev) => ({
+                          ...prev,
+                          [activeMail.id]: '',
+                        }));
                       }}
                     >
                       <input
                         aria-label={zh ? '快速回复' : 'Quick reply'}
                         className="pm-input"
-                        onChange={(e) => setReplyText(e.target.value)}
+                        onChange={(e) =>
+                          setReplyDrafts((prev) => ({
+                            ...prev,
+                            [activeMail.id]: e.target.value,
+                          }))
+                        }
                         placeholder={zh ? '快速回复...' : 'Quick reply...'}
-                        value={replyText}
+                        value={replyDrafts[activeMail.id] ?? ''}
                       />
                       <button className="pm-btn pm-btn--primary" type="submit">
                         {replySent
