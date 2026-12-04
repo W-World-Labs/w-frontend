@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Locale } from '../lib/preferences';
 
 type AgentStatus = 'done' | 'running' | 'queued' | 'paused';
@@ -129,69 +129,71 @@ export function AgentOrchestration({ locale }: { locale: Locale }) {
     },
   ]);
 
-  const timersRef = useRef<number[]>([]);
-  const clearTimers = () => {
-    for (const t of timersRef.current) window.clearTimeout(t);
-    timersRef.current = [];
-  };
-  useEffect(() => clearTimers, []);
+  useEffect(() => {
+    if (!isSimulating) return;
+    const hasPaused = nodes.some((n) => n.status === 'paused');
+    if (hasPaused) return;
 
-  const selected = nodes.find((n) => n.id === selectedId) ?? nodes[0];
-  const totalTokens = nodes.reduce((sum, n) => sum + n.tokens, 0);
-  const doneCount = nodes.filter((n) => n.status === 'done').length;
+    const timer = window.setTimeout(() => {
+      const runningStages = nodes
+        .filter((n) => n.status === 'running')
+        .map((n) => n.stage);
+      const currentStage =
+        runningStages.length > 0 ? Math.min(...runningStages) : -1;
+
+      if (currentStage === -1) {
+        setIsSimulating(false);
+        return;
+      }
+
+      const nextStage = currentStage + 1;
+      const hasNextStage = nodes.some((n) => n.stage === nextStage);
+
+      setNodes((prev) =>
+        prev.map((n) => {
+          if (n.stage === currentStage && n.status === 'running') {
+            return {
+              ...n,
+              status: 'done',
+              latencyMs: n.latencyMs || 540 + n.stage * 180,
+              tokens: n.tokens || 1200 + n.stage * 650,
+            };
+          }
+          if (hasNextStage && n.stage === nextStage && n.status === 'queued') {
+            return { ...n, status: 'running' };
+          }
+          return n;
+        }),
+      );
+
+      if (!hasNextStage) {
+        setIsSimulating(false);
+        setHandoffs((prev) => [
+          {
+            id: `h-${prev.length + 1}`,
+            from: 'Reviewer',
+            to: 'Publisher',
+            note: {
+              'zh-CN': '全链路检查通过，已发布生产版本',
+              en: 'All checks passed; production deploy completed',
+            },
+          },
+          ...prev,
+        ]);
+      }
+    }, 550);
+
+    return () => window.clearTimeout(timer);
+  }, [isSimulating, nodes]);
 
   const runSimulation = () => {
-    clearTimers();
-    setIsSimulating(true);
     setNodes((prev) =>
-      prev.map((n, idx) => ({
+      prev.map((n) => ({
         ...n,
-        status: idx === 0 ? 'running' : 'queued',
+        status: n.stage === 0 ? 'running' : 'queued',
       })),
     );
-    const order = ['planner', 'researcher', 'coder', 'reviewer', 'publisher'];
-    const timers: number[] = [];
-
-    order.forEach((id, idx) => {
-      const t = window.setTimeout(
-        () => {
-          setNodes((prev) =>
-            prev.map((n) => {
-              if (n.id === id) {
-                return {
-                  ...n,
-                  status: 'done',
-                  latencyMs: n.latencyMs || 540 + idx * 180,
-                  tokens: n.tokens || 1200 + idx * 650,
-                };
-              }
-              if (n.id === order[idx + 1]) {
-                return { ...n, status: 'running' };
-              }
-              return n;
-            }),
-          );
-          if (idx === order.length - 1) {
-            setIsSimulating(false);
-            setHandoffs((prev) => [
-              {
-                id: `h-${prev.length + 1}`,
-                from: 'Reviewer',
-                to: 'Publisher',
-                note: {
-                  'zh-CN': '全链路检查通过，已发布生产版本',
-                  en: 'All checks passed; production deploy completed',
-                },
-              },
-              ...prev,
-            ]);
-          }
-        },
-        (idx + 1) * 450,
-      );
-      timers.push(t);
-    });
-    timersRef.current = timers;
+    setIsSimulating(true);
   };
 
   const toggleNodePause = (id: string) => {
