@@ -180,7 +180,7 @@ function HomePage() {
     setCreatedProjectName('');
     document
       .getElementById('workspace')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ?.scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
   function closeProjectForm() {
