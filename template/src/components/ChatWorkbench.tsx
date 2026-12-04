@@ -975,10 +975,11 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                     />
                   ) : editingMsgId === msg.id ? (
                     <div className="pm-composer__row">
-                      <input
+                      <textarea
                         aria-label={zh ? '编辑消息' : 'Edit message'}
-                        className="pm-input"
+                        className="pm-input pm-textarea"
                         onChange={(e) => setEditingText(e.target.value)}
+                        rows={3}
                         value={editingText}
                       />
                       <button
@@ -1013,7 +1014,9 @@ export function ChatWorkbench({ locale }: { locale: Locale }) {
                       </button>
                     </div>
                   ) : (
-                    <div>{resolveText(msg.content, locale)}</div>
+                    <div style={{ whiteSpace: 'pre-line' }}>
+                      {resolveText(msg.content, locale)}
+                    </div>
                   )}
 
                   {msg.citations && msg.citations.length > 0 && (
