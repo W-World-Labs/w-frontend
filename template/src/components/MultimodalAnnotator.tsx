@@ -98,7 +98,7 @@ export function MultimodalAnnotator({ locale }: { locale: Locale }) {
   };
 
   const updateBoxLabel = (label: string) => {
-    if (!selectedBox) return;
+    if (!selectedBox || selectedBox.label === label) return;
     setBoxes((prev) =>
       prev.map((b) => (b.id === selectedBox.id ? { ...b, label } : b)),
     );
