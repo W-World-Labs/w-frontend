@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PreferencesProvider } from '../lib/PreferencesContext';
-import { ProductModulesPage } from './modules';
+import { ProductModulesPage } from '../routes/modules';
 
 describe('ProductModulesPage', () => {
   it('renders all 6 product module tabs and the default AI Copilot workspace', () => {
