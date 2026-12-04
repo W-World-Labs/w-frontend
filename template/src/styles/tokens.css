@@ -182,6 +182,12 @@ html[data-w-locale='zh-CN'] {
   }
 }
 
+@media (max-width: 60rem) {
+  :root {
+    --w-header-height: 6.5rem;
+  }
+}
+
 @media (max-width: 48rem) {
   :root {
     --w-font-size-display: clamp(2.125rem, 8.5vw, 2.75rem);
