@@ -20,7 +20,7 @@ export const defaultWorkspaceSettings: WorkspaceSettings = {
   latencyAlerts: true,
 };
 
-const storageKey = 'w-frontend:workspace-settings';
+export const workspaceSettingsStorageKey = 'w-frontend:workspace-settings';
 let memorySettings: WorkspaceSettings | null = null;
 
 export function applyTableDensity(density: DensityPreference): void {
@@ -30,12 +30,8 @@ export function applyTableDensity(density: DensityPreference): void {
 }
 
 export function loadWorkspaceSettings(): WorkspaceSettings {
-  if (memorySettings) {
-    return { ...memorySettings };
-  }
-
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = window.localStorage.getItem(workspaceSettingsStorageKey);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<WorkspaceSettings>;
       const merged: WorkspaceSettings = {
@@ -46,18 +42,23 @@ export function loadWorkspaceSettings(): WorkspaceSettings {
       memorySettings = merged;
       return { ...merged };
     }
+    return { ...defaultWorkspaceSettings };
   } catch {
-    // Ignore storage read failures in restricted contexts
+    if (memorySettings) {
+      return { ...memorySettings };
+    }
+    return { ...defaultWorkspaceSettings };
   }
-
-  return { ...defaultWorkspaceSettings };
 }
 
 export function saveWorkspaceSettings(settings: WorkspaceSettings): void {
   memorySettings = { ...settings };
   applyTableDensity(settings.density);
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify(settings));
+    window.localStorage.setItem(
+      workspaceSettingsStorageKey,
+      JSON.stringify(settings),
+    );
   } catch {
     // Ignore storage write failures in restricted contexts
   }
@@ -67,7 +68,7 @@ export function resetWorkspaceSettings(): WorkspaceSettings {
   memorySettings = { ...defaultWorkspaceSettings };
   applyTableDensity(defaultWorkspaceSettings.density);
   try {
-    window.localStorage.removeItem(storageKey);
+    window.localStorage.removeItem(workspaceSettingsStorageKey);
   } catch {
     // Ignore storage failures
   }
