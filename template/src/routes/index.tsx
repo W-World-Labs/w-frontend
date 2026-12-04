@@ -887,7 +887,11 @@ function HomePage() {
                           </div>
                           <div className="token-tile__action">
                             <Button
-                              aria-label={`${copy.color.copyAction} ${name}`}
+                              aria-label={
+                                isRowFeedback
+                                  ? `${name}: ${copyFeedback.message}`
+                                  : `${copy.color.copyAction} ${name}`
+                              }
                               onClick={() => copyToken(name, value)}
                               size="sm"
                               variant="secondary"
@@ -906,15 +910,6 @@ function HomePage() {
                                   : copy.color.copyAction}
                               </span>
                             </Button>
-                            {isRowFeedback && (
-                              <span
-                                aria-live="polite"
-                                className="sr-only"
-                                role="status"
-                              >
-                                {copyFeedback.message}
-                              </span>
-                            )}
                           </div>
                         </li>
                       );
@@ -926,6 +921,11 @@ function HomePage() {
           </div>
 
           <p className="color-contrast-note">{copy.color.contrastNote}</p>
+          <div aria-live="polite" className="sr-only" role="status">
+            {copyFeedback
+              ? `${copyFeedback.name}: ${copyFeedback.message}`
+              : ''}
+          </div>
         </section>
 
         <section
