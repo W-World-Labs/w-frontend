@@ -65,4 +65,9 @@ describe('validateProjectName', () => {
       null,
     );
   });
+
+  it('counts Unicode code points without truncating supplementary characters', () => {
+    expect(validateProjectName('😀'.repeat(48), [])).toBeNull();
+    expect(validateProjectName('😀'.repeat(49), [])).toBe('tooLong');
+  });
 });

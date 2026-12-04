@@ -408,7 +408,6 @@ function HomePage() {
                 }
                 hint={copy.workspace.projectNameHint}
                 label={copy.workspace.projectNameLabel}
-                maxLength={48}
                 onChange={(event) => {
                   setProjectName(event.target.value);
                   setProjectNameError(null);
