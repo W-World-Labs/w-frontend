@@ -2,13 +2,17 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
+import { getRouterBasepath } from './lib/router-basepath';
 import { routeTree } from './routeTree.gen';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/components.css';
 
 const queryClient = new QueryClient();
-const router = createRouter({ routeTree });
+const router = createRouter({
+  routeTree,
+  basepath: getRouterBasepath(import.meta.env.BASE_URL),
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

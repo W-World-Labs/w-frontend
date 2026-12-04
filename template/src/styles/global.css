@@ -2,14 +2,20 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  background: var(--w-color-canvas);
+}
+
 body {
-  min-width: 20rem;
+  min-width: var(--w-layout-min);
   min-height: 100vh;
   margin: 0;
   background: var(--w-color-canvas);
   color: var(--w-color-text);
   font-family: var(--w-font-ui);
-  font-size: var(--w-font-size-md);
+  font-size: var(--w-font-size-body);
+  font-weight: var(--w-font-weight-regular);
   line-height: var(--w-line-height-body);
 }
 
@@ -27,11 +33,17 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--w-color-accent);
-  outline-offset: 2px;
+  outline: var(--w-focus-ring-width) solid var(--w-color-accent);
+  outline-offset: var(--w-focus-ring-offset);
 }
 
 ::selection {
   background: var(--w-color-accent-soft);
   color: var(--w-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

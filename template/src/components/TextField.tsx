@@ -40,7 +40,7 @@ export function TextField({
         </p>
       )}
       {error && (
-        <p className="text-field__error" id={errorId}>
+        <p className="text-field__error" id={errorId} role="alert">
           {error}
         </p>
       )}
