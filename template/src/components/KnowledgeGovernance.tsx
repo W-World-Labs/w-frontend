@@ -144,9 +144,16 @@ export function KnowledgeGovernance({ locale }: { locale: Locale }) {
     return hits;
   }, [docs, retrievalQuery]);
 
-  const addUploadedDoc = (files: FileList | null) => {
+  const addUploadedDoc = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const f = files[0];
+    let rawContent = '';
+    try {
+      rawContent = (await f.text()).trim();
+    } catch {
+      rawContent = '';
+    }
+    const excerpt = rawContent.slice(0, 800);
     const id = `doc-${docs.length + 1}`;
     const newDoc: KbDocument = {
       id,
@@ -162,12 +169,12 @@ export function KnowledgeGovernance({ locale }: { locale: Locale }) {
         {
           id: `ck-${docs.length + 1}01`,
           section: '§1 Auto-Parsed',
-          tokens: Math.max(120, Math.round(f.size / 6)),
+          tokens: Math.max(40, Math.round((excerpt.length || f.size) / 4)),
           quality: 'healthy',
           enabled: true,
           text: {
-            'zh-CN': `已完成 ${f.name} 结构化解析与向量入库，可用于 RAG 召回。`,
-            en: `Parsed ${f.name} into structured chunks and indexed for RAG retrieval.`,
+            'zh-CN': excerpt || `已完成 ${f.name} 解析入库。`,
+            en: excerpt || `Parsed and indexed ${f.name}.`,
           },
         },
       ],
@@ -273,7 +280,7 @@ export function KnowledgeGovernance({ locale }: { locale: Locale }) {
             aria-label={zh ? '上传知识库文档' : 'Upload KB document'}
             hidden
             onChange={(e) => {
-              addUploadedDoc(e.target.files);
+              void addUploadedDoc(e.target.files);
               e.target.value = '';
             }}
             ref={fileRef}
