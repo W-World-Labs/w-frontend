@@ -32,6 +32,10 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('RSI 自提升闭环');
     expect(html).toContain('多模态数据标注与质检台');
     expect(html).toContain('RSI 自主迭代与评测门禁闭环');
+    expect(html).toContain('Prompt 评测台');
+    expect(html).toContain('模型路由观测');
+    expect(html).toContain('Prompt 调试与双模型评测对比');
+    expect(html).toContain('模型路由网关与 Trace 瀑布观测');
     expect(html).toContain('三栏收件箱');
     expect(html).toContain('迭代看板');
     expect(html).toContain('套餐与用量');
@@ -53,6 +57,10 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('RSI Eval Loop');
     expect(html).toContain('Multimodal Annotation &amp; QA Studio');
     expect(html).toContain('RSI Self-Improvement &amp; Eval Gate Loop');
+    expect(html).toContain('Eval Arena');
+    expect(html).toContain('LLM Gateway');
+    expect(html).toContain('Prompt Studio &amp; Model Eval Arena');
+    expect(html).toContain('LLM Routing Gateway &amp; Trace Waterfall');
     expect(html).toContain('Split Inbox');
     expect(html).toContain('Sprint Kanban');
     expect(html).toContain('Billing &amp; Usage');
