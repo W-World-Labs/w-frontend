@@ -12,8 +12,7 @@ interface ProviderNode {
 
 interface TraceSpan {
   name: string;
-  startPct: number;
-  widthPct: number;
+  startMs: number;
   ms: number;
 }
 
@@ -67,10 +66,10 @@ const traceRows: TraceRow[] = [
     tokens: 1240,
     costUsd: 0.011,
     spans: [
-      { name: 'edge.auth', startPct: 0, widthPct: 5, ms: 18 },
-      { name: 'cache.lookup', startPct: 5, widthPct: 8, ms: 34 },
-      { name: 'llm.stream', startPct: 13, widthPct: 79, ms: 632 },
-      { name: 'guardrail.pii', startPct: 92, widthPct: 8, ms: 56 },
+      { name: 'edge.auth', startMs: 0, ms: 18 },
+      { name: 'cache.lookup', startMs: 18, ms: 34 },
+      { name: 'llm.stream', startMs: 52, ms: 632 },
+      { name: 'guardrail.pii', startMs: 684, ms: 56 },
     ],
   },
   {
@@ -83,10 +82,10 @@ const traceRows: TraceRow[] = [
     tokens: 1860,
     costUsd: 0.015,
     spans: [
-      { name: 'edge.auth', startPct: 0, widthPct: 4, ms: 14 },
-      { name: 'kb.retrieve', startPct: 4, widthPct: 16, ms: 96 },
-      { name: 'llm.stream', startPct: 20, widthPct: 73, ms: 458 },
-      { name: 'guardrail.pii', startPct: 93, widthPct: 7, ms: 42 },
+      { name: 'edge.auth', startMs: 0, ms: 14 },
+      { name: 'kb.retrieve', startMs: 14, ms: 96 },
+      { name: 'llm.stream', startMs: 110, ms: 458 },
+      { name: 'guardrail.pii', startMs: 568, ms: 42 },
     ],
   },
   {
@@ -99,9 +98,9 @@ const traceRows: TraceRow[] = [
     tokens: 680,
     costUsd: 0.004,
     spans: [
-      { name: 'edge.auth', startPct: 0, widthPct: 6, ms: 16 },
-      { name: 'rerank.batch', startPct: 6, widthPct: 88, ms: 282 },
-      { name: 'cache.write', startPct: 94, widthPct: 6, ms: 22 },
+      { name: 'edge.auth', startMs: 0, ms: 16 },
+      { name: 'rerank.batch', startMs: 16, ms: 282 },
+      { name: 'cache.write', startMs: 298, ms: 22 },
     ],
   },
   {
@@ -114,8 +113,8 @@ const traceRows: TraceRow[] = [
     tokens: 0,
     costUsd: 0,
     spans: [
-      { name: 'edge.auth', startPct: 0, widthPct: 30, ms: 12 },
-      { name: 'rate_limit.reject', startPct: 30, widthPct: 70, ms: 30 },
+      { name: 'edge.auth', startMs: 0, ms: 12 },
+      { name: 'rate_limit.reject', startMs: 12, ms: 30 },
     ],
   },
 ];
@@ -305,8 +304,8 @@ export function ModelGateway({ locale }: { locale: Locale }) {
                         <span
                           className="pm-waterfall-bar"
                           style={{
-                            left: `${sp.startPct}%`,
-                            width: `${sp.widthPct}%`,
+                            left: `${((sp.startMs / Math.max(1, selectedTrace.totalMs)) * 100).toFixed(2)}%`,
+                            width: `${((sp.ms / Math.max(1, selectedTrace.totalMs)) * 100).toFixed(2)}%`,
                           }}
                         />
                       </div>
