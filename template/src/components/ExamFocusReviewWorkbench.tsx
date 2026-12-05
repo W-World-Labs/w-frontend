@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   evaluateExamScore,
   evaluateTaskGate,
@@ -7,6 +7,64 @@ import {
 import type { Locale } from '../lib/preferences';
 
 type StudioTab = 'exam' | 'focus' | 'review';
+
+interface ExamQuestion {
+  id: 'q1' | 'q2' | 'q3';
+  prompt: { 'zh-CN': string; en: string };
+  options: Record<'A' | 'B' | 'C', { 'zh-CN': string; en: string }>;
+  answer: 'A' | 'B' | 'C';
+}
+
+const examQuestions: ExamQuestion[] = [
+  {
+    id: 'q1',
+    prompt: {
+      'zh-CN': 'Q1. 文中设计 Token 的核心解耦对象是什么？',
+      en: 'Q1. What do modern design tokens decouple in the passage?',
+    },
+    options: {
+      A: { 'zh-CN': '字体大小与路由结构', en: 'Font size and routing' },
+      B: {
+        'zh-CN': '语义对比度与主题极性',
+        en: 'Semantic contrast and theme polarity',
+      },
+      C: {
+        'zh-CN': '网络延迟与缓存容量',
+        en: 'Network latency and cache size',
+      },
+    },
+    answer: 'B',
+  },
+  {
+    id: 'q2',
+    prompt: {
+      'zh-CN': 'Q2. 这种解耦带来的主要收益是？',
+      en: 'Q2. What primary benefit does this decoupling enable?',
+    },
+    options: {
+      A: {
+        'zh-CN': '跨视口可预测的可读性',
+        en: 'Predictable readability across viewports',
+      },
+      B: { 'zh-CN': '自动消除全部动画', en: 'Automatic removal of all motion' },
+      C: { 'zh-CN': '无需响应式断点', en: 'Zero responsive breakpoints' },
+    },
+    answer: 'A',
+  },
+  {
+    id: 'q3',
+    prompt: {
+      'zh-CN': 'Q3. 文中提到的响应式视口覆盖范围是？',
+      en: 'Q3. Which viewport range is cited in the passage?',
+    },
+    options: {
+      A: { 'zh-CN': '768px–1024px', en: '768px–1024px' },
+      B: { 'zh-CN': '1024px–1920px', en: '1024px–1920px' },
+      C: { 'zh-CN': '320px–1440px', en: '320px–1440px' },
+    },
+    answer: 'C',
+  },
+];
 
 const examKey: Record<string, string> = { q1: 'B', q2: 'A', q3: 'C' };
 const weeklyFocusHours = [4.5, 6.0, 5.2, 7.1, 6.4, 3.0, 4.0];
@@ -21,14 +79,47 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
   });
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [focusMinutes, setFocusMinutes] = useState<number>(25);
+  const [remainingSec, setRemainingSec] = useState<number>(25 * 60);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const [claimed, setClaimed] = useState<boolean>(false);
   const [evidenceUrl, setEvidenceUrl] = useState<string>(
     'https://evidence.example.invalid/run/402',
   );
+  const [submittedEvidence, setSubmittedEvidence] = useState<string[]>([]);
   const [grade, setGrade] = useState<GateGrade>('A');
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setRemainingSec((sec) => {
+        if (sec <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return sec - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning]);
+
+  const selectPresetMinutes = (m: number) => {
+    setFocusMinutes(m);
+    setRemainingSec(m * 60);
+    setTimerRunning(false);
+  };
+
+  const attachEvidence = () => {
+    const clean = evidenceUrl.trim();
+    if (!clean || !claimed) return;
+    setSubmittedEvidence((prev) =>
+      prev.includes(clean) ? prev : [clean, ...prev],
+    );
+  };
 
   const score = evaluateExamScore(answers, examKey);
   const gate = evaluateTaskGate(grade);
+  const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+  const ss = String(remainingSec % 60).padStart(2, '0');
 
   return (
     <section
@@ -98,26 +189,28 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
                 </span>
               )}
             </div>
-            {(['q1', 'q2', 'q3'] as const).map((qid) => (
-              <div className="pm-card__actions" key={qid}>
-                <span className="tabular-nums">{qid.toUpperCase()}</span>
-                <div className="pm-pill-group">
-                  {(['A', 'B', 'C'] as const).map((opt) => (
-                    <button
-                      aria-pressed={answers[qid] === opt}
-                      className="pm-pill"
-                      key={opt}
-                      onClick={() =>
-                        setAnswers((prev) => ({ ...prev, [qid]: opt }))
-                      }
-                      type="button"
-                    >
-                      {opt}
-                    </button>
-                  ))}
+            <div className="pm-chunk-list">
+              {examQuestions.map((q) => (
+                <div className="pm-card" key={q.id}>
+                  <strong>{q.prompt[locale]}</strong>
+                  <div className="pm-pill-group">
+                    {(['A', 'B', 'C'] as const).map((opt) => (
+                      <button
+                        aria-pressed={answers[q.id] === opt}
+                        className="pm-pill"
+                        key={opt}
+                        onClick={() =>
+                          setAnswers((prev) => ({ ...prev, [q.id]: opt }))
+                        }
+                        type="button"
+                      >
+                        {opt}. {q.options[opt][locale]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
             <button
               className="pm-btn pm-btn--primary"
               onClick={() => setSubmitted(true)}
@@ -136,7 +229,7 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
               {zh ? '深度专注计时器' : 'Deep Focus Session Timer'}
             </strong>
             <strong className="pm-kpi-card__val tabular-nums">
-              {focusMinutes}:00
+              {mm}:{ss}
             </strong>
             <div className="pm-pill-group">
               {[25, 45, 60].map((m) => (
@@ -144,12 +237,37 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
                   aria-pressed={focusMinutes === m}
                   className="pm-pill tabular-nums"
                   key={m}
-                  onClick={() => setFocusMinutes(m)}
+                  onClick={() => selectPresetMinutes(m)}
                   type="button"
                 >
                   {m} min
                 </button>
               ))}
+            </div>
+            <div className="pm-pill-group">
+              <button
+                className="pm-btn pm-btn--primary"
+                onClick={() => setTimerRunning((r) => !r)}
+                type="button"
+              >
+                {timerRunning
+                  ? zh
+                    ? '暂停计时'
+                    : 'Pause'
+                  : zh
+                    ? '开始专注计时'
+                    : 'Start Focus'}
+              </button>
+              <button
+                className="pm-btn"
+                onClick={() => {
+                  setTimerRunning(false);
+                  setRemainingSec(focusMinutes * 60);
+                }}
+                type="button"
+              >
+                {zh ? '重置' : 'Reset'}
+              </button>
             </div>
           </div>
 
@@ -158,9 +276,9 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
               {zh ? '本周深度专注审计 (小时)' : 'Weekly Focus Audit (Hours)'}
             </strong>
             <div
+              aria-label="Weekly focus"
               className="pm-spectrum-bars"
               role="img"
-              aria-label="Weekly focus"
             >
               {weeklyFocusHours.map((h, i) => (
                 <div
@@ -218,7 +336,25 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
               type="url"
               value={evidenceUrl}
             />
+            <button
+              className="pm-btn"
+              disabled={!claimed || !evidenceUrl.trim()}
+              onClick={attachEvidence}
+              type="button"
+            >
+              {zh ? '提交证据' : 'Submit Evidence'}
+            </button>
           </div>
+
+          {submittedEvidence.length > 0 && (
+            <div className="pm-chunk-list">
+              {submittedEvidence.map((url) => (
+                <div className="pm-card pm-console-code" key={url}>
+                  <code>TASK-402 · {url}</code>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="pm-pill-group">
             {(['A', 'B', 'C', 'F'] as const).map((g) => (
