@@ -6,7 +6,6 @@ function isPosition(val: unknown): boolean {
   return (
     Array.isArray(val) &&
     val.length >= 2 &&
-    val.length <= 3 &&
     val.every((n) => typeof n === 'number' && Number.isFinite(n))
   );
 }

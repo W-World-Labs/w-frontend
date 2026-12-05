@@ -24,6 +24,25 @@ describe('spatial-media utilities', () => {
       featureCount: 1,
       geometryTypes: ['Point'],
     });
+    expect(
+      validateGeoJsonFeatureCollection(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [121.47, 31.23, 12, 0],
+                  [121.5, 31.25, 14, 100],
+                ],
+              },
+            },
+          ],
+        }),
+      ).ok,
+    ).toBe(true);
     expect(validateGeoJsonFeatureCollection('{bad json').ok).toBe(false);
     expect(
       validateGeoJsonFeatureCollection(JSON.stringify({ type: 'Point' })).ok,
