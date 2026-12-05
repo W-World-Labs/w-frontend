@@ -150,7 +150,12 @@ export function AiLineageInspector({ locale }: { locale: Locale }) {
 
       <div className="pm-billing-body">
         {tab === 'cost' && (
-          <div className="pm-table-scroll">
+          <div
+            aria-label={zh ? 'Provider 成本日志表' : 'Provider cost logs table'}
+            className="pm-table-scroll"
+            role="region"
+            tabIndex={0}
+          >
             <table className="pm-md-table">
               <thead>
                 <tr>
@@ -285,7 +290,14 @@ export function AiLineageInspector({ locale }: { locale: Locale }) {
               <strong>
                 {zh ? '模型基准配方对比' : 'Model Benchmark Recipe Diff'}
               </strong>
-              <div className="pm-table-scroll">
+              <div
+                aria-label={
+                  zh ? '模型基准配方对比表' : 'Model benchmark recipe table'
+                }
+                className="pm-table-scroll"
+                role="region"
+                tabIndex={0}
+              >
                 <table className="pm-md-table">
                   <thead>
                     <tr>

@@ -1408,6 +1408,12 @@
   overflow-x: auto;
 }
 
+.pm-table-scroll:focus-visible {
+  outline: var(--w-focus-ring-width) solid var(--w-color-accent);
+  outline-offset: var(--w-focus-ring-offset);
+  border-radius: var(--w-radius-sm);
+}
+
 .pm-mono-truncate {
   font-family: var(--w-font-mono);
   font-size: var(--w-font-size-caption);
