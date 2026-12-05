@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyReadOnlySqlQuery,
   buildSparklinePoints,
   computeMultipartProgress,
   filterDuplicateGroups,
@@ -8,9 +9,14 @@ import {
 } from './ops-workbench';
 
 describe('ops-workbench utilities', () => {
-  it('enforces read-only SQL and blocks mutating or multi-statement queries', () => {
+  it('enforces read-only SQL and allows quoted literals containing keywords or semicolons', () => {
     expect(
       validateReadOnlySql('SELECT id, host FROM gpu_jobs LIMIT 20;'),
+    ).toEqual({ ok: true });
+    expect(
+      validateReadOnlySql(
+        "SELECT id FROM gpu_jobs WHERE note = 'update; delete'",
+      ),
     ).toEqual({ ok: true });
     expect(validateReadOnlySql('WITH t AS (SELECT 1) SELECT * FROM t')).toEqual(
       {
@@ -26,6 +32,34 @@ describe('ops-workbench utilities', () => {
       ok: false,
       reason: 'multi_statement',
     });
+  });
+
+  it('applies WHERE, ORDER BY, and LIMIT clauses to synthetic SQL rows', () => {
+    const rows = [
+      {
+        id: 'job-101',
+        cluster: 'ap.example.invalid',
+        gpuHours: 2.0,
+        status: 'queued',
+      },
+      {
+        id: 'job-102',
+        cluster: 'eu.example.invalid',
+        gpuHours: 5.5,
+        status: 'completed',
+      },
+      {
+        id: 'job-103',
+        cluster: 'ap.example.invalid',
+        gpuHours: 1.2,
+        status: 'completed',
+      },
+    ];
+    const res = applyReadOnlySqlQuery(
+      rows,
+      "SELECT * FROM gpu_jobs WHERE status = 'completed' ORDER BY gpu_hours DESC LIMIT 1;",
+    );
+    expect(res.map((r) => r.id)).toEqual(['job-102']);
   });
 
   it('paginates rows safely across boundary pages', () => {
