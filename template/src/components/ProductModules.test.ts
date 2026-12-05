@@ -53,9 +53,13 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('WebSSH 终端与组网拓扑');
     expect(html).toContain('对象存储、只读 SQL 与静态发布');
     expect(html).toContain('AI 成本日志、数据血缘与查重台');
+    expect(html).toContain('空间地理与态势情报终端');
+    expect(html).toContain('3D 数字孪生、CAD 与点云台');
+    expect(html).toContain('多路视频墙与频谱瀑布台');
+    expect(html).toContain('硬件烧录、多轨录制与同传控制台');
   });
 
-  it('renders all 20 product modules in English', () => {
+  it('renders all 24 product modules in English', () => {
     const html = renderWithLocale('en');
 
     expect(html).toContain('AI Copilot');
@@ -84,5 +88,9 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('WebSSH Terminal &amp; Mesh Topology');
     expect(html).toContain('Object Storage, SQL &amp; Static Deploy');
     expect(html).toContain('AI Cost Logs, Lineage &amp; Dedup Studio');
+    expect(html).toContain('Spatial Map &amp; Intel Terminal');
+    expect(html).toContain('3D Digital Twin, CAD &amp; Mesh');
+    expect(html).toContain('Video Wall &amp; Spectrum Studio');
+    expect(html).toContain('Hardware Flasher, Capture &amp; Dubbing');
   });
 });

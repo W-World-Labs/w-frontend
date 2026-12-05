@@ -4,17 +4,21 @@ import { AgentOrchestration } from '../components/AgentOrchestration';
 import { AiLineageInspector } from '../components/AiLineageInspector';
 import { ChatWorkbench } from '../components/ChatWorkbench';
 import { DataTableKit } from '../components/DataTableKit';
+import { DigitalTwinWorkbench } from '../components/DigitalTwinWorkbench';
 import { EvalPlayground } from '../components/EvalPlayground';
 import { FleetMonitor } from '../components/FleetMonitor';
 import { GovernanceHub } from '../components/GovernanceHub';
+import { HardwareStudioWorkbench } from '../components/HardwareStudioWorkbench';
 import { KnowledgeGovernance } from '../components/KnowledgeGovernance';
 import { MarketingLanding } from '../components/MarketingLanding';
 import { ModelGateway } from '../components/ModelGateway';
 import { MultimodalAnnotator } from '../components/MultimodalAnnotator';
 import { ProjectConsole } from '../components/ProjectConsole';
 import { RsiSelfImproveLoop } from '../components/RsiSelfImproveLoop';
+import { SpatialIntelWorkbench } from '../components/SpatialIntelWorkbench';
 import { StorageDbConsole } from '../components/StorageDbConsole';
 import { TerminalTopology } from '../components/TerminalTopology';
+import { VideoSpectrumWorkbench } from '../components/VideoSpectrumWorkbench';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/modules')({
@@ -41,7 +45,11 @@ type ModuleId =
   | 'fleet'
   | 'topology'
   | 'storage'
-  | 'lineage';
+  | 'lineage'
+  | 'spatial'
+  | 'twin'
+  | 'video'
+  | 'hardware';
 type KanbanCol = 'todo' | 'doing' | 'done';
 
 interface MailItem {
@@ -161,6 +169,26 @@ const moduleTabs: {
     id: 'lineage',
     idx: '20',
     label: { 'zh-CN': 'AI 成本与血缘', en: 'AI Lineage' },
+  },
+  {
+    id: 'spatial',
+    idx: '21',
+    label: { 'zh-CN': '空间地图与情报', en: 'Spatial Map' },
+  },
+  {
+    id: 'twin',
+    idx: '22',
+    label: { 'zh-CN': '3D 数字孪生', en: '3D Twin & CAD' },
+  },
+  {
+    id: 'video',
+    idx: '23',
+    label: { 'zh-CN': '视频墙与频谱', en: 'Video & Spectrum' },
+  },
+  {
+    id: 'hardware',
+    idx: '24',
+    label: { 'zh-CN': '硬件烧录与同传', en: 'Hardware & Dub' },
   },
 ];
 
@@ -454,6 +482,22 @@ export function ProductModulesPage() {
 
         <div hidden={activeMod !== 'lineage'}>
           <AiLineageInspector locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'spatial'}>
+          <SpatialIntelWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'twin'}>
+          <DigitalTwinWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'video'}>
+          <VideoSpectrumWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'hardware'}>
+          <HardwareStudioWorkbench locale={locale} />
         </div>
 
         {/* 02 SPLIT INBOX */}
