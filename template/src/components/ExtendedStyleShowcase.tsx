@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Locale } from '../lib/preferences';
 
 export type ExtendedStyleId =
@@ -479,12 +478,15 @@ const SHOWCASE_SPECS: Record<ExtendedStyleId, ShowcaseSpec> = {
 export function ExtendedStyleShowcase({
   styleId,
   locale,
+  toggles,
+  onToggle,
 }: {
   styleId: ExtendedStyleId;
   locale: Locale;
+  toggles: Record<string, boolean>;
+  onToggle: (id: string, nextValue: boolean) => void;
 }) {
   const spec = SHOWCASE_SPECS[styleId];
-  const [toggles, setToggles] = useState<Record<string, boolean>>({});
   const zh = locale === 'zh-CN';
 
   function isItemActive(item: ShowcaseItem): boolean {
@@ -492,10 +494,7 @@ export function ExtendedStyleShowcase({
   }
 
   function flipItem(item: ShowcaseItem) {
-    setToggles((prev) => ({
-      ...prev,
-      [item.id]: !(prev[item.id] ?? item.active),
-    }));
+    onToggle(item.id, !(toggles[item.id] ?? item.active));
   }
 
   const activeCount = spec.items.filter(isItemActive).length;

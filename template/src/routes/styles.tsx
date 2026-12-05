@@ -479,6 +479,9 @@ function StyleLabPage() {
   // Style 8: Luxury Atelier state
   const [atBucket, setAtBucket] = useState<'all' | 'liquid'>('all');
 
+  // Styles 9–16: Extended preview toggles preserved across comparisons
+  const [extToggles, setExtToggles] = useState<Record<string, boolean>>({});
+
   const btDoneCount = btTasks.filter((t) => t.done).length;
   const btPercent = Math.round((btDoneCount / btTasks.length) * 100);
   const brEnabledCount = Object.values(brModules).filter(Boolean).length;
@@ -1393,7 +1396,11 @@ function StyleLabPage() {
         <div className="lab-canvas">
           <ExtendedStyleShowcase
             locale={locale}
+            onToggle={(id, nextValue) =>
+              setExtToggles((prev) => ({ ...prev, [id]: nextValue }))
+            }
             styleId={styleId as ExtendedStyleId}
+            toggles={extToggles}
           />
         </div>
       )}
