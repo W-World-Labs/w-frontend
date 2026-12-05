@@ -56,20 +56,39 @@ const researchSeed: ResearchItem[] = [
   },
 ];
 
-const claimChartRows = [
-  {
-    claim: 'Claim 1a · Ring Buffer',
-    target: 'Dual-index lock-free queue',
-    priorArt: 'Single-lock FIFO (INV-2019-008)',
-    match: 'Novel',
-  },
-  {
-    claim: 'Claim 1b · Fail-safe Drop',
-    target: 'Non-blocking drop on overflow',
-    priorArt: 'Blocking backpressure',
-    match: 'Distinct',
-  },
-];
+const claimChartById: Record<
+  string,
+  { claim: string; target: string; priorArt: string; match: string }[]
+> = {
+  'rp-2': [
+    {
+      claim: 'Claim 1a · Ring Buffer',
+      target: 'Dual-index lock-free queue',
+      priorArt: 'Single-lock FIFO (INV-2019-008)',
+      match: 'Novel',
+    },
+    {
+      claim: 'Claim 1b · Fail-safe Drop',
+      target: 'Non-blocking drop on overflow',
+      priorArt: 'Blocking backpressure',
+      match: 'Distinct',
+    },
+  ],
+  'rp-4': [
+    {
+      claim: 'Claim 3a · Frustum Prefetch',
+      target: 'Viewport tile prefetch over lossy links',
+      priorArt: 'Fixed zoom-level cache (INV-2020-114)',
+      match: 'Novel',
+    },
+    {
+      claim: 'Claim 3b · SVG Fallback',
+      target: 'Automatic vector fallback on WebGL loss',
+      priorArt: 'Static error banner only',
+      match: 'Distinct',
+    },
+  ],
+};
 
 export function ResearchPatentWorkbench({ locale }: { locale: Locale }) {
   const zh = locale === 'zh-CN';
@@ -90,11 +109,12 @@ export function ResearchPatentWorkbench({ locale }: { locale: Locale }) {
     [query, kind, minImpact],
   );
   const activeItem =
-    results.find((r) => r.id === activeId) ?? results[0] ?? researchSeed[0];
+    results.find((r) => r.id === activeId) ?? results[0] ?? null;
+  const activeClaims = activeItem ? (claimChartById[activeItem.id] ?? []) : [];
 
   const addNote = () => {
     const clean = draftNote.trim();
-    if (!clean) return;
+    if (!clean || !activeItem) return;
     setNotesById((prev) => ({
       ...prev,
       [activeItem.id]: [...(prev[activeItem.id] ?? []), clean],
@@ -187,85 +207,108 @@ export function ResearchPatentWorkbench({ locale }: { locale: Locale }) {
       <div className="pm-eval-cols">
         <div className="pm-panel">
           <div className="pm-chunk-list">
-            {results.map((item) => (
-              <button
-                aria-pressed={activeItem.id === item.id}
-                className="pm-card pm-console-item"
-                key={item.id}
-                onClick={() => setActiveId(item.id)}
-                type="button"
-              >
-                <div className="pm-card__actions">
-                  <strong>{item.title}</strong>
-                  <span className="pm-badge pm-badge--accent tabular-nums">
-                    IF {item.impactFactor.toFixed(1)}
+            {results.length === 0 ? (
+              <p className="pm-dag-stage">
+                {zh
+                  ? '没有匹配的文献或专利，请调整筛选条件。'
+                  : 'No matching papers or patents. Adjust your filters.'}
+              </p>
+            ) : (
+              results.map((item) => (
+                <button
+                  aria-pressed={activeItem?.id === item.id}
+                  className="pm-card pm-console-item"
+                  key={item.id}
+                  onClick={() => setActiveId(item.id)}
+                  type="button"
+                >
+                  <div className="pm-card__actions">
+                    <strong>{item.title}</strong>
+                    <span className="pm-badge pm-badge--accent tabular-nums">
+                      IF {item.impactFactor.toFixed(1)}
+                    </span>
+                  </div>
+                  <span className="pm-dag-stage tabular-nums">
+                    {item.venue} · {item.year} ·{' '}
+                    {zh ? `被引 ${item.citations}` : `${item.citations} cites`}{' '}
+                    ·{' '}
+                    {zh
+                      ? `同族 ${item.familyCount}`
+                      : `Family ${item.familyCount}`}
                   </span>
-                </div>
-                <span className="pm-dag-stage tabular-nums">
-                  {item.venue} · {item.year} ·{' '}
-                  {zh ? `被引 ${item.citations}` : `${item.citations} cites`} ·{' '}
-                  {zh
-                    ? `同族 ${item.familyCount}`
-                    : `Family ${item.familyCount}`}
-                </span>
-              </button>
-            ))}
+                </button>
+              ))
+            )}
           </div>
         </div>
 
         <div className="pm-panel">
-          <div className="pm-card__actions">
-            <strong>
-              {zh ? '双栏 PDF 阅读与标注笔记' : 'Split Reader & Annotations'}
-            </strong>
-            <button
-              aria-pressed={archivedIds.has(activeItem.id)}
-              className="pm-pill"
-              onClick={() => toggleArchive(activeItem.id)}
-              type="button"
-            >
-              {archivedIds.has(activeItem.id)
-                ? zh
-                  ? '已归档至素材库'
-                  : 'Archived'
-                : zh
-                  ? '采集归档'
-                  : 'Clip to Archive'}
-            </button>
-          </div>
-
-          <div className="pm-card">
-            <strong>{activeItem.title}</strong>
-            <p className="pm-mail-body">{activeItem.excerpt}</p>
-          </div>
-
-          <div className="pm-chunk-list">
-            {(notesById[activeItem.id] ?? []).map((note, idx) => (
-              <div className="pm-card" key={idx}>
-                <span className="pm-dag-stage">
-                  #{idx + 1} · {note}
-                </span>
+          {activeItem ? (
+            <>
+              <div className="pm-card__actions">
+                <strong>
+                  {zh
+                    ? '双栏 PDF 阅读与标注笔记'
+                    : 'Split Reader & Annotations'}
+                </strong>
+                <button
+                  aria-pressed={archivedIds.has(activeItem.id)}
+                  className="pm-pill"
+                  onClick={() => toggleArchive(activeItem.id)}
+                  type="button"
+                >
+                  {archivedIds.has(activeItem.id)
+                    ? zh
+                      ? '已归档至素材库'
+                      : 'Archived'
+                    : zh
+                      ? '采集归档'
+                      : 'Clip to Archive'}
+                </button>
               </div>
-            ))}
-          </div>
 
-          <div className="pm-card__actions">
-            <input
-              aria-label={zh ? '新增阅读批注' : 'Add annotation note'}
-              className="pm-input"
-              onChange={(e) => setDraftNote(e.target.value)}
-              placeholder={zh ? '输入批注或引证笔记...' : 'Add reading note...'}
-              type="text"
-              value={draftNote}
-            />
-            <button
-              className="pm-btn pm-btn--primary"
-              onClick={addNote}
-              type="button"
-            >
-              {zh ? '添加批注' : 'Add Note'}
-            </button>
-          </div>
+              <div className="pm-card">
+                <strong>{activeItem.title}</strong>
+                <p className="pm-mail-body">{activeItem.excerpt}</p>
+              </div>
+
+              <div className="pm-chunk-list">
+                {(notesById[activeItem.id] ?? []).map((note, idx) => (
+                  <div className="pm-card" key={idx}>
+                    <span className="pm-dag-stage">
+                      #{idx + 1} · {note}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pm-card__actions">
+                <input
+                  aria-label={zh ? '新增阅读批注' : 'Add annotation note'}
+                  className="pm-input"
+                  onChange={(e) => setDraftNote(e.target.value)}
+                  placeholder={
+                    zh ? '输入批注或引证笔记...' : 'Add reading note...'
+                  }
+                  type="text"
+                  value={draftNote}
+                />
+                <button
+                  className="pm-btn pm-btn--primary"
+                  onClick={addNote}
+                  type="button"
+                >
+                  {zh ? '添加批注' : 'Add Note'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="pm-dag-stage">
+              {zh
+                ? '当前无选中条目，清空检索词后即可阅读与批注。'
+                : 'No item selected. Clear filters to read and annotate.'}
+            </p>
+          )}
         </div>
       </div>
 
@@ -275,35 +318,43 @@ export function ResearchPatentWorkbench({ locale }: { locale: Locale }) {
             ? '专利权利要求对照表 (Claim Chart)'
             : 'Patent Claim Chart Comparison'}
         </strong>
-        <div
-          aria-label={zh ? '权利要求对照表' : 'Claim chart table'}
-          className="pm-table-wrap"
-          role="region"
-          tabIndex={0}
-        >
-          <table className="pm-table">
-            <thead>
-              <tr>
-                <th>{zh ? '权利要求要素' : 'Claim Element'}</th>
-                <th>{zh ? '目标方案' : 'Target Feature'}</th>
-                <th>{zh ? '对比文件 (Prior Art)' : 'Prior Art'}</th>
-                <th>{zh ? '比对结论' : 'Assessment'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {claimChartRows.map((row) => (
-                <tr key={row.claim}>
-                  <td>{row.claim}</td>
-                  <td>{row.target}</td>
-                  <td>{row.priorArt}</td>
-                  <td>
-                    <span className="pm-badge pm-badge--ok">{row.match}</span>
-                  </td>
+        {activeClaims.length === 0 ? (
+          <p className="pm-dag-stage">
+            {zh
+              ? '当前条目无专利权利要求对照表；请选择专利条目查看对应 Claim Chart。'
+              : 'No patent claim chart for the selected item; select a patent entry to compare claims.'}
+          </p>
+        ) : (
+          <div
+            aria-label={zh ? '权利要求对照表' : 'Claim chart table'}
+            className="pm-table-wrap"
+            role="region"
+            tabIndex={0}
+          >
+            <table className="pm-table">
+              <thead>
+                <tr>
+                  <th>{zh ? '权利要求要素' : 'Claim Element'}</th>
+                  <th>{zh ? '目标方案' : 'Target Feature'}</th>
+                  <th>{zh ? '对比文件 (Prior Art)' : 'Prior Art'}</th>
+                  <th>{zh ? '比对结论' : 'Assessment'}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {activeClaims.map((row) => (
+                  <tr key={row.claim}>
+                    <td>{row.claim}</td>
+                    <td>{row.target}</td>
+                    <td>{row.priorArt}</td>
+                    <td>
+                      <span className="pm-badge pm-badge--ok">{row.match}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </section>
   );
