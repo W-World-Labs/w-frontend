@@ -694,6 +694,7 @@ function AdminConsolePage() {
                       </Button>
                       <Link
                         className="button button--ghost button--sm"
+                        search={getPreservedSearch(searchStr)}
                         to="/settings"
                       >
                         <span className="button__content">
