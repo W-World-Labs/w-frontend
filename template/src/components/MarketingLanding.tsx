@@ -66,6 +66,7 @@ export function MarketingLanding({ locale }: { locale: Locale }) {
   const [selectedTier, setSelectedTier] = useState<
     'starter' | 'pro' | 'enterprise'
   >('pro');
+  const [showQuickstart, setShowQuickstart] = useState(false);
 
   const tiers = [
     {
@@ -149,23 +150,26 @@ export function MarketingLanding({ locale }: { locale: Locale }) {
           </p>
           <div className="pm-pill-group">
             <button
+              aria-expanded={showQuickstart}
               className="pm-btn pm-btn--primary"
-              onClick={() => setSelectedTier('pro')}
+              onClick={() => setShowQuickstart((v) => !v)}
               type="button"
             >
               {zh ? '立即初始化项目' : 'Start with Template'}
             </button>
-            <button
-              className="pm-btn"
-              onClick={() => setSelectedTier('starter')}
-              type="button"
-            >
+            <a className="pm-btn" href="#mkt-features">
               {zh ? '浏览组件规范' : 'Explore Specs'}
-            </button>
+            </a>
           </div>
+          {showQuickstart && (
+            <code className="pm-md-inline-code pm-console-code">
+              cp -r template/ my-app &amp;&amp; cd my-app &amp;&amp; npm ci
+              &amp;&amp; npm run dev
+            </code>
+          )}
         </div>
 
-        <div className="pm-plan-grid">
+        <div className="pm-plan-grid" id="mkt-features">
           {features.map((f) => (
             <article className="pm-card" key={f.id}>
               <strong>{f.title[locale]}</strong>
