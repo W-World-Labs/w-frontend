@@ -1,5 +1,10 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { getLocaleTargetLabel } from '../lib/preferences';
+import {
+  getLocaleTargetLabel,
+  getPreservedSearch,
+  STYLE_PRESETS,
+  type StylePreset,
+} from '../lib/preferences';
 import { usePreferences } from '../lib/usePreferences';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -16,6 +21,7 @@ const headerCopy = {
     },
     themeSwitchTo: '切换到',
     themeNames: { light: '浅色', dark: '深色' },
+    styleLabel: '全局设计风格',
   },
   en: {
     navLabel: 'Primary navigation',
@@ -28,19 +34,26 @@ const headerCopy = {
     },
     themeSwitchTo: 'Switch to',
     themeNames: { light: 'Light', dark: 'Dark' },
+    styleLabel: 'Global design style',
   },
 } as const;
 
 export function SiteHeader() {
-  const { theme, locale, toggleTheme, toggleLocale } = usePreferences();
+  const {
+    theme,
+    locale,
+    stylePreset = 'default',
+    toggleTheme,
+    toggleLocale,
+    setStylePreset,
+  } = usePreferences();
   const { pathname, searchStr } = useRouterState({
     select: (state) => ({
       pathname: state.location.pathname,
       searchStr: state.location.searchStr,
     }),
   });
-  const langParam = new URLSearchParams(searchStr).get('lang');
-  const preservedSearch = langParam ? { lang: langParam } : undefined;
+  const preservedSearch = getPreservedSearch(searchStr);
   const copy = headerCopy[locale];
   const localeTargetLabel = getLocaleTargetLabel(locale);
 
@@ -90,6 +103,18 @@ export function SiteHeader() {
         </nav>
 
         <div className="site-tools">
+          <select
+            aria-label={copy.styleLabel}
+            className="tool-select"
+            onChange={(e) => setStylePreset?.(e.target.value as StylePreset)}
+            value={stylePreset}
+          >
+            {STYLE_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label[locale]}
+              </option>
+            ))}
+          </select>
           <Button
             aria-label={`${copy.themeSwitchTo} ${copy.themeNames[theme === 'light' ? 'dark' : 'light']}`}
             aria-pressed={theme === 'dark'}

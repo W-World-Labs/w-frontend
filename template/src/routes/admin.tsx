@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
@@ -29,6 +29,7 @@ import {
   type ServiceStatus,
   type TimeRange,
 } from '../lib/admin';
+import { getPreservedSearch } from '../lib/preferences';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/admin')({ component: AdminConsolePage });
@@ -62,6 +63,9 @@ const auditTone: Record<AuditSeverity, StatusTone> = {
 
 function AdminConsolePage() {
   const { locale } = usePreferences();
+  const searchStr = useRouterState({
+    select: (state) => state.location.searchStr,
+  });
   const copy = adminCopy[locale];
 
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
@@ -296,7 +300,11 @@ function AdminConsolePage() {
           </nav>
 
           <div className="admin-sidebar__footer">
-            <Link className="admin-settings-link" to="/settings">
+            <Link
+              className="admin-settings-link"
+              search={getPreservedSearch(searchStr)}
+              to="/settings"
+            >
               <Icon name="settings" />
               <span>{copy.settingsShortcut}</span>
             </Link>
@@ -686,6 +694,7 @@ function AdminConsolePage() {
                       </Button>
                       <Link
                         className="button button--ghost button--sm"
+                        search={getPreservedSearch(searchStr)}
                         to="/settings"
                       >
                         <span className="button__content">

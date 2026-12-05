@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getLocaleTargetLabel, setLocale } from './preferences';
+import {
+  getLocaleTargetLabel,
+  readStyleFromDocument,
+  setLocale,
+  setStylePreset,
+  STYLE_PRESETS,
+} from './preferences';
 
 const indexHtml = readFileSync(
   new URL('../../index.html', import.meta.url),
@@ -131,4 +137,51 @@ describe('locale document preferences', () => {
       );
     },
   );
+
+  it('provides 16 named style presets plus default and persists global style selection', () => {
+    expect(STYLE_PRESETS).toHaveLength(17);
+
+    const { document, root } = createDocument();
+    const localStorage = { setItem: vi.fn() };
+    vi.stubGlobal('document', document);
+    vi.stubGlobal('window', { localStorage });
+
+    setStylePreset('solarpunk');
+    expect(root.dataset.wStyle).toBe('solarpunk');
+    expect(readStyleFromDocument()).toBe('solarpunk');
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'w-frontend:style',
+      'solarpunk',
+    );
+  });
+
+  it('initializes root data-w-style from localStorage and ?style= URL parameter', () => {
+    const { document, root } = createDocument();
+    const localStorage = {
+      getItem: (key: string) =>
+        key === 'w-frontend:style' ? 'editorial' : null,
+    };
+
+    runInNewContext(bootstrapScript, {
+      document,
+      localStorage,
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '' },
+      },
+    });
+    expect(root.dataset.wStyle).toBe('editorial');
+
+    runInNewContext(bootstrapScript, {
+      document,
+      localStorage,
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '?style=cyber' },
+      },
+    });
+    expect(root.dataset.wStyle).toBe('cyber');
+  });
 });

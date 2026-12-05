@@ -1,11 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  isStylePreset,
   readLocaleFromDocument,
+  readStoredStyle,
   readStoredTheme,
+  readStyleFromDocument,
   readThemeFromDocument,
   setLocale,
+  setStylePreset as applyStylePreset,
   setTheme,
   type Locale,
+  type StylePreset,
   type Theme,
 } from './preferences';
 import {
@@ -17,6 +22,9 @@ import { PreferencesContext } from './usePreferences';
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, updateTheme] = useState<Theme>(readThemeFromDocument);
+  const [stylePreset, updateStylePreset] = useState<StylePreset>(
+    readStyleFromDocument,
+  );
 
   useEffect(() => {
     applyTableDensity(loadWorkspaceSettings().density);
@@ -52,6 +60,22 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener?.('change', handleChange);
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      const styleParam = new URLSearchParams(window.location.search).get(
+        'style',
+      );
+      const next: StylePreset = isStylePreset(styleParam)
+        ? styleParam
+        : (readStoredStyle() ?? 'default');
+      applyStylePreset(next, false);
+      updateStylePreset(next);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   function toggleTheme() {
     const next: Theme = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
@@ -64,9 +88,21 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     updateLocale(next);
   }
 
+  function setStylePreset(next: StylePreset) {
+    applyStylePreset(next);
+    updateStylePreset(next);
+  }
+
   return (
     <PreferencesContext.Provider
-      value={{ theme, locale, toggleTheme, toggleLocale }}
+      value={{
+        theme,
+        locale,
+        stylePreset,
+        toggleTheme,
+        toggleLocale,
+        setStylePreset,
+      }}
     >
       {children}
     </PreferencesContext.Provider>
