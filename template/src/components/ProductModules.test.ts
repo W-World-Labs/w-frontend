@@ -57,9 +57,15 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('3D 数字孪生、CAD 与点云台');
     expect(html).toContain('多路视频墙与频谱瀑布台');
     expect(html).toContain('硬件烧录、多轨录制与同传控制台');
+    expect(html).toContain('学术文献、专利权利要求与期刊情报台');
+    expect(html).toContain('资产发现、连接监控与安全事件回放台');
+    expect(html).toContain('垂直行业工作台：经营财务、量化回测与值班白板');
+    expect(html).toContain('团队网盘、端到端加密传输与防误删清理台');
+    expect(html).toContain('全真语言机考、深度专注审计与 A/B/C/F 门禁评审台');
+    expect(html).toContain('全部领域');
   });
 
-  it('renders all 24 product modules in English', () => {
+  it('renders all 29 product modules in English', () => {
     const html = renderWithLocale('en');
 
     expect(html).toContain('AI Copilot');
@@ -92,5 +98,17 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('3D Digital Twin, CAD &amp; Mesh');
     expect(html).toContain('Video Wall &amp; Spectrum Studio');
     expect(html).toContain('Hardware Flasher, Capture &amp; Dubbing');
+    expect(html).toContain('Research, Patent Claim Chart &amp; Journal Desk');
+    expect(html).toContain(
+      'Asset Discovery, Process Monitor &amp; Incident Replay',
+    );
+    expect(html).toContain(
+      'Vertical Workbenches: SMB Ops, Quant &amp; Duty Board',
+    );
+    expect(html).toContain('Team Drive, E2EE Transfer &amp; Safe Local Dedup');
+    expect(html).toContain(
+      'Language CBT Exam, Focus Audit &amp; A/B/C/F Task Gate',
+    );
+    expect(html).toContain('All Domains');
   });
 });
