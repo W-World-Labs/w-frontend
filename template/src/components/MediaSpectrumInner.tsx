@@ -5,9 +5,24 @@ import { computeSpectrumBins } from '../lib/spatial-media';
 type GridCount = 1 | 4 | 9 | 16;
 
 const timelineEvents = [
-  { id: 'ev-1', time: '14:12:04', label: 'CAM-01 · Person Detected (0.94)' },
-  { id: 'ev-2', time: '14:18:39', label: 'CAM-03 · Rack Door Open (0.98)' },
-  { id: 'ev-3', time: '14:25:11', label: 'CAM-07 · Thermal Spike +8°C' },
+  {
+    id: 'ev-1',
+    cameraIndex: 0,
+    time: '14:12:04',
+    label: 'CAM-01 · Person Detected (0.94)',
+  },
+  {
+    id: 'ev-2',
+    cameraIndex: 2,
+    time: '14:18:39',
+    label: 'CAM-03 · Rack Door Open (0.98)',
+  },
+  {
+    id: 'ev-3',
+    cameraIndex: 6,
+    time: '14:25:11',
+    label: 'CAM-07 · Thermal Spike +8°C',
+  },
 ];
 
 export default function MediaSpectrumInner({ locale }: { locale: Locale }) {
@@ -20,8 +35,17 @@ export default function MediaSpectrumInner({ locale }: { locale: Locale }) {
   const [centerFreqMhz, setCenterFreqMhz] = useState<number>(433.9);
   const [gainDb, setGainDb] = useState<number>(4);
 
+  const activeEvent =
+    timelineEvents.find((ev) => ev.id === activeEventId) ?? timelineEvents[0];
   const bins = computeSpectrumBins(centerFreqMhz, gainDb, 16);
   const cols = Math.sqrt(gridCount);
+
+  const selectTimelineEvent = (ev: (typeof timelineEvents)[number]) => {
+    setActiveEventId(ev.id);
+    if (ev.cameraIndex >= gridCount) {
+      setGridCount(ev.cameraIndex < 9 ? 9 : 16);
+    }
+  };
 
   return (
     <div className="pm-eval-cols">
@@ -57,16 +81,25 @@ export default function MediaSpectrumInner({ locale }: { locale: Locale }) {
           className="pm-video-wall"
           style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         >
-          {Array.from({ length: gridCount }, (_, i) => (
-            <div className="pm-video-tile" key={i}>
-              <span className="pm-dag-stage tabular-nums">
-                CAM-{String(i + 1).padStart(2, '0')}
-              </span>
-              {showAiBoxes && i % 2 === 0 && (
-                <span className="pm-ai-bbox tabular-nums">obj 0.94</span>
-              )}
-            </div>
-          ))}
+          {Array.from({ length: gridCount }, (_, i) => {
+            const isEventCam = i === activeEvent.cameraIndex;
+            return (
+              <div
+                className={`pm-video-tile ${isEventCam ? 'pm-video-tile--active' : ''}`}
+                key={i}
+              >
+                <span className="pm-dag-stage tabular-nums">
+                  CAM-{String(i + 1).padStart(2, '0')}
+                  {isEventCam ? ` · ${activeEvent.time}` : ''}
+                </span>
+                {showAiBoxes && (isEventCam || i % 2 === 0) && (
+                  <span className="pm-ai-bbox tabular-nums">
+                    {isEventCam ? 'event' : 'obj 0.94'}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="pm-pill-group">
@@ -75,7 +108,7 @@ export default function MediaSpectrumInner({ locale }: { locale: Locale }) {
               aria-pressed={activeEventId === ev.id}
               className="pm-pill tabular-nums"
               key={ev.id}
-              onClick={() => setActiveEventId(ev.id)}
+              onClick={() => selectTimelineEvent(ev)}
               type="button"
             >
               {ev.time} · {ev.label}

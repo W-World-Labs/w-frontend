@@ -1475,6 +1475,11 @@
   justify-content: space-between;
 }
 
+.pm-video-tile--active {
+  border-color: var(--w-color-accent);
+  box-shadow: 0 0 0 1px var(--w-color-accent);
+}
+
 .pm-ai-bbox {
   align-self: flex-end;
   padding: 0 var(--w-space-1);
