@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   computeVirtualWindow,
   serializeCsv,
@@ -103,6 +103,15 @@ export function DataTableKit({ locale }: { locale: Locale }) {
       : syntheticRows;
     return sortRows(filtered, sortKey, sortDir);
   }, [query, sortKey, sortDir]);
+
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  const resetViewportScroll = () => {
+    setScrollTop(0);
+    if (viewportRef.current) {
+      viewportRef.current.scrollTop = 0;
+    }
+  };
 
   const win = computeVirtualWindow(
     filteredAndSorted.length,
@@ -222,7 +231,7 @@ export function DataTableKit({ locale }: { locale: Locale }) {
             className="pm-input pm-dt-search"
             onChange={(e) => {
               setQuery(e.target.value);
-              setScrollTop(0);
+              resetViewportScroll();
             }}
             placeholder={
               zh
@@ -269,6 +278,7 @@ export function DataTableKit({ locale }: { locale: Locale }) {
           className="pm-dt-viewport"
           data-density={density}
           onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+          ref={viewportRef}
           style={{ maxHeight: `${viewportHeight}px` }}
           tabIndex={0}
         >
