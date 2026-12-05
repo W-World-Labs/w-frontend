@@ -22,7 +22,7 @@ W-Frontend 是 W-World-Labs 新建 Web 前端的统一工程基线、可运行�
 
 ## 用模板初始化项目
 
-以下命令适用于 Bash（Linux/macOS）；`my-app` 可替换为新项目目录。在线样例：[设计语言工作台（简体中文）](https://w-frontend.pages.dev/?lang=zh-CN) / [English](https://w-frontend.pages.dev/?lang=en) · [后台管理面板](https://w-frontend.pages.dev/admin) · [系统设置面板](https://w-frontend.pages.dev/settings)。
+以下命令适用于 Bash（Linux/macOS）；`my-app` 可替换为新项目目录。在线样例：[设计语言工作台（简体中文）](https://w-frontend.pages.dev/?lang=zh-CN) / [English](https://w-frontend.pages.dev/?lang=en) · [后台管理面板](https://w-frontend.pages.dev/admin) · [系统设置面板](https://w-frontend.pages.dev/settings) · [产品模块库](https://w-frontend.pages.dev/modules)。
 
 ```bash
 git clone https://github.com/W-World-Labs/w-frontend.git
@@ -58,3 +58,4 @@ npm run build
 - [部署目标指引](docs/deployment.md)
 - [非 React 例外与变更流程](docs/exceptions.md)
 - [现有仓库现状与渐进迁移计划](docs/migration.md)
+- [建设目标与 12 大领域模块蓝图](docs/roadmap.md)
