@@ -2,10 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   readLocaleFromDocument,
   readStoredTheme,
+  readStyleFromDocument,
   readThemeFromDocument,
   setLocale,
+  setStylePreset as applyStylePreset,
   setTheme,
   type Locale,
+  type StylePreset,
   type Theme,
 } from './preferences';
 import {
@@ -17,6 +20,9 @@ import { PreferencesContext } from './usePreferences';
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, updateTheme] = useState<Theme>(readThemeFromDocument);
+  const [stylePreset, updateStylePreset] = useState<StylePreset>(
+    readStyleFromDocument,
+  );
 
   useEffect(() => {
     applyTableDensity(loadWorkspaceSettings().density);
@@ -64,9 +70,21 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     updateLocale(next);
   }
 
+  function setStylePreset(next: StylePreset) {
+    applyStylePreset(next);
+    updateStylePreset(next);
+  }
+
   return (
     <PreferencesContext.Provider
-      value={{ theme, locale, toggleTheme, toggleLocale }}
+      value={{
+        theme,
+        locale,
+        stylePreset,
+        toggleTheme,
+        toggleLocale,
+        setStylePreset,
+      }}
     >
       {children}
     </PreferencesContext.Provider>

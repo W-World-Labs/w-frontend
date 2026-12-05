@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast';
+import { STYLE_PRESETS } from './preferences';
 
 const tokensCss = readFileSync(
   new URL('../styles/tokens.css', import.meta.url),
@@ -68,6 +69,37 @@ describe('W-Frontend theme text contrast', () => {
         expect(
           contrastRatio(palette[foreground]!, palette[background]!),
         ).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  const presetIds = STYLE_PRESETS.filter((p) => p.id !== 'default').map(
+    (p) => p.id,
+  );
+
+  for (const presetId of presetIds) {
+    for (const mode of ['light', 'dark'] as const) {
+      const pattern =
+        mode === 'light'
+          ? new RegExp(
+              `html\\[data-w-style=["']${presetId}["']\\]\\s*\\{([^}]+)\\}`,
+              's',
+            )
+          : new RegExp(
+              `html\\[data-w-theme=["']dark["']\\]\\[data-w-style=["']${presetId}["']\\]\\s*\\{([^}]+)\\}`,
+              's',
+            );
+      const block = tokensCss.match(pattern)?.[1];
+
+      it(`${presetId} (${mode}): meets 4.5:1 contrast for core token pairs`, () => {
+        expect(block).toBeDefined();
+        const merged = { ...palettes[mode], ...readColorTokens(block!) };
+        for (const [foreground, background] of textPairs) {
+          expect(
+            contrastRatio(merged[foreground]!, merged[background]!),
+            `${presetId} (${mode}) ${foreground} on ${background}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
       });
     }
   }

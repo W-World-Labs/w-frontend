@@ -1,5 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
+import {
+  ExtendedStyleShowcase,
+  type ExtendedStyleId,
+} from '../components/ExtendedStyleShowcase';
 import { Icon } from '../components/Icon';
 import { usePreferences } from '../lib/usePreferences';
 
@@ -15,7 +19,19 @@ type StyleId =
   | 'terminal'
   | 'botanical'
   | 'brutalist'
-  | 'atelier';
+  | 'atelier'
+  | ExtendedStyleId;
+
+const extendedStyleIds = new Set<string>([
+  'nordic',
+  'cyber',
+  'terracotta',
+  'blueprint',
+  'pastel',
+  'zen',
+  'quant',
+  'solarpunk',
+]);
 
 type ObsidianIssue = {
   id: string;
@@ -298,6 +314,46 @@ const dockItems: {
     dot: '#d4af37',
     label: { 'zh-CN': '08 暖金黑曜', en: '08 Atelier' },
   },
+  {
+    id: 'nordic',
+    dot: '#60a5fa',
+    label: { 'zh-CN': '09 极简北欧', en: '09 Nordic' },
+  },
+  {
+    id: 'cyber',
+    dot: '#e879f9',
+    label: { 'zh-CN': '10 赛博霓虹', en: '10 Cyber' },
+  },
+  {
+    id: 'terracotta',
+    dot: '#ea580c',
+    label: { 'zh-CN': '11 陶土工艺', en: '11 Terracotta' },
+  },
+  {
+    id: 'blueprint',
+    dot: '#38bdf8',
+    label: { 'zh-CN': '12 蓝图工程', en: '12 Blueprint' },
+  },
+  {
+    id: 'pastel',
+    dot: '#f472b6',
+    label: { 'zh-CN': '13 柔雾粉彩', en: '13 Pastel' },
+  },
+  {
+    id: 'zen',
+    dot: '#94a3b8',
+    label: { 'zh-CN': '14 日式禅墨', en: '14 Zen' },
+  },
+  {
+    id: 'quant',
+    dot: '#2dd4bf',
+    label: { 'zh-CN': '15 金融终端', en: '15 Quant' },
+  },
+  {
+    id: 'solarpunk',
+    dot: '#4ade80',
+    label: { 'zh-CN': '16 太阳朋克', en: '16 Solarpunk' },
+  },
 ];
 
 const botanicalInitialTasks = [
@@ -380,10 +436,12 @@ const atelierPortfolios = {
 } as const;
 
 function StyleLabPage() {
-  const { locale } = usePreferences();
+  const { locale, stylePreset = 'default', setStylePreset } = usePreferences();
   const zh = locale === 'zh-CN';
 
-  const [styleId, setStyleId] = useState<StyleId>('obsidian');
+  const [styleId, setStyleId] = useState<StyleId>(
+    stylePreset !== 'default' ? stylePreset : 'obsidian',
+  );
 
   // Style 1: Obsidian state
   const [obsFilter, setObsFilter] = useState<
@@ -1331,12 +1389,36 @@ function StyleLabPage() {
           </div>
         </section>
       )}
+      {extendedStyleIds.has(styleId) && (
+        <div className="lab-canvas">
+          <ExtendedStyleShowcase
+            locale={locale}
+            styleId={styleId as ExtendedStyleId}
+          />
+        </div>
+      )}
       {/* Floating bottom style switcher dock */}
       <div
         aria-label={zh ? '切换设计风格' : 'Switch design style'}
         className="lab-dock"
         role="group"
       >
+        <button
+          aria-pressed={stylePreset === styleId}
+          className="lab-dock__btn lab-dock__apply"
+          onClick={() =>
+            setStylePreset?.(stylePreset === styleId ? 'default' : styleId)
+          }
+          type="button"
+        >
+          {stylePreset === styleId
+            ? zh
+              ? '✓ 已应用到全局（恢复默认）'
+              : '✓ Applied Globally (Reset)'
+            : zh
+              ? '应用到全局'
+              : 'Apply Globally'}
+        </button>
         {dockItems.map((item) => (
           <button
             aria-pressed={styleId === item.id}

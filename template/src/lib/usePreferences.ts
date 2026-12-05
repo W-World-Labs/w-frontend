@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react';
-import type { Locale, Theme } from './preferences';
+import type { Locale, StylePreset, Theme } from './preferences';
 
 export type PreferencesContextValue = {
   theme: Theme;
   locale: Locale;
+  stylePreset?: StylePreset;
   toggleTheme: () => void;
   toggleLocale: () => void;
+  setStylePreset?: (style: StylePreset) => void;
 };
 
 export const PreferencesContext = createContext<PreferencesContextValue | null>(
