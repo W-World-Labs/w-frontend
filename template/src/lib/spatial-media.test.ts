@@ -28,6 +28,19 @@ describe('spatial-media utilities', () => {
     expect(
       validateGeoJsonFeatureCollection(JSON.stringify({ type: 'Point' })).ok,
     ).toBe(false);
+    expect(
+      validateGeoJsonFeatureCollection(
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: [] },
+            },
+          ],
+        }),
+      ).ok,
+    ).toBe(false);
   });
 
   it('projects clamped latitude and longitude inside viewport bounds', () => {

@@ -2,6 +2,57 @@ export type GeoJsonValidationResult =
   | { ok: true; featureCount: number; geometryTypes: string[] }
   | { ok: false; error: string };
 
+function isPosition(val: unknown): boolean {
+  return (
+    Array.isArray(val) &&
+    val.length >= 2 &&
+    val.length <= 3 &&
+    val.every((n) => typeof n === 'number' && Number.isFinite(n))
+  );
+}
+
+function isValidGeometryCoordinates(type: string, coords: unknown): boolean {
+  if (type === 'Point') return isPosition(coords);
+  if (type === 'MultiPoint') {
+    return (
+      Array.isArray(coords) && coords.length >= 1 && coords.every(isPosition)
+    );
+  }
+  if (type === 'LineString') {
+    return (
+      Array.isArray(coords) && coords.length >= 2 && coords.every(isPosition)
+    );
+  }
+  if (type === 'Polygon' || type === 'MultiLineString') {
+    return (
+      Array.isArray(coords) &&
+      coords.length >= 1 &&
+      coords.every(
+        (ring) =>
+          Array.isArray(ring) &&
+          ring.length >= (type === 'Polygon' ? 4 : 2) &&
+          ring.every(isPosition),
+      )
+    );
+  }
+  if (type === 'MultiPolygon') {
+    return (
+      Array.isArray(coords) &&
+      coords.length >= 1 &&
+      coords.every(
+        (poly) =>
+          Array.isArray(poly) &&
+          poly.length >= 1 &&
+          poly.every(
+            (ring) =>
+              Array.isArray(ring) && ring.length >= 4 && ring.every(isPosition),
+          ),
+      )
+    );
+  }
+  return false;
+}
+
 export function validateGeoJsonFeatureCollection(
   raw: string,
 ): GeoJsonValidationResult {
@@ -35,12 +86,11 @@ export function validateGeoJsonFeatureCollection(
     if (
       !geom ||
       typeof geom.type !== 'string' ||
-      !Array.isArray(geom.coordinates)
+      !isValidGeometryCoordinates(geom.type, geom.coordinates)
     ) {
       return {
         ok: false,
-        error:
-          'Each feature must include geometry.type and geometry.coordinates',
+        error: 'Invalid geometry type or coordinate structure',
       };
     }
     types.add(geom.type);
