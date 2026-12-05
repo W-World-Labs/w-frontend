@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { AgentOrchestration } from '../components/AgentOrchestration';
+import { AiLineageInspector } from '../components/AiLineageInspector';
 import { ChatWorkbench } from '../components/ChatWorkbench';
 import { DataTableKit } from '../components/DataTableKit';
 import { EvalPlayground } from '../components/EvalPlayground';
+import { FleetMonitor } from '../components/FleetMonitor';
 import { GovernanceHub } from '../components/GovernanceHub';
 import { KnowledgeGovernance } from '../components/KnowledgeGovernance';
 import { MarketingLanding } from '../components/MarketingLanding';
@@ -11,6 +13,8 @@ import { ModelGateway } from '../components/ModelGateway';
 import { MultimodalAnnotator } from '../components/MultimodalAnnotator';
 import { ProjectConsole } from '../components/ProjectConsole';
 import { RsiSelfImproveLoop } from '../components/RsiSelfImproveLoop';
+import { StorageDbConsole } from '../components/StorageDbConsole';
+import { TerminalTopology } from '../components/TerminalTopology';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/modules')({
@@ -33,7 +37,11 @@ type ModuleId =
   | 'datatable'
   | 'project'
   | 'governance'
-  | 'landing';
+  | 'landing'
+  | 'fleet'
+  | 'topology'
+  | 'storage'
+  | 'lineage';
 type KanbanCol = 'todo' | 'doing' | 'done';
 
 interface MailItem {
@@ -133,6 +141,26 @@ const moduleTabs: {
     id: 'landing',
     idx: '16',
     label: { 'zh-CN': '双语落地页模板', en: 'Marketing Page' },
+  },
+  {
+    id: 'fleet',
+    idx: '17',
+    label: { 'zh-CN': '主机与 GPU 监控', en: 'Fleet Monitor' },
+  },
+  {
+    id: 'topology',
+    idx: '18',
+    label: { 'zh-CN': 'WebSSH 与拓扑', en: 'WebSSH & Mesh' },
+  },
+  {
+    id: 'storage',
+    idx: '19',
+    label: { 'zh-CN': '存储/SQL/发布台', en: 'Storage & SQL' },
+  },
+  {
+    id: 'lineage',
+    idx: '20',
+    label: { 'zh-CN': 'AI 成本与血缘', en: 'AI Lineage' },
   },
 ];
 
@@ -410,6 +438,22 @@ export function ProductModulesPage() {
 
         <div hidden={activeMod !== 'landing'}>
           <MarketingLanding locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'fleet'}>
+          <FleetMonitor locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'topology'}>
+          <TerminalTopology locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'storage'}>
+          <StorageDbConsole locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'lineage'}>
+          <AiLineageInspector locale={locale} />
         </div>
 
         {/* 02 SPLIT INBOX */}

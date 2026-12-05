@@ -1354,3 +1354,71 @@
     flex-wrap: wrap;
   }
 }
+
+/* ---------- M2: OPS FLEET, WEBSSH TOPOLOGY, STORAGE/SQL & AI LINEAGE ---------- */
+.pm-sparkline {
+  width: 100%;
+  height: 7rem;
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-md);
+  background: var(--w-color-surface-subtle);
+}
+
+.pm-sparkline__line {
+  stroke: var(--w-color-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pm-ssh-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+  padding: var(--w-space-3);
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-lg);
+  background: var(--w-color-surface-subtle);
+}
+
+.pm-ssh-output {
+  font-family: var(--w-font-mono);
+  font-size: var(--w-font-size-caption);
+  line-height: var(--w-line-height-body);
+  max-height: 12rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-1);
+}
+
+.pm-ssh-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--w-color-muted);
+}
+
+.pm-ssh-line--cmd {
+  color: var(--w-color-text);
+  font-weight: 600;
+}
+
+.pm-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pm-table-scroll:focus-visible {
+  outline: var(--w-focus-ring-width) solid var(--w-color-accent);
+  outline-offset: var(--w-focus-ring-offset);
+  border-radius: var(--w-radius-sm);
+}
+
+.pm-mono-truncate {
+  font-family: var(--w-font-mono);
+  font-size: var(--w-font-size-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
