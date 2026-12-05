@@ -59,6 +59,21 @@ export function readStyleFromDocument(): StylePreset {
   return isStylePreset(val) ? val : 'default';
 }
 
+export function getPreservedSearch(
+  searchStr: string,
+): Record<string, string> | undefined {
+  const params = new URLSearchParams(searchStr);
+  const langParam = params.get('lang');
+  const styleParam = params.get('style');
+  if (!langParam && !styleParam) {
+    return undefined;
+  }
+  return {
+    ...(langParam ? { lang: langParam } : {}),
+    ...(styleParam ? { style: styleParam } : {}),
+  };
+}
+
 export function setStylePreset(style: StylePreset, persist = true): void {
   document.documentElement.dataset.wStyle = style;
 

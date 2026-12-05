@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
   getLocaleTargetLabel,
+  getPreservedSearch,
   STYLE_PRESETS,
   type StylePreset,
 } from '../lib/preferences';
@@ -52,16 +53,7 @@ export function SiteHeader() {
       searchStr: state.location.searchStr,
     }),
   });
-  const params = new URLSearchParams(searchStr);
-  const langParam = params.get('lang');
-  const styleParam = params.get('style');
-  const preservedSearch =
-    langParam || styleParam
-      ? {
-          ...(langParam ? { lang: langParam } : {}),
-          ...(styleParam ? { style: styleParam } : {}),
-        }
-      : undefined;
+  const preservedSearch = getPreservedSearch(searchStr);
   const copy = headerCopy[locale];
   const localeTargetLabel = getLocaleTargetLabel(locale);
 

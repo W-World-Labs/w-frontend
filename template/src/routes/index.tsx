@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../components/Button';
 import { Callout } from '../components/Callout';
@@ -12,6 +12,7 @@ import {
 import { StatusBadge, type StatusTone } from '../components/StatusBadge';
 import { TabBar, type TabOption } from '../components/TabBar';
 import { TextField } from '../components/TextField';
+import { getPreservedSearch } from '../lib/preferences';
 import { usePreferences } from '../lib/usePreferences';
 import {
   messages,
@@ -133,6 +134,9 @@ const componentTabOrder: readonly ComponentTab[] = [
 
 function HomePage() {
   const { theme, locale } = usePreferences();
+  const searchStr = useRouterState({
+    select: (state) => state.location.searchStr,
+  });
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects);
   const [projectView, setProjectView] = useState<ProjectView>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -391,7 +395,11 @@ function HomePage() {
                   <Icon name="arrow" />
                 </span>
               </a>
-              <Link className="button button--secondary button--lg" to="/admin">
+              <Link
+                className="button button--secondary button--lg"
+                search={getPreservedSearch(searchStr)}
+                to="/admin"
+              >
                 <span className="button__content">
                   <Icon name="layout" />
                   {locale === 'zh-CN'
