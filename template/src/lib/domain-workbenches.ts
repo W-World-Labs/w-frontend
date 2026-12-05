@@ -45,6 +45,7 @@ export interface ResearchItem {
   citations: number;
   familyCount: number;
   excerpt: string;
+  claims?: string[];
 }
 
 export function filterResearchItems(
@@ -61,7 +62,8 @@ export function filterResearchItems(
     return (
       item.title.toLowerCase().includes(q) ||
       item.venue.toLowerCase().includes(q) ||
-      item.excerpt.toLowerCase().includes(q)
+      item.excerpt.toLowerCase().includes(q) ||
+      (item.claims ?? []).some((c) => c.toLowerCase().includes(q))
     );
   });
 }

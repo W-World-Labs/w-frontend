@@ -61,11 +61,15 @@ describe('domain-workbenches utilities', () => {
         citations: 18,
         familyCount: 5,
         excerpt: 'Claim 1 covers hardware ring buffer.',
+        claims: ['Claim 3a · Frustum Prefetch'],
       },
     ];
     expect(filterResearchItems(rows, '', 'patent', 0)).toHaveLength(1);
     expect(filterResearchItems(rows, '', 'all', 6)).toHaveLength(1);
     expect(filterResearchItems(rows, 'ring buffer', 'all', 0)[0].id).toBe(
+      'pat1',
+    );
+    expect(filterResearchItems(rows, 'Frustum Prefetch', 'all', 0)[0].id).toBe(
       'pat1',
     );
   });

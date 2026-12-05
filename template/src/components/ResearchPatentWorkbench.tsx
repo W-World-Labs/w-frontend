@@ -29,6 +29,12 @@ const researchSeed: ResearchItem[] = [
     familyCount: 7,
     excerpt:
       'Claim 1: A non-blocking dual-index ring buffer decoupling browser capture threads from storage serialization.',
+    claims: [
+      'Claim 1a · Ring Buffer',
+      'Dual-index lock-free queue',
+      'Claim 1b · Fail-safe Drop',
+      'Non-blocking drop on overflow',
+    ],
   },
   {
     id: 'rp-3',
@@ -53,6 +59,12 @@ const researchSeed: ResearchItem[] = [
     familyCount: 4,
     excerpt:
       'Claim 3: Predictive viewport frustum caching with automatic SVG wireframe fallback when WebGL context is lost.',
+    claims: [
+      'Claim 3a · Frustum Prefetch',
+      'Viewport tile prefetch over lossy links',
+      'Claim 3b · SVG Fallback',
+      'Automatic vector fallback on WebGL loss',
+    ],
   },
 ];
 
