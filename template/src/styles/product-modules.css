@@ -1246,3 +1246,111 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- M1: DATA TABLE KIT, PROJECT CONSOLE, GOVERNANCE & LANDING ---------- */
+.pm-dt-search {
+  max-width: 24rem;
+}
+
+.pm-dt-viewport {
+  overflow: auto;
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-lg);
+  background: var(--w-color-surface);
+}
+
+.pm-dt-viewport:focus-visible {
+  outline: var(--w-focus-ring-width) solid var(--w-color-accent);
+  outline-offset: var(--w-focus-ring-offset);
+}
+
+.pm-dt-table {
+  min-width: 44rem;
+}
+
+.pm-dt-viewport[data-density='compact'] .pm-dt-table th,
+.pm-dt-viewport[data-density='compact'] .pm-dt-table td {
+  padding: var(--w-space-1) var(--w-space-2);
+  font-size: var(--w-font-size-caption);
+}
+
+.pm-dt-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--w-space-1);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pm-proj-grid {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  min-height: 22rem;
+}
+
+.pm-proj-rail {
+  padding: var(--w-space-3);
+  border-right: 1px solid var(--w-color-border);
+  background: var(--w-color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-1);
+}
+
+.pm-select-inline {
+  width: auto;
+  max-width: 18rem;
+}
+
+.pm-console-code {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.pm-mkt-hero {
+  padding: var(--w-space-6);
+  border: 1px solid var(--w-color-border);
+  border-radius: var(--w-radius-lg);
+  background: var(--w-color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--w-space-3);
+}
+
+.pm-mkt-hero__title {
+  margin: 0;
+  font-size: var(--w-font-size-headline);
+  line-height: var(--w-line-height-heading);
+  letter-spacing: var(--w-tracking-heading);
+}
+
+.pm-lazy-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-space-2);
+}
+
+.pm-lazy-meta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 48rem) {
+  .pm-proj-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pm-proj-rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--w-color-border);
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
