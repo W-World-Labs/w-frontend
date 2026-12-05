@@ -49,9 +49,13 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('多面合一项目控制台 · proj-alpha');
     expect(html).toContain('身份、授权与域名治理中心');
     expect(html).toContain('双语营销落地页模板 · W-Platform');
+    expect(html).toContain('主机与 GPU 舰队监控');
+    expect(html).toContain('WebSSH 终端与组网拓扑');
+    expect(html).toContain('对象存储、只读 SQL 与静态发布');
+    expect(html).toContain('AI 成本日志、数据血缘与查重台');
   });
 
-  it('renders all 16 product modules in English', () => {
+  it('renders all 20 product modules in English', () => {
     const html = renderWithLocale('en');
 
     expect(html).toContain('AI Copilot');
@@ -76,5 +80,9 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('Multi-Surface Project · proj-alpha');
     expect(html).toContain('Identity, Licensing &amp; DNS Governance');
     expect(html).toContain('Bilingual Marketing Template · W-Platform');
+    expect(html).toContain('Host &amp; GPU Fleet Monitor');
+    expect(html).toContain('WebSSH Terminal &amp; Mesh Topology');
+    expect(html).toContain('Object Storage, SQL &amp; Static Deploy');
+    expect(html).toContain('AI Cost Logs, Lineage &amp; Dedup Studio');
   });
 });
