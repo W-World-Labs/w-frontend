@@ -534,7 +534,21 @@ export function ProductModulesPage() {
             <input
               aria-label={zh ? '搜索产品模块' : 'Search product modules'}
               className="pm-input"
-              onChange={(e) => setModuleQuery(e.target.value)}
+              onChange={(e) => {
+                const nextQuery = e.target.value;
+                setModuleQuery(nextQuery);
+                const next = filterModulesByDomainAndQuery(
+                  moduleTabs,
+                  activeDomain,
+                  nextQuery,
+                );
+                if (
+                  next.length > 0 &&
+                  !next.some((item) => item.id === activeMod)
+                ) {
+                  setActiveMod(next[0].id);
+                }
+              }}
               placeholder={zh ? '搜索 29 套模块...' : 'Filter 29 modules...'}
               type="search"
               value={moduleQuery}
