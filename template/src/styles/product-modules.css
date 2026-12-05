@@ -1306,6 +1306,13 @@
   max-width: 18rem;
 }
 
+.pm-console-code {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
 .pm-mkt-hero {
   padding: var(--w-space-6);
   border: 1px solid var(--w-color-border);

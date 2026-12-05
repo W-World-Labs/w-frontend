@@ -154,14 +154,14 @@ export function ProjectConsole({ locale }: { locale: Locale }) {
                   ? '短期令牌仅驻留当前组件内存，刷新即失效且不写入 localStorage。'
                   : 'Short-lived token lives strictly in component memory and is never written to storage.'}
               </p>
-              <code className="pm-md-inline-code">
+              <code className="pm-md-inline-code pm-console-code">
                 API: https://api.proj-alpha.example.invalid/v1
               </code>
-              <code className="pm-md-inline-code">
+              <code className="pm-md-inline-code pm-console-code">
                 DB:
                 postgres://readonly:***@db.proj-alpha.example.invalid:5432/app
               </code>
-              <code className="pm-md-inline-code">
+              <code className="pm-md-inline-code pm-console-code">
                 TOKEN:{' '}
                 {tokenVisible ? ephemeralToken : 'w_mem_••••••••••••••••••••'}
               </code>
