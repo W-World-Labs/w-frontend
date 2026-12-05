@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   evaluateExamScore,
   evaluateTaskGate,
@@ -81,36 +81,74 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
   const [focusMinutes, setFocusMinutes] = useState<number>(25);
   const [remainingSec, setRemainingSec] = useState<number>(25 * 60);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
+  const endsAtRef = useRef<number | null>(null);
   const [claimed, setClaimed] = useState<boolean>(false);
   const [evidenceUrl, setEvidenceUrl] = useState<string>(
     'https://evidence.example.invalid/run/402',
   );
+  const [evidenceError, setEvidenceError] = useState<string>('');
   const [submittedEvidence, setSubmittedEvidence] = useState<string[]>([]);
   const [grade, setGrade] = useState<GateGrade>('A');
 
   useEffect(() => {
     if (!timerRunning) return;
-    const id = window.setInterval(() => {
-      setRemainingSec((sec) => {
-        if (sec <= 1) {
-          setTimerRunning(false);
-          return 0;
-        }
-        return sec - 1;
-      });
-    }, 1000);
+    const syncRemaining = () => {
+      if (endsAtRef.current === null) return;
+      const next = Math.max(
+        0,
+        Math.ceil((endsAtRef.current - Date.now()) / 1000),
+      );
+      setRemainingSec(next);
+      if (next <= 0) {
+        endsAtRef.current = null;
+        setTimerRunning(false);
+      }
+    };
+    const id = window.setInterval(syncRemaining, 500);
     return () => window.clearInterval(id);
   }, [timerRunning]);
 
   const selectPresetMinutes = (m: number) => {
+    endsAtRef.current = null;
     setFocusMinutes(m);
     setRemainingSec(m * 60);
     setTimerRunning(false);
   };
 
+  const toggleFocusTimer = () => {
+    if (timerRunning) {
+      if (endsAtRef.current !== null) {
+        setRemainingSec(
+          Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000)),
+        );
+      }
+      endsAtRef.current = null;
+      setTimerRunning(false);
+    } else {
+      const startSec = remainingSec > 0 ? remainingSec : focusMinutes * 60;
+      setRemainingSec(startSec);
+      endsAtRef.current = Date.now() + startSec * 1000;
+      setTimerRunning(true);
+    }
+  };
+
   const attachEvidence = () => {
     const clean = evidenceUrl.trim();
     if (!clean || !claimed) return;
+    try {
+      const parsed = new URL(clean);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        throw new Error('protocol');
+      }
+    } catch {
+      setEvidenceError(
+        zh
+          ? '请输入有效的 http(s) 证据链接'
+          : 'Enter a valid http(s) evidence URL',
+      );
+      return;
+    }
+    setEvidenceError('');
     setSubmittedEvidence((prev) =>
       prev.includes(clean) ? prev : [clean, ...prev],
     );
@@ -247,7 +285,7 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
             <div className="pm-pill-group">
               <button
                 className="pm-btn pm-btn--primary"
-                onClick={() => setTimerRunning((r) => !r)}
+                onClick={toggleFocusTimer}
                 type="button"
               >
                 {timerRunning
@@ -261,6 +299,7 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
               <button
                 className="pm-btn"
                 onClick={() => {
+                  endsAtRef.current = null;
                   setTimerRunning(false);
                   setRemainingSec(focusMinutes * 60);
                 }}
@@ -345,6 +384,12 @@ export function ExamFocusReviewWorkbench({ locale }: { locale: Locale }) {
               {zh ? '提交证据' : 'Submit Evidence'}
             </button>
           </div>
+
+          {evidenceError && (
+            <span className="pm-badge pm-badge--warn" role="alert">
+              {evidenceError}
+            </span>
+          )}
 
           {submittedEvidence.length > 0 && (
             <div className="pm-chunk-list">
