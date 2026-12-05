@@ -9,19 +9,21 @@ interface TerminalLine {
   text: string;
 }
 
-const initialLines: TerminalLine[] = [
-  {
-    id: 1,
-    kind: 'out',
-    text: 'W-SSH Proxy v2.4 · session=ssh-demo-01 · host=edge-01.ap.example.invalid (read-only sandbox)',
-  },
-  { id: 2, kind: 'cmd', text: 'ops@edge-01.example.invalid:~$ uptime' },
-  {
-    id: 3,
-    kind: 'out',
-    text: ' 15:42:10 up 48 days, 04:18,  1 user,  load average: 0.42, 0.39, 0.35',
-  },
-];
+function buildInitialLines(host: string): TerminalLine[] {
+  return [
+    {
+      id: 1,
+      kind: 'out',
+      text: `W-SSH Proxy v2.4 · session=ssh-demo-01 · host=${host} (read-only sandbox)`,
+    },
+    { id: 2, kind: 'cmd', text: `ops@${host}:~$ uptime` },
+    {
+      id: 3,
+      kind: 'out',
+      text: ' 15:42:10 up 48 days, 04:18,  1 user,  load average: 0.42, 0.39, 0.35',
+    },
+  ];
+}
 
 function evaluateSandboxCommand(cmd: string): string {
   const normalized = cmd.trim().toLowerCase();
@@ -52,7 +54,9 @@ export default function WebSshTerminalInner({
   onReconnect: () => void;
 }) {
   const zh = locale === 'zh-CN';
-  const [lines, setLines] = useState<TerminalLine[]>(initialLines);
+  const [lines, setLines] = useState<TerminalLine[]>(() =>
+    buildInitialLines(host),
+  );
   const [input, setInput] = useState('');
 
   const runCommand = (raw: string) => {

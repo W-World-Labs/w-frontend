@@ -167,6 +167,7 @@ export function TerminalTopology({ locale }: { locale: Locale }) {
             <LazyWebSshTerminal
               connState={connState}
               host={selectedNode.label}
+              key={selectedNode.label}
               locale={locale}
               onReconnect={() => setConnState('connected')}
             />
@@ -236,7 +237,12 @@ export function TerminalTopology({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </div>
-            <div className="pm-table-scroll">
+            <div
+              aria-label={zh ? '连接流表' : 'Connection flow table'}
+              className="pm-table-scroll"
+              role="region"
+              tabIndex={0}
+            >
               <table className="pm-md-table">
                 <thead>
                   <tr>
