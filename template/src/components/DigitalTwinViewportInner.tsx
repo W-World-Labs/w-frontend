@@ -201,16 +201,45 @@ export default function DigitalTwinViewportInner({
           </button>
           <button
             className="pm-btn pm-btn--primary"
-            onClick={() =>
+            onClick={() => {
+              const objContent = [
+                '# W-Frontend Synthetic Parametric Mesh (OBJ)',
+                `# Dimensions: ${lengthMm}x${widthMm}x24 mm, wall ${wallMm} mm, infill ${infillPct}%`,
+                'v 0 0 0',
+                `v ${lengthMm} 0 0`,
+                `v ${lengthMm} ${widthMm} 0`,
+                `v 0 ${widthMm} 0`,
+                'v 0 0 24',
+                `v ${lengthMm} 0 24`,
+                `v ${lengthMm} ${widthMm} 24`,
+                `v 0 ${widthMm} 24`,
+                'f 1 2 3 4',
+                'f 5 6 7 8',
+              ].join('\n');
+              const filename = `synthetic-mesh-${lengthMm}x${widthMm}.obj`;
+              if (
+                typeof document !== 'undefined' &&
+                typeof URL !== 'undefined'
+              ) {
+                const blob = new Blob([objContent], {
+                  type: 'text/plain;charset=utf-8',
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+              }
               setExportNote(
                 zh
-                  ? `已生成合成点云与网格快照 (${cad.volumeCm3} cm³, OBJ/PLY)`
-                  : `Generated synthetic mesh snapshot (${cad.volumeCm3} cm³, OBJ/PLY)`,
-              )
-            }
+                  ? `已导出 ${filename} (${cad.volumeCm3} cm³)`
+                  : `Exported ${filename} (${cad.volumeCm3} cm³)`,
+              );
+            }}
             type="button"
           >
-            {zh ? '导出网格 / 点云' : 'Export Mesh / PLY'}
+            {zh ? '导出 OBJ 网格' : 'Export OBJ Mesh'}
           </button>
         </div>
         {exportNote && (
