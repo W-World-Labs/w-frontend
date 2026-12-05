@@ -13,10 +13,13 @@ export default function HardwareSerialInner({
   const zh = locale === 'zh-CN';
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [serialLog, setSerialLog] = useState<string[]>([
-    '[00:00.12] fw-manifest: edge-sensor-v3.2.bin (SHA256 verified)',
+    '[00:00.12] [dry-run] fw-manifest: edge-sensor-v3.2.bin (SHA256 verified)',
   ]);
   const [recording, setRecording] = useState<boolean>(false);
   const [lufs, setLufs] = useState<number>(-16.2);
+  const [takes, setTakes] = useState<
+    { id: string; tracks: string; peakLufs: number }[]
+  >([]);
   const [dubbingLang, setDubbingLang] = useState<'en' | 'ja' | 'de'>('en');
 
   const btnClass = largeHitTargets ? 'pm-btn pm-hit-large' : 'pm-btn';
@@ -26,16 +29,33 @@ export default function HardwareSerialInner({
       setStep(2);
       setSerialLog((l) => [
         ...l,
-        '[00:01.04] verify: bootloader signature OK (synthetic)',
+        '[00:01.04] [dry-run] bootloader signature OK (no physical port opened)',
       ]);
     } else if (step === 2) {
       setStep(3);
       setSerialLog((l) => [
         ...l,
-        '[00:03.88] flash: 100% written to /dev/tty.example · reboot OK',
+        '[00:03.88] [dry-run] simulated flash sequence complete (synthetic sandbox, no hardware written)',
       ]);
     } else {
       setStep(1);
+    }
+  };
+
+  const toggleRecording = () => {
+    if (recording) {
+      setRecording(false);
+      setTakes((prev) => [
+        {
+          id: `take-${String(prev.length + 1).padStart(2, '0')}`,
+          tracks: 'Screen + Cam + Mic (simulated)',
+          peakLufs: lufs,
+        },
+        ...prev,
+      ]);
+    } else {
+      setRecording(true);
+      setLufs((v) => (v < -15 ? -14.1 : -16.2));
     }
   };
 
@@ -87,8 +107,8 @@ export default function HardwareSerialInner({
                 : 'Step 1→2: Verify Firmware'
               : step === 2
                 ? zh
-                  ? '步骤 2→3：开始烧录'
-                  : 'Step 2→3: Flash Device'
+                  ? '步骤 2→3：演练模拟烧录'
+                  : 'Step 2→3: Simulate Flash (Dry-Run)'
                 : zh
                   ? '重新开始向导'
                   : 'Restart Wizard'}
@@ -112,19 +132,16 @@ export default function HardwareSerialInner({
           <button
             aria-pressed={recording}
             className={`${btnClass} pm-btn--primary`}
-            onClick={() => {
-              setRecording((r) => !r);
-              setLufs((v) => (v < -15 ? -14.1 : -16.2));
-            }}
+            onClick={toggleRecording}
             type="button"
           >
             {recording
               ? zh
-                ? '停止多轨录制 (屏幕+摄像头+麦)'
-                : 'Stop Multi-Track Capture'
+                ? '停止并保存模拟片段'
+                : 'Stop & Save Simulated Take'
               : zh
-                ? '开始多轨录制'
-                : 'Start Multi-Track Capture'}
+                ? '开始多轨模拟录制'
+                : 'Start Simulated Capture'}
           </button>
           {(['en', 'ja', 'de'] as const).map((lang) => (
             <button
@@ -138,6 +155,21 @@ export default function HardwareSerialInner({
             </button>
           ))}
         </div>
+
+        {takes.length > 0 && (
+          <div className="pm-chunk-list">
+            {takes.map((t) => (
+              <div className="pm-card pm-card__actions tabular-nums" key={t.id}>
+                <span>
+                  {t.id} · {t.tracks}
+                </span>
+                <span className="pm-badge pm-badge--ok">
+                  {t.peakLufs.toFixed(1)} LUFS
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="pm-card">
           <strong>
