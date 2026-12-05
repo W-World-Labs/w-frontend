@@ -5,7 +5,9 @@ import { AiLineageInspector } from '../components/AiLineageInspector';
 import { ChatWorkbench } from '../components/ChatWorkbench';
 import { DataTableKit } from '../components/DataTableKit';
 import { DigitalTwinWorkbench } from '../components/DigitalTwinWorkbench';
+import { DriveTransferWorkbench } from '../components/DriveTransferWorkbench';
 import { EvalPlayground } from '../components/EvalPlayground';
+import { ExamFocusReviewWorkbench } from '../components/ExamFocusReviewWorkbench';
 import { FleetMonitor } from '../components/FleetMonitor';
 import { GovernanceHub } from '../components/GovernanceHub';
 import { HardwareStudioWorkbench } from '../components/HardwareStudioWorkbench';
@@ -14,11 +16,19 @@ import { MarketingLanding } from '../components/MarketingLanding';
 import { ModelGateway } from '../components/ModelGateway';
 import { MultimodalAnnotator } from '../components/MultimodalAnnotator';
 import { ProjectConsole } from '../components/ProjectConsole';
+import { ResearchPatentWorkbench } from '../components/ResearchPatentWorkbench';
 import { RsiSelfImproveLoop } from '../components/RsiSelfImproveLoop';
+import { SecurityReplayWorkbench } from '../components/SecurityReplayWorkbench';
 import { SpatialIntelWorkbench } from '../components/SpatialIntelWorkbench';
 import { StorageDbConsole } from '../components/StorageDbConsole';
 import { TerminalTopology } from '../components/TerminalTopology';
+import { VerticalIndustryWorkbench } from '../components/VerticalIndustryWorkbench';
 import { VideoSpectrumWorkbench } from '../components/VideoSpectrumWorkbench';
+import {
+  filterModulesByDomainAndQuery,
+  type DomainModuleMeta,
+  type RoadmapDomain,
+} from '../lib/domain-workbenches';
 import { usePreferences } from '../lib/usePreferences';
 
 export const Route = createFileRoute('/modules')({
@@ -49,7 +59,12 @@ type ModuleId =
   | 'spatial'
   | 'twin'
   | 'video'
-  | 'hardware';
+  | 'hardware'
+  | 'research'
+  | 'security'
+  | 'vertical'
+  | 'drive'
+  | 'exam';
 type KanbanCol = 'todo' | 'doing' | 'done';
 
 interface MailItem {
@@ -69,126 +84,196 @@ interface KanbanCard {
   col: KanbanCol;
 }
 
-const moduleTabs: {
-  id: ModuleId;
-  idx: string;
+const domainGroups: {
+  id: RoadmapDomain;
   label: { 'zh-CN': string; en: string };
 }[] = [
+  { id: 'all', label: { 'zh-CN': '全部领域', en: 'All Domains' } },
+  { id: 'ai', label: { 'zh-CN': 'AI 与 Agent', en: 'AI & Agents' } },
+  { id: 'ops', label: { 'zh-CN': '运维与拓扑', en: 'Ops & Mesh' } },
+  { id: 'data', label: { 'zh-CN': '存储与数据', en: 'Storage & Data' } },
+  { id: 'spatial', label: { 'zh-CN': '空间·3D·硬件', en: 'Spatial/3D/HW' } },
+  { id: 'research', label: { 'zh-CN': '科研与专利', en: 'Research' } },
+  { id: 'security', label: { 'zh-CN': '安全与回放', en: 'Security' } },
+  { id: 'vertical', label: { 'zh-CN': '垂直行业', en: 'Vertical' } },
+  { id: 'productivity', label: { 'zh-CN': '传输与效率', en: 'Productivity' } },
+  { id: 'saas', label: { 'zh-CN': '通用 SaaS 底座', en: 'SaaS Core' } },
+];
+
+const moduleTabs: DomainModuleMeta<ModuleId>[] = [
   {
     id: 'copilot',
     idx: '01',
+    domain: 'ai',
     label: { 'zh-CN': 'AI 对话台', en: 'AI Copilot' },
   },
   {
     id: 'agents',
     idx: '02',
+    domain: 'ai',
     label: { 'zh-CN': '多 Agent 编排', en: 'Multi-Agent' },
   },
   {
     id: 'knowledge',
     idx: '03',
+    domain: 'ai',
     label: { 'zh-CN': '知识库治理', en: 'Knowledge KB' },
   },
   {
     id: 'annotator',
     idx: '04',
+    domain: 'ai',
     label: { 'zh-CN': '多模态标注', en: 'Multimodal QA' },
   },
   {
     id: 'rsi',
     idx: '05',
+    domain: 'ai',
     label: { 'zh-CN': 'RSI 自提升闭环', en: 'RSI Eval Loop' },
   },
   {
     id: 'eval',
     idx: '06',
+    domain: 'ai',
     label: { 'zh-CN': 'Prompt 评测台', en: 'Eval Arena' },
   },
   {
     id: 'gateway',
     idx: '07',
+    domain: 'ai',
     label: { 'zh-CN': '模型路由观测', en: 'LLM Gateway' },
   },
   {
     id: 'inbox',
     idx: '08',
+    domain: 'saas',
     label: { 'zh-CN': '三栏收件箱', en: 'Split Inbox' },
   },
   {
     id: 'kanban',
     idx: '09',
+    domain: 'saas',
     label: { 'zh-CN': '迭代看板', en: 'Sprint Kanban' },
   },
   {
     id: 'billing',
     idx: '10',
+    domain: 'saas',
     label: { 'zh-CN': '套餐与用量', en: 'Billing & Usage' },
   },
   {
     id: 'media',
     idx: '11',
+    domain: 'spatial',
     label: { 'zh-CN': '媒体处理台', en: 'Media Studio' },
   },
-  { id: 'auth', idx: '12', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
+  {
+    id: 'auth',
+    idx: '12',
+    domain: 'saas',
+    label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' },
+  },
   {
     id: 'datatable',
     idx: '13',
+    domain: 'saas',
     label: { 'zh-CN': '高密度数据表', en: 'Data Table Kit' },
   },
   {
     id: 'project',
     idx: '14',
+    domain: 'saas',
     label: { 'zh-CN': '多面合一控制台', en: 'Project Console' },
   },
   {
     id: 'governance',
     idx: '15',
+    domain: 'saas',
     label: { 'zh-CN': '授权与域名治理', en: 'Governance Hub' },
   },
   {
     id: 'landing',
     idx: '16',
+    domain: 'saas',
     label: { 'zh-CN': '双语落地页模板', en: 'Marketing Page' },
   },
   {
     id: 'fleet',
     idx: '17',
+    domain: 'ops',
     label: { 'zh-CN': '主机与 GPU 监控', en: 'Fleet Monitor' },
   },
   {
     id: 'topology',
     idx: '18',
+    domain: 'ops',
     label: { 'zh-CN': 'WebSSH 与拓扑', en: 'WebSSH & Mesh' },
   },
   {
     id: 'storage',
     idx: '19',
+    domain: 'data',
     label: { 'zh-CN': '存储/SQL/发布台', en: 'Storage & SQL' },
   },
   {
     id: 'lineage',
     idx: '20',
+    domain: 'data',
     label: { 'zh-CN': 'AI 成本与血缘', en: 'AI Lineage' },
   },
   {
     id: 'spatial',
     idx: '21',
+    domain: 'spatial',
     label: { 'zh-CN': '空间地图与情报', en: 'Spatial Map' },
   },
   {
     id: 'twin',
     idx: '22',
+    domain: 'spatial',
     label: { 'zh-CN': '3D 数字孪生', en: '3D Twin & CAD' },
   },
   {
     id: 'video',
     idx: '23',
+    domain: 'spatial',
     label: { 'zh-CN': '视频墙与频谱', en: 'Video & Spectrum' },
   },
   {
     id: 'hardware',
     idx: '24',
+    domain: 'spatial',
     label: { 'zh-CN': '硬件烧录与同传', en: 'Hardware & Dub' },
+  },
+  {
+    id: 'research',
+    idx: '25',
+    domain: 'research',
+    label: { 'zh-CN': '科研与专利检索', en: 'Research & Patent' },
+  },
+  {
+    id: 'security',
+    idx: '26',
+    domain: 'security',
+    label: { 'zh-CN': '安全感知回放', en: 'Security Replay' },
+  },
+  {
+    id: 'vertical',
+    idx: '27',
+    domain: 'vertical',
+    label: { 'zh-CN': '垂直行业样板', en: 'Vertical Ops' },
+  },
+  {
+    id: 'drive',
+    idx: '28',
+    domain: 'productivity',
+    label: { 'zh-CN': '网盘加密与清理', en: 'Drive & E2EE' },
+  },
+  {
+    id: 'exam',
+    idx: '29',
+    domain: 'productivity',
+    label: { 'zh-CN': '机考专注与评审', en: 'Exam & Gate' },
   },
 ];
 
@@ -287,6 +372,13 @@ export function ProductModulesPage() {
   const zh = locale === 'zh-CN';
 
   const [activeMod, setActiveMod] = useState<ModuleId>('copilot');
+  const [activeDomain, setActiveDomain] = useState<RoadmapDomain>('all');
+  const [moduleQuery, setModuleQuery] = useState<string>('');
+
+  const filteredTabs = useMemo(
+    () => filterModulesByDomainAndQuery(moduleTabs, activeDomain, moduleQuery),
+    [activeDomain, moduleQuery],
+  );
 
   // 02 Inbox state
   const [mails, setMails] = useState<MailItem[]>(initialMails);
@@ -405,11 +497,73 @@ export function ProductModulesPage() {
   return (
     <main className="pm-shell">
       <div className="pm-container">
+        <div className="pm-domain-bar">
+          <div
+            aria-label={
+              zh ? '按 12 大领域筛选模块' : 'Filter by roadmap domain'
+            }
+            className="pm-pill-group"
+            role="group"
+          >
+            {domainGroups.map((group) => (
+              <button
+                aria-pressed={activeDomain === group.id}
+                className="pm-pill"
+                key={group.id}
+                onClick={() => {
+                  setActiveDomain(group.id);
+                  const next = filterModulesByDomainAndQuery(
+                    moduleTabs,
+                    group.id,
+                    moduleQuery,
+                  );
+                  if (
+                    next.length > 0 &&
+                    !next.some((item) => item.id === activeMod)
+                  ) {
+                    setActiveMod(next[0].id);
+                  }
+                }}
+                type="button"
+              >
+                {group.label[locale]}
+              </button>
+            ))}
+          </div>
+          <div className="pm-domain-bar__search">
+            <input
+              aria-label={zh ? '搜索产品模块' : 'Search product modules'}
+              className="pm-input"
+              onChange={(e) => {
+                const nextQuery = e.target.value;
+                setModuleQuery(nextQuery);
+                const next = filterModulesByDomainAndQuery(
+                  moduleTabs,
+                  activeDomain,
+                  nextQuery,
+                );
+                if (
+                  next.length > 0 &&
+                  !next.some((item) => item.id === activeMod)
+                ) {
+                  setActiveMod(next[0].id);
+                }
+              }}
+              placeholder={zh ? '搜索 29 套模块...' : 'Filter 29 modules...'}
+              type="search"
+              value={moduleQuery}
+            />
+            <span className="pm-badge pm-badge--accent tabular-nums">
+              {filteredTabs.length}/{moduleTabs.length}
+            </span>
+          </div>
+        </div>
+
         <nav
           aria-label={zh ? '产品模块切换' : 'Product modules'}
           className="pm-switcher"
         >
-          {moduleTabs.map((tab) => (
+          {filteredTabs.map((tab) => (
             <button
               aria-pressed={activeMod === tab.id}
               className="pm-tab"
@@ -498,6 +652,26 @@ export function ProductModulesPage() {
 
         <div hidden={activeMod !== 'hardware'}>
           <HardwareStudioWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'research'}>
+          <ResearchPatentWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'security'}>
+          <SecurityReplayWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'vertical'}>
+          <VerticalIndustryWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'drive'}>
+          <DriveTransferWorkbench locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'exam'}>
+          <ExamFocusReviewWorkbench locale={locale} />
         </div>
 
         {/* 02 SPLIT INBOX */}
