@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  applyReadOnlySqlQuery,
   computeMultipartProgress,
   paginateRows,
   validateReadOnlySql,
@@ -107,6 +108,7 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
   const [parts, setParts] = useState<UploadPart[]>(initialParts);
 
   const [sqlText, setSqlText] = useState<string>(DEFAULT_SQL);
+  const [executedSql, setExecutedSql] = useState<string>(DEFAULT_SQL);
   const [sqlError, setSqlError] = useState<string | null>(null);
   const [sqlPage, setSqlPage] = useState<number>(1);
 
@@ -119,7 +121,8 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
   });
 
   const progress = computeMultipartProgress(parts);
-  const pageResult = paginateRows(sampleSqlRows, sqlPage, 5);
+  const queriedRows = applyReadOnlySqlQuery(sampleSqlRows, executedSql);
+  const pageResult = paginateRows(queriedRows, sqlPage, 5);
 
   const retryFailedParts = () => {
     setParts((prev) =>
@@ -150,6 +153,7 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
       return;
     }
     setSqlError(null);
+    setExecutedSql(sqlText);
     setSqlPage(1);
   };
 
@@ -237,7 +241,12 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
                 </button>
               ))}
             </div>
-            <div className="pm-table-scroll">
+            <div
+              aria-label={zh ? '存储对象列表' : 'Bucket object list'}
+              className="pm-table-scroll"
+              role="region"
+              tabIndex={0}
+            >
               <table className="pm-md-table">
                 <thead>
                   <tr>
@@ -331,7 +340,9 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
                 className="pm-btn"
                 onClick={() => {
                   setSqlText(DEFAULT_SQL);
+                  setExecutedSql(DEFAULT_SQL);
                   setSqlError(null);
+                  setSqlPage(1);
                 }}
                 type="button"
               >
@@ -345,7 +356,9 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
                   className="pm-btn"
                   onClick={() => {
                     setSqlText(DEFAULT_SQL);
+                    setExecutedSql(DEFAULT_SQL);
                     setSqlError(null);
+                    setSqlPage(1);
                   }}
                   type="button"
                 >
@@ -353,7 +366,12 @@ export function StorageDbConsole({ locale }: { locale: Locale }) {
                 </button>
               </div>
             )}
-            <div className="pm-table-scroll">
+            <div
+              aria-label={zh ? 'SQL 查询结果表' : 'SQL query results table'}
+              className="pm-table-scroll"
+              role="region"
+              tabIndex={0}
+            >
               <table className="pm-md-table">
                 <thead>
                   <tr>
