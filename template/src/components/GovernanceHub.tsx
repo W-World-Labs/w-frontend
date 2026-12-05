@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Locale } from '../lib/preferences';
 
 type GovTab = 'oauth' | 'licenses' | 'dns' | 'catalog';
@@ -108,46 +108,148 @@ const archCatalog = [
   },
 ];
 
+interface WorkspaceGovState {
+  oauthApps: OAuthApp[];
+  batches: LicenseBatch[];
+  dnsRecords: DnsRecord[];
+  nextBatchSeq: number;
+}
+
+const initialWorkspaceState: Record<string, WorkspaceGovState> = {
+  'ws-core': {
+    oauthApps: initialOAuth,
+    batches: initialBatches,
+    dnsRecords: initialDns,
+    nextBatchSeq: 4,
+  },
+  'ws-ops': {
+    oauthApps: [
+      {
+        id: 'oa-ops-1',
+        name: 'Ops Telemetry Portal',
+        callback: 'https://ops.example.invalid/auth/callback',
+        pkce: true,
+        active: true,
+      },
+    ],
+    batches: [
+      {
+        id: 'LIC-OPS-01',
+        seats: 80,
+        used: 62,
+        bucket: '30-90d',
+        revoked: false,
+      },
+    ],
+    dnsRecords: [
+      {
+        id: 'd-ops-1',
+        host: 'ops.example.invalid',
+        type: 'CNAME',
+        target: 'ops-ap.example.invalid',
+        weight: 100,
+        healthy: true,
+      },
+    ],
+    nextBatchSeq: 2,
+  },
+  'ws-lab': {
+    oauthApps: [
+      {
+        id: 'oa-lab-1',
+        name: 'Sandbox Notebook OAuth',
+        callback: 'https://lab.example.invalid/oauth/callback',
+        pkce: true,
+        active: false,
+      },
+    ],
+    batches: [
+      {
+        id: 'LIC-LAB-01',
+        seats: 30,
+        used: 12,
+        bucket: '>90d',
+        revoked: false,
+      },
+    ],
+    dnsRecords: [
+      {
+        id: 'd-lab-1',
+        host: 'lab.example.invalid',
+        type: 'A',
+        target: '192.0.2.42',
+        weight: 100,
+        healthy: true,
+      },
+    ],
+    nextBatchSeq: 2,
+  },
+};
+
 export function GovernanceHub({ locale }: { locale: Locale }) {
   const zh = locale === 'zh-CN';
   const [workspaceId, setWorkspaceId] = useState(workspaces[0].id);
   const [tab, setTab] = useState<GovTab>('licenses');
-  const [oauthApps, setOauthApps] = useState<OAuthApp[]>(initialOAuth);
-  const [batches, setBatches] = useState<LicenseBatch[]>(initialBatches);
-  const [dnsRecords, setDnsRecords] = useState<DnsRecord[]>(initialDns);
-  const batchSeqRef = useRef(4);
+  const [stateByWorkspace, setStateByWorkspace] = useState<
+    Record<string, WorkspaceGovState>
+  >(initialWorkspaceState);
+
+  const currentWs =
+    stateByWorkspace[workspaceId] ?? stateByWorkspace['ws-core'];
+  const { oauthApps, batches, dnsRecords } = currentWs;
+
+  const updateCurrentWorkspace = (
+    updater: (ws: WorkspaceGovState) => WorkspaceGovState,
+  ) => {
+    setStateByWorkspace((prev) => ({
+      ...prev,
+      [workspaceId]: updater(prev[workspaceId] ?? prev['ws-core']),
+    }));
+  };
 
   const issueBatch = () => {
-    const seq = batchSeqRef.current;
-    batchSeqRef.current += 1;
-    setBatches((prev) => [
-      {
-        id: `LIC-2026-${String(seq).padStart(2, '0')}`,
-        seats: 25,
-        used: 0,
-        bucket: '>90d',
-        revoked: false,
-      },
-      ...prev,
-    ]);
+    const prefix = workspaceId.replace('ws-', '').toUpperCase();
+    updateCurrentWorkspace((ws) => ({
+      ...ws,
+      nextBatchSeq: ws.nextBatchSeq + 1,
+      batches: [
+        {
+          id: `LIC-${prefix}-${String(ws.nextBatchSeq).padStart(2, '0')}`,
+          seats: 25,
+          used: 0,
+          bucket: '>90d',
+          revoked: false,
+        },
+        ...ws.batches,
+      ],
+    }));
   };
 
   const toggleRevokeBatch = (id: string) => {
-    setBatches((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, revoked: !b.revoked } : b)),
-    );
+    updateCurrentWorkspace((ws) => ({
+      ...ws,
+      batches: ws.batches.map((b) =>
+        b.id === id ? { ...b, revoked: !b.revoked } : b,
+      ),
+    }));
   };
 
   const toggleOAuth = (id: string) => {
-    setOauthApps((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, active: !a.active } : a)),
-    );
+    updateCurrentWorkspace((ws) => ({
+      ...ws,
+      oauthApps: ws.oauthApps.map((a) =>
+        a.id === id ? { ...a, active: !a.active } : a,
+      ),
+    }));
   };
 
   const toggleDnsHealth = (id: string) => {
-    setDnsRecords((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, healthy: !r.healthy } : r)),
-    );
+    updateCurrentWorkspace((ws) => ({
+      ...ws,
+      dnsRecords: ws.dnsRecords.map((r) =>
+        r.id === id ? { ...r, healthy: !r.healthy } : r,
+      ),
+    }));
   };
 
   return (
