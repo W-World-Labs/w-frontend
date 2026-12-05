@@ -14,6 +14,8 @@ interface MapFeatureItem {
   name: string;
   lat: number;
   lon: number;
+  minStep: number;
+  lonDriftPerStep?: number;
   summary: { 'zh-CN': string; en: string };
 }
 
@@ -24,6 +26,7 @@ const mapFeatures: MapFeatureItem[] = [
     name: 'pop-ap-01.example.invalid',
     lat: 31.23,
     lon: 121.47,
+    minStep: 0,
     summary: { 'zh-CN': '亚太边缘枢纽 · 健康', en: 'APAC Edge Hub · Healthy' },
   },
   {
@@ -32,6 +35,7 @@ const mapFeatures: MapFeatureItem[] = [
     name: 'pop-eu-02.example.invalid',
     lat: 50.11,
     lon: 8.68,
+    minStep: 0,
     summary: { 'zh-CN': '欧洲骨干节点 · 健康', en: 'EU Core Node · Healthy' },
   },
   {
@@ -39,10 +43,12 @@ const mapFeatures: MapFeatureItem[] = [
     layer: 'weather',
     name: 'storm-cell-04.example.invalid',
     lat: 22.3,
-    lon: 114.2,
+    lon: 108.2,
+    minStep: 1,
+    lonDriftPerStep: 3.5,
     summary: {
-      'zh-CN': '对流气象带 · 降级预警',
-      en: 'Convective Band · Advisory',
+      'zh-CN': '对流气象带 · 东移预警',
+      en: 'Convective Band · Moving East',
     },
   },
   {
@@ -51,6 +57,7 @@ const mapFeatures: MapFeatureItem[] = [
     name: 'cable-cut-09.example.invalid',
     lat: 37.77,
     lon: -122.41,
+    minStep: 2,
     summary: {
       'zh-CN': '跨洋链路抖动 · 自动绕行',
       en: 'Trans-Pacific Jitter · Rerouted',
@@ -98,7 +105,12 @@ export default function SpatialMapCanvasInner({
   const [playing, setPlaying] = useState<boolean>(false);
   const [geoJsonText, setGeoJsonText] = useState<string>(DEFAULT_GEOJSON);
 
-  const visibleFeatures = mapFeatures.filter((f) => layers[f.layer]);
+  const visibleFeatures = mapFeatures
+    .filter((f) => layers[f.layer] && stepIdx >= f.minStep)
+    .map((f) => ({
+      ...f,
+      lon: f.lon + (f.lonDriftPerStep ?? 0) * (stepIdx - f.minStep),
+    }));
   const selectedFeature =
     visibleFeatures.find((f) => f.id === selectedId) ?? visibleFeatures[0];
   const geoValidation = validateGeoJsonFeatureCollection(geoJsonText);
