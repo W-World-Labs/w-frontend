@@ -2,10 +2,14 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { AgentOrchestration } from '../components/AgentOrchestration';
 import { ChatWorkbench } from '../components/ChatWorkbench';
-import { KnowledgeGovernance } from '../components/KnowledgeGovernance';
-import { MultimodalAnnotator } from '../components/MultimodalAnnotator';
+import { DataTableKit } from '../components/DataTableKit';
 import { EvalPlayground } from '../components/EvalPlayground';
+import { GovernanceHub } from '../components/GovernanceHub';
+import { KnowledgeGovernance } from '../components/KnowledgeGovernance';
+import { MarketingLanding } from '../components/MarketingLanding';
 import { ModelGateway } from '../components/ModelGateway';
+import { MultimodalAnnotator } from '../components/MultimodalAnnotator';
+import { ProjectConsole } from '../components/ProjectConsole';
 import { RsiSelfImproveLoop } from '../components/RsiSelfImproveLoop';
 import { usePreferences } from '../lib/usePreferences';
 
@@ -25,7 +29,11 @@ type ModuleId =
   | 'kanban'
   | 'billing'
   | 'media'
-  | 'auth';
+  | 'auth'
+  | 'datatable'
+  | 'project'
+  | 'governance'
+  | 'landing';
 type KanbanCol = 'todo' | 'doing' | 'done';
 
 interface MailItem {
@@ -106,6 +114,26 @@ const moduleTabs: {
     label: { 'zh-CN': '媒体处理台', en: 'Media Studio' },
   },
   { id: 'auth', idx: '12', label: { 'zh-CN': '登录与 ⌘K', en: 'Auth & ⌘K' } },
+  {
+    id: 'datatable',
+    idx: '13',
+    label: { 'zh-CN': '高密度数据表', en: 'Data Table Kit' },
+  },
+  {
+    id: 'project',
+    idx: '14',
+    label: { 'zh-CN': '多面合一控制台', en: 'Project Console' },
+  },
+  {
+    id: 'governance',
+    idx: '15',
+    label: { 'zh-CN': '授权与域名治理', en: 'Governance Hub' },
+  },
+  {
+    id: 'landing',
+    idx: '16',
+    label: { 'zh-CN': '双语落地页模板', en: 'Marketing Page' },
+  },
 ];
 
 const initialMails: MailItem[] = [
@@ -366,6 +394,22 @@ export function ProductModulesPage() {
 
         <div hidden={activeMod !== 'gateway'}>
           <ModelGateway locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'datatable'}>
+          <DataTableKit locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'project'}>
+          <ProjectConsole locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'governance'}>
+          <GovernanceHub locale={locale} />
+        </div>
+
+        <div hidden={activeMod !== 'landing'}>
+          <MarketingLanding locale={locale} />
         </div>
 
         {/* 02 SPLIT INBOX */}

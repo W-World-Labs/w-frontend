@@ -45,9 +45,13 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('深度思考');
     expect(html).toContain('多 Agent 协作拓扑与调度');
     expect(html).toContain('知识库解析、切片与治理');
+    expect(html).toContain('高密度虚拟数据表套件');
+    expect(html).toContain('多面合一项目控制台 · proj-alpha');
+    expect(html).toContain('身份、授权与域名治理中心');
+    expect(html).toContain('双语营销落地页模板 · W-Platform');
   });
 
-  it('renders all 8 product modules in English', () => {
+  it('renders all 16 product modules in English', () => {
     const html = renderWithLocale('en');
 
     expect(html).toContain('AI Copilot');
@@ -68,5 +72,9 @@ describe('ProductModulesPage', () => {
     expect(html).toContain('Auth &amp; ⌘K');
     expect(html).toContain('Multi-Agent Workflow Graph');
     expect(html).toContain('KB Parsing, Chunking &amp; Governance');
+    expect(html).toContain('High-Density Virtual Data Table');
+    expect(html).toContain('Multi-Surface Project · proj-alpha');
+    expect(html).toContain('Identity, Licensing &amp; DNS Governance');
+    expect(html).toContain('Bilingual Marketing Template · W-Platform');
   });
 });
