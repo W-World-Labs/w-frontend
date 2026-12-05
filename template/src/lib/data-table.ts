@@ -62,7 +62,7 @@ export function serializeCsv<T extends Record<string, unknown>>(
   const lines = rows.map((row) =>
     columns.map((c) => escapeCsvCell(row[c.key])).join(','),
   );
-  return [header, ...lines].join('\n');
+  return [header, ...lines].join('\r\n');
 }
 
 export function serializeJson<T extends Record<string, unknown>>(

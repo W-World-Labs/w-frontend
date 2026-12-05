@@ -51,7 +51,7 @@ describe('data-table utilities', () => {
       { key: 'formula', label: 'Formula' },
     ]);
     expect(csv).toBe(
-      `Host,Note,Formula\na.example.invalid,"ok, ""fast""",'=SUM(A1)`,
+      `Host,Note,Formula\r\na.example.invalid,"ok, ""fast""",'=SUM(A1)`,
     );
   });
 
