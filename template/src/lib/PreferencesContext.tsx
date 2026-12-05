@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  isStylePreset,
   readLocaleFromDocument,
+  readStoredStyle,
   readStoredTheme,
   readStyleFromDocument,
   readThemeFromDocument,
@@ -56,6 +58,22 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     media.addEventListener?.('change', handleChange);
     return () => media.removeEventListener?.('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const styleParam = new URLSearchParams(window.location.search).get(
+        'style',
+      );
+      const next: StylePreset = isStylePreset(styleParam)
+        ? styleParam
+        : (readStoredStyle() ?? 'default');
+      applyStylePreset(next, false);
+      updateStylePreset(next);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   function toggleTheme() {

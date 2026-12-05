@@ -59,6 +59,15 @@ export function readStyleFromDocument(): StylePreset {
   return isStylePreset(val) ? val : 'default';
 }
 
+export function readStoredStyle(): StylePreset | null {
+  try {
+    const value = window.localStorage.getItem(styleKey);
+    return isStylePreset(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getPreservedSearch(
   searchStr: string,
 ): Record<string, string> | undefined {
