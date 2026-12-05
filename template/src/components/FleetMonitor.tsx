@@ -200,6 +200,12 @@ export function FleetMonitor({ locale }: { locale: Locale }) {
                   cpu: [39, 41, 42, 30, 31, 34, 35, 36],
                   net: [1820, 1940, 2010, 980, 1450, 1890, 2040, 2150],
                 },
+                '7d': {
+                  ...n.series['7d'],
+                  gpu: [52, 55, 59, 60, 48, 56, 61],
+                  cpu: [36, 38, 40, 41, 29, 34, 36],
+                  net: [1700, 1850, 1920, 1980, 950, 1820, 2150],
+                },
               },
             }
           : n,
@@ -207,13 +213,17 @@ export function FleetMonitor({ locale }: { locale: Locale }) {
     );
   };
 
+  const offlineCount = nodes.filter((n) => n.status === 'offline').length;
+
   const advanceRollout = () => {
-    setRolloutPaused(false);
+    if (rolloutPaused) return;
     setRolloutPct((pct) => {
       const next = Math.min(100, pct + 19);
       if (next === 100) {
         setNodes((prev) =>
-          prev.map((n) => ({ ...n, agentVersion: 'v2.14.0' })),
+          prev.map((n) =>
+            n.status === 'offline' ? n : { ...n, agentVersion: 'v2.14.0' },
+          ),
         );
       }
       return next;
@@ -441,14 +451,18 @@ export function FleetMonitor({ locale }: { locale: Locale }) {
             <div className="pm-pill-group">
               <button
                 className="pm-btn pm-btn--primary"
-                disabled={rolloutPct >= 100}
+                disabled={rolloutPaused || rolloutPct >= 100}
                 onClick={advanceRollout}
                 type="button"
               >
                 {rolloutPct >= 100
-                  ? zh
-                    ? '全量升级已完成'
-                    : 'Rollout Complete'
+                  ? offlineCount > 0
+                    ? zh
+                      ? `在线节点已完成（${offlineCount} 台离线待升级）`
+                      : `Online Done (${offlineCount} offline pending)`
+                    : zh
+                      ? '全量升级已完成'
+                      : 'Rollout Complete'
                   : zh
                     ? '推进下一批次 (+19%)'
                     : 'Advance Batch (+19%)'}
