@@ -1,8 +1,9 @@
 /* ==========================================================================
-   Global Style Atmosphere & Surface Character (01–16)
-   Applies each style's unmistakable backdrop, chrome, typography, radii,
-   and elevation across all routes (/, /modules, /admin, /settings).
-   All colors derive strictly from --w-* design tokens.
+   Global Style Architecture (01–16)
+   Each preset defines a complete visual system — backdrop texture, header
+   chrome, nav indicators, card material/elevation, radii, interactive
+   controls, typography, and density — across all routes (/, /modules,
+   /admin, /settings). Every color derives strictly from --w-* tokens.
    ========================================================================== */
 
 html[data-w-style]:not([data-w-style='default']) {
@@ -10,170 +11,401 @@ html[data-w-style]:not([data-w-style='default']) {
   --w-border-hairline: var(--w-color-border);
 }
 
-/* 01 Obsidian — deep command center with dual indigo/emerald radial glow */
+/* ==========================================================================
+   01 Obsidian — Deep command center: aurora glow, specular glass rims,
+   luminous active indicators, crisp technical tracking
+   ========================================================================== */
 html[data-w-style='obsidian'] .site-shell {
   background:
     radial-gradient(
-      48rem 24rem at 18% -4rem,
-      color-mix(in srgb, var(--w-color-accent) 22%, transparent),
+      52rem 26rem at 16% -4rem,
+      color-mix(in srgb, var(--w-color-accent) 26%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      36rem 20rem at 85% 4%,
-      color-mix(in srgb, var(--w-color-success) 14%, transparent),
+      38rem 22rem at 88% 4%,
+      color-mix(in srgb, var(--w-color-success) 16%, transparent),
       transparent 65%
     ),
     var(--w-color-canvas);
 }
 
-html[data-w-style='obsidian'] .panel,
-html[data-w-style='obsidian'] .pm-surface,
-html[data-w-style='obsidian'] .pm-switcher {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--w-color-text) 8%, transparent),
-    var(--w-shadow-md);
+html[data-w-style='obsidian'] .site-header {
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--w-color-accent) 32%, var(--w-color-border));
 }
 
-/* 02 Editorial — warm ivory paper, serif headings, crisp book rules */
+html[data-w-style='obsidian'] .site-nav a.site-nav__link--active {
+  box-shadow: inset 0 -2px 0 var(--w-color-accent);
+  border-radius: 6px;
+}
+
+html[data-w-style='obsidian'] .panel,
+html[data-w-style='obsidian'] .kpi-card,
+html[data-w-style='obsidian'] .pm-surface,
+html[data-w-style='obsidian'] .pm-switcher,
+html[data-w-style='obsidian'] .pm-card {
+  border-radius: 10px;
+  border-color: color-mix(
+    in srgb,
+    var(--w-color-accent) 22%,
+    var(--w-color-border)
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--w-color-text) 10%, transparent),
+    0 14px 32px -18px color-mix(in srgb, var(--w-color-accent) 40%, transparent);
+}
+
+html[data-w-style='obsidian'] .button,
+html[data-w-style='obsidian'] .pm-btn,
+html[data-w-style='obsidian'] .pm-tab {
+  border-radius: 8px;
+}
+
+html[data-w-style='obsidian']
+  .button:not(.button--secondary):not(.button--ghost),
+html[data-w-style='obsidian'] .pm-btn--primary,
+html[data-w-style='obsidian'] .pm-tab[aria-pressed='true'] {
+  box-shadow: 0 0 18px -4px
+    color-mix(in srgb, var(--w-color-accent) 65%, transparent);
+}
+
+html[data-w-style='obsidian'] h1,
+html[data-w-style='obsidian'] h2,
+html[data-w-style='obsidian'] .kpi-card__value {
+  letter-spacing: -0.03em;
+}
+
+/* ==========================================================================
+   02 Editorial — Literary broadsheet: warm paper, double-rule header,
+   serif display & KPI numerals, flat 0px sheets, underlined inputs
+   ========================================================================== */
+html[data-w-style='editorial'] .site-shell {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--w-color-border) 28%, transparent) 1px,
+      transparent 1px
+    ),
+    var(--w-color-canvas);
+  background-size: 96px 100%;
+}
+
 html[data-w-style='editorial'] .site-header {
-  border-bottom: 2px double var(--w-color-border-strong);
+  border-bottom: 3px double var(--w-color-border-strong);
+  background: var(--w-color-canvas);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-w-style='editorial'] .brand__mark {
+  border-radius: 0;
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-style: italic;
+}
+
+html[data-w-style='editorial'] .site-nav a.site-nav__link--active {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 2px solid var(--w-color-accent);
 }
 
 html[data-w-style='editorial'] h1,
 html[data-w-style='editorial'] h2,
 html[data-w-style='editorial'] h3,
-html[data-w-style='editorial'] .brand__name {
-  font-family: var(--w-font-ui);
-  letter-spacing: -0.02em;
+html[data-w-style='editorial'] .brand__name,
+html[data-w-style='editorial'] .kpi-card__value {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 html[data-w-style='editorial'] .panel,
+html[data-w-style='editorial'] .kpi-card,
 html[data-w-style='editorial'] .pm-surface,
-html[data-w-style='editorial'] .pm-switcher {
-  border-radius: 2px;
+html[data-w-style='editorial'] .pm-switcher,
+html[data-w-style='editorial'] .pm-card,
+html[data-w-style='editorial'] .callout {
+  border-radius: 0;
+  border-top: 2px solid var(--w-color-border-strong);
   box-shadow: none;
 }
 
-/* 03 Swiss Bento — geometric cobalt dot grid & crisp bento blocks */
+html[data-w-style='editorial'] .button,
+html[data-w-style='editorial'] .pm-btn,
+html[data-w-style='editorial'] .pm-tab,
+html[data-w-style='editorial'] .pm-badge {
+  border-radius: 0;
+}
+
+html[data-w-style='editorial'] .text-field__control,
+html[data-w-style='editorial'] .pm-input {
+  border-radius: 0;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  border-bottom: 1.5px solid var(--w-color-border-strong);
+  background: transparent;
+}
+
+html[data-w-style='editorial'] .data-table thead th {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   03 Swiss Bento — International Typographic Style: cobalt dot matrix,
+   thick 3px cobalt bar, left accent stripes, heavy geometric type
+   ========================================================================== */
 html[data-w-style='swiss'] .site-shell {
   background:
     radial-gradient(
       circle at 1px 1px,
-      color-mix(in srgb, var(--w-color-accent) 18%, transparent) 1px,
+      color-mix(in srgb, var(--w-color-accent) 22%, transparent) 1.25px,
       transparent 0
+    ),
+    var(--w-color-canvas);
+  background-size: 22px 22px;
+}
+
+html[data-w-style='swiss'] .site-header {
+  border-bottom: 3px solid var(--w-color-accent);
+}
+
+html[data-w-style='swiss'] .brand__mark {
+  border-radius: 2px;
+  background: var(--w-color-accent);
+  color: var(--w-color-on-action);
+  font-weight: 800;
+}
+
+html[data-w-style='swiss'] .site-nav a.site-nav__link--active {
+  background: var(--w-color-accent);
+  color: var(--w-color-on-action);
+  border-radius: 2px;
+}
+
+html[data-w-style='swiss'] .panel,
+html[data-w-style='swiss'] .kpi-card,
+html[data-w-style='swiss'] .pm-surface,
+html[data-w-style='swiss'] .pm-switcher,
+html[data-w-style='swiss'] .pm-card {
+  border-radius: 4px;
+  border-left: 3px solid var(--w-color-accent);
+  box-shadow: 0 10px 26px -14px
+    color-mix(in srgb, var(--w-color-accent) 26%, transparent);
+}
+
+html[data-w-style='swiss'] .button,
+html[data-w-style='swiss'] .pm-btn,
+html[data-w-style='swiss'] .pm-tab,
+html[data-w-style='swiss'] .text-field__control,
+html[data-w-style='swiss'] .pm-input {
+  border-radius: 3px;
+}
+
+html[data-w-style='swiss'] h1,
+html[data-w-style='swiss'] h2,
+html[data-w-style='swiss'] .kpi-card__value {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* ==========================================================================
+   04 Spatial Glass — Frosted glassmorphism: 3-point aurora mesh, translucent
+   blurred panels with specular highlight, full pill controls
+   ========================================================================== */
+html[data-w-style='glass'] .site-shell {
+  background:
+    radial-gradient(
+      46rem 30rem at 10% 6%,
+      color-mix(in srgb, var(--w-color-accent) 38%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      42rem 28rem at 90% 10%,
+      color-mix(in srgb, var(--w-color-success) 24%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      38rem 26rem at 50% 88%,
+      color-mix(in srgb, var(--w-color-accent-soft) 60%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='glass'] .site-header {
+  background: color-mix(in srgb, var(--w-color-surface) 58%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--w-color-text) 16%, transparent);
+}
+
+html[data-w-style='glass'] .brand__mark,
+html[data-w-style='glass'] .site-nav a,
+html[data-w-style='glass'] .button,
+html[data-w-style='glass'] .pm-btn,
+html[data-w-style='glass'] .pm-tab,
+html[data-w-style='glass'] .text-field__control,
+html[data-w-style='glass'] .pm-input,
+html[data-w-style='glass'] .segmented,
+html[data-w-style='glass'] .segmented__item {
+  border-radius: var(--w-radius-pill);
+}
+
+html[data-w-style='glass'] .panel,
+html[data-w-style='glass'] .kpi-card,
+html[data-w-style='glass'] .pm-surface,
+html[data-w-style='glass'] .pm-switcher,
+html[data-w-style='glass'] .pm-card,
+html[data-w-style='glass'] .style-popover {
+  background: color-mix(in srgb, var(--w-color-surface) 64%, transparent);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid color-mix(in srgb, var(--w-color-text) 18%, transparent);
+  border-radius: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--w-color-text) 20%, transparent),
+    0 20px 46px -18px color-mix(in srgb, var(--w-color-accent) 36%, transparent);
+}
+
+/* ==========================================================================
+   05 Terminal — CRT phosphor console: coordinate grid, 100% monospace UI,
+   0px sharp frames, high-density console, inverted active tabs
+   ========================================================================== */
+html[data-w-style='terminal'] {
+  --w-font-ui: var(--w-font-mono);
+}
+
+html[data-w-style='terminal'] .site-shell {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--w-color-accent) 9%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--w-color-accent) 9%, transparent) 1px,
+      transparent 1px
     ),
     var(--w-color-canvas);
   background-size: 24px 24px;
 }
 
-html[data-w-style='swiss'] .site-header {
-  border-bottom: 2px solid var(--w-color-accent);
-}
-
-html[data-w-style='swiss'] .panel,
-html[data-w-style='swiss'] .pm-surface,
-html[data-w-style='swiss'] .pm-switcher {
-  box-shadow: 0 10px 28px -12px
-    color-mix(in srgb, var(--w-color-accent) 22%, transparent);
-}
-
-/* 04 Spatial Glass — vivid aurora backdrop + frosted glassmorphism */
-html[data-w-style='glass'] .site-shell {
-  background:
-    radial-gradient(
-      44rem 30rem at 12% 8%,
-      color-mix(in srgb, var(--w-color-accent) 34%, transparent),
-      transparent 65%
-    ),
-    radial-gradient(
-      40rem 28rem at 88% 12%,
-      color-mix(
-        in srgb,
-        var(--w-color-info, var(--w-color-accent)) 28%,
-        transparent
-      ),
-      transparent 65%
-    ),
-    radial-gradient(
-      36rem 24rem at 50% 85%,
-      color-mix(in srgb, var(--w-color-accent-soft) 55%, transparent),
-      transparent 70%
-    ),
-    var(--w-color-canvas);
-}
-
-html[data-w-style='glass'] .panel,
-html[data-w-style='glass'] .pm-surface,
-html[data-w-style='glass'] .pm-switcher {
-  background: color-mix(in srgb, var(--w-color-surface) 70%, transparent);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border-radius: var(--w-radius-xl);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--w-color-text) 14%, transparent),
-    0 18px 42px -18px color-mix(in srgb, var(--w-color-accent) 35%, transparent);
-}
-
-html[data-w-style='glass'] .button,
-html[data-w-style='glass'] .pm-tab,
-html[data-w-style='glass'] .tool-select {
-  border-radius: var(--w-radius-pill);
-}
-
-/* 05 Terminal — CRT phosphor grid, monospace UI, sharp 0px frames */
-html[data-w-style='terminal'] .site-shell {
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--w-color-accent) 8%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--w-color-accent) 8%, transparent) 1px,
-      transparent 1px
-    ),
-    var(--w-color-canvas);
-  background-size: 28px 28px;
-}
-
 html[data-w-style='terminal'] .site-header {
-  border-bottom: 1px solid var(--w-color-accent);
+  border-bottom: 1.5px solid var(--w-color-accent);
+  background: var(--w-color-canvas);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
+html[data-w-style='terminal'] .brand__mark,
 html[data-w-style='terminal'] .panel,
+html[data-w-style='terminal'] .kpi-card,
 html[data-w-style='terminal'] .pm-surface,
 html[data-w-style='terminal'] .pm-switcher,
+html[data-w-style='terminal'] .pm-card,
+html[data-w-style='terminal'] .callout,
 html[data-w-style='terminal'] .button,
+html[data-w-style='terminal'] .pm-btn,
 html[data-w-style='terminal'] .pm-tab,
-html[data-w-style='terminal'] .tool-select {
+html[data-w-style='terminal'] .text-field__control,
+html[data-w-style='terminal'] .pm-input,
+html[data-w-style='terminal'] .pm-badge,
+html[data-w-style='terminal'] .style-popover {
   border-radius: 0;
   box-shadow: none;
 }
 
-/* 06 Botanical — lush organic sage wash & soft curved cards */
+html[data-w-style='terminal'] .panel,
+html[data-w-style='terminal'] .kpi-card,
+html[data-w-style='terminal'] .pm-surface {
+  border: 1px solid
+    color-mix(in srgb, var(--w-color-accent) 45%, var(--w-color-border));
+}
+
+html[data-w-style='terminal'] .site-nav a.site-nav__link--active,
+html[data-w-style='terminal'] .pm-tab[aria-pressed='true'] {
+  background: var(--w-color-accent);
+  color: var(--w-color-on-action);
+  border-color: var(--w-color-accent);
+}
+
+html[data-w-style='terminal'] h1,
+html[data-w-style='terminal'] h2,
+html[data-w-style='terminal'] .data-table thead th {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   06 Botanical — Organic conservatory: sage canopy wash, generous curved
+   cards, serif display titles, soft pill controls, airy rhythm
+   ========================================================================== */
 html[data-w-style='botanical'] .site-shell {
   background:
     radial-gradient(
-      52rem 28rem at 80% -6rem,
-      color-mix(in srgb, var(--w-color-accent) 16%, transparent),
+      56rem 30rem at 82% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 20%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      40rem 24rem at 12% 30%,
+      color-mix(in srgb, var(--w-color-success) 10%, transparent),
       transparent 70%
     ),
     var(--w-color-canvas);
 }
 
-html[data-w-style='botanical'] .panel,
-html[data-w-style='botanical'] .pm-surface,
-html[data-w-style='botanical'] .pm-switcher {
-  border-radius: 1.25rem;
+html[data-w-style='botanical'] .site-header {
+  border-bottom: 1px dashed
+    color-mix(in srgb, var(--w-color-accent) 42%, var(--w-color-border));
 }
 
+html[data-w-style='botanical'] h1,
+html[data-w-style='botanical'] h2,
+html[data-w-style='botanical'] .brand__name {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 600;
+}
+
+html[data-w-style='botanical'] .panel,
+html[data-w-style='botanical'] .kpi-card,
+html[data-w-style='botanical'] .pm-surface,
+html[data-w-style='botanical'] .pm-switcher,
+html[data-w-style='botanical'] .pm-card {
+  border-radius: 1.35rem;
+  border: 1px solid
+    color-mix(in srgb, var(--w-color-accent) 26%, var(--w-color-border));
+  box-shadow: 0 12px 28px -18px
+    color-mix(in srgb, var(--w-color-accent) 24%, transparent);
+}
+
+html[data-w-style='botanical'] .brand__mark,
 html[data-w-style='botanical'] .button,
+html[data-w-style='botanical'] .pm-btn,
 html[data-w-style='botanical'] .pm-tab,
-html[data-w-style='botanical'] .tool-select {
+html[data-w-style='botanical'] .site-nav a,
+html[data-w-style='botanical'] .pm-badge {
   border-radius: var(--w-radius-pill);
 }
 
-/* 07 Brutalist — 2px solid borders, 4px hard offset shadows, 0px corners */
+html[data-w-style='botanical'] .text-field__control,
+html[data-w-style='botanical'] .pm-input {
+  border-radius: 0.9rem;
+}
+
+/* ==========================================================================
+   07 Brutalist — Neo-brutalist zine/hardware: 3px header, 2px borders,
+   hard offset solid shadows, 0px corners, heavy uppercase headings
+   ========================================================================== */
+html[data-w-style='brutalist'] .site-shell {
+  background: var(--w-color-canvas);
+}
+
 html[data-w-style='brutalist'] .site-header {
   border-bottom: 3px solid var(--w-color-border);
   backdrop-filter: none;
@@ -182,36 +414,54 @@ html[data-w-style='brutalist'] .site-header {
 }
 
 html[data-w-style='brutalist'] .panel,
+html[data-w-style='brutalist'] .kpi-card,
 html[data-w-style='brutalist'] .pm-surface,
 html[data-w-style='brutalist'] .pm-switcher,
+html[data-w-style='brutalist'] .pm-card,
+html[data-w-style='brutalist'] .callout,
 html[data-w-style='brutalist'] .style-popover {
   border: 2px solid var(--w-color-border);
   border-radius: 0;
   box-shadow: 5px 5px 0 var(--w-color-border);
 }
 
+html[data-w-style='brutalist'] .brand__mark,
 html[data-w-style='brutalist'] .button,
+html[data-w-style='brutalist'] .pm-btn,
 html[data-w-style='brutalist'] .pm-tab,
-html[data-w-style='brutalist'] .tool-select {
+html[data-w-style='brutalist'] .site-nav a.site-nav__link--active,
+html[data-w-style='brutalist'] .text-field__control,
+html[data-w-style='brutalist'] .pm-input {
   border: 2px solid var(--w-color-border);
   border-radius: 0;
   box-shadow: 3px 3px 0 var(--w-color-border);
   font-weight: 700;
 }
 
+html[data-w-style='brutalist'] .button:active:not(:disabled),
+html[data-w-style='brutalist'] .pm-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--w-color-border);
+}
+
 html[data-w-style='brutalist'] h1,
 html[data-w-style='brutalist'] h2,
-html[data-w-style='brutalist'] h3 {
+html[data-w-style='brutalist'] h3,
+html[data-w-style='brutalist'] .kpi-card__value {
+  font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
-/* 08 Atelier — champagne luxury spotlight & gold hairline borders */
+/* ==========================================================================
+   08 Atelier — Luxury private banking: champagne spotlight, gold double-hairline
+   frames, serif headings, wide-tracked uppercase navigation
+   ========================================================================== */
 html[data-w-style='atelier'] .site-shell {
   background:
     radial-gradient(
-      46rem 24rem at 50% -6rem,
-      color-mix(in srgb, var(--w-color-accent) 20%, transparent),
+      48rem 26rem at 50% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 24%, transparent),
       transparent 70%
     ),
     var(--w-color-canvas);
@@ -219,103 +469,239 @@ html[data-w-style='atelier'] .site-shell {
 
 html[data-w-style='atelier'] .site-header {
   border-bottom: 1px solid
-    color-mix(in srgb, var(--w-color-accent) 55%, var(--w-color-border));
+    color-mix(in srgb, var(--w-color-accent) 60%, var(--w-color-border));
+}
+
+html[data-w-style='atelier'] .site-nav a {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+html[data-w-style='atelier'] .site-nav a.site-nav__link--active {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: inset 0 -1.5px 0 var(--w-color-accent);
+  color: var(--w-color-accent);
+}
+
+html[data-w-style='atelier'] h1,
+html[data-w-style='atelier'] h2,
+html[data-w-style='atelier'] .brand__name,
+html[data-w-style='atelier'] .kpi-card__value {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 html[data-w-style='atelier'] .panel,
+html[data-w-style='atelier'] .kpi-card,
 html[data-w-style='atelier'] .pm-surface,
-html[data-w-style='atelier'] .pm-switcher {
-  border-color: color-mix(
-    in srgb,
-    var(--w-color-accent) 35%,
-    var(--w-color-border)
-  );
+html[data-w-style='atelier'] .pm-switcher,
+html[data-w-style='atelier'] .pm-card {
+  border-radius: 2px;
+  border: 1px solid
+    color-mix(in srgb, var(--w-color-accent) 42%, var(--w-color-border));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--w-color-accent) 12%, transparent);
 }
 
-/* 09 Nordic — cool arctic frost & serene ultra-clean elevation */
+html[data-w-style='atelier'] .button,
+html[data-w-style='atelier'] .pm-btn,
+html[data-w-style='atelier'] .pm-tab,
+html[data-w-style='atelier'] .text-field__control,
+html[data-w-style='atelier'] .pm-input {
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   09 Nordic — Scandinavian minimalism: arctic sky gradient, borderless cloud
+   cards with diffused shadows, airy spacing, refined light-weight headings
+   ========================================================================== */
 html[data-w-style='nordic'] .site-shell {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--w-color-accent-soft) 50%, var(--w-color-canvas)) 0%,
-    var(--w-color-canvas) 32rem
+    color-mix(in srgb, var(--w-color-accent-soft) 70%, var(--w-color-canvas)) 0%,
+    var(--w-color-canvas) 36rem
   );
 }
 
-/* 10 Cyber — neon magenta/cyan synthwave mesh + glowing card rims */
+html[data-w-style='nordic'] .site-header {
+  border-bottom: 1px solid transparent;
+  box-shadow: 0 4px 20px -12px
+    color-mix(in srgb, var(--w-color-text) 14%, transparent);
+}
+
+html[data-w-style='nordic'] .panel,
+html[data-w-style='nordic'] .kpi-card,
+html[data-w-style='nordic'] .pm-surface,
+html[data-w-style='nordic'] .pm-switcher,
+html[data-w-style='nordic'] .pm-card {
+  border-color: transparent;
+  border-radius: 1.125rem;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--w-color-text) 4%, transparent),
+    0 14px 36px -14px color-mix(in srgb, var(--w-color-accent) 18%, transparent);
+}
+
+html[data-w-style='nordic'] .button,
+html[data-w-style='nordic'] .pm-btn,
+html[data-w-style='nordic'] .pm-tab,
+html[data-w-style='nordic'] .text-field__control,
+html[data-w-style='nordic'] .pm-input {
+  border-radius: 0.75rem;
+}
+
+html[data-w-style='nordic'] h1,
+html[data-w-style='nordic'] h2,
+html[data-w-style='nordic'] h3 {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+/* ==========================================================================
+   10 Cyber — Synthwave HUD: diagonal scanline mesh, neon laser header,
+   left glowing accent bar on cards, uppercase HUD typography
+   ========================================================================== */
 html[data-w-style='cyber'] .site-shell {
   background:
     radial-gradient(
-      46rem 24rem at 15% 0%,
-      color-mix(in srgb, var(--w-color-accent) 30%, transparent),
-      transparent 65%
+      48rem 26rem at 14% 0%,
+      color-mix(in srgb, var(--w-color-accent) 34%, transparent),
+      transparent 64%
     ),
     radial-gradient(
-      36rem 22rem at 85% 15%,
-      color-mix(in srgb, var(--w-color-accent-soft) 55%, transparent),
+      38rem 22rem at 86% 14%,
+      color-mix(in srgb, var(--w-color-accent-soft) 60%, transparent),
       transparent 65%
     ),
     repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--w-color-accent) 4%, transparent) 0 1px,
-      transparent 1px 18px
+      color-mix(in srgb, var(--w-color-accent) 5%, transparent) 0 1px,
+      transparent 1px 16px
     ),
     var(--w-color-canvas);
 }
 
 html[data-w-style='cyber'] .site-header {
-  border-bottom: 1px solid var(--w-color-accent);
-  box-shadow: 0 4px 24px -8px
-    color-mix(in srgb, var(--w-color-accent) 55%, transparent);
+  border-bottom: 1.5px solid var(--w-color-accent);
+  box-shadow: 0 6px 26px -10px
+    color-mix(in srgb, var(--w-color-accent) 60%, transparent);
 }
 
 html[data-w-style='cyber'] .panel,
+html[data-w-style='cyber'] .kpi-card,
 html[data-w-style='cyber'] .pm-surface,
-html[data-w-style='cyber'] .pm-switcher {
+html[data-w-style='cyber'] .pm-switcher,
+html[data-w-style='cyber'] .pm-card {
+  border-radius: 2px;
   border-color: color-mix(
     in srgb,
-    var(--w-color-accent) 55%,
+    var(--w-color-accent) 45%,
     var(--w-color-border)
   );
-  box-shadow: 0 0 24px -10px
-    color-mix(in srgb, var(--w-color-accent) 50%, transparent);
+  border-left: 3px solid var(--w-color-accent);
+  box-shadow: 0 0 26px -12px
+    color-mix(in srgb, var(--w-color-accent) 52%, transparent);
 }
 
-/* 11 Terracotta — warm kiln clay wash & tactile rounded surfaces */
+html[data-w-style='cyber'] .button,
+html[data-w-style='cyber'] .pm-btn,
+html[data-w-style='cyber'] .pm-tab {
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-w-style='cyber'] .text-field__control,
+html[data-w-style='cyber'] .pm-input {
+  border-radius: 2px;
+}
+
+html[data-w-style='cyber'] h1,
+html[data-w-style='cyber'] h2,
+html[data-w-style='cyber'] .kpi-card__value {
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   11 Terracotta — Artisanal stoneware craft: kiln warmth glow, tactile 2px
+   clay lip shadow, serif craft headings, chunky rounded controls
+   ========================================================================== */
 html[data-w-style='terracotta'] .site-shell {
   background:
     radial-gradient(
-      48rem 26rem at 20% -6rem,
-      color-mix(in srgb, var(--w-color-accent) 18%, transparent),
+      48rem 26rem at 85% -4rem,
+      color-mix(in srgb, var(--w-color-accent) 22%, transparent),
       transparent 70%
     ),
     var(--w-color-canvas);
 }
 
-html[data-w-style='terracotta'] .panel,
-html[data-w-style='terracotta'] .pm-surface,
-html[data-w-style='terracotta'] .pm-switcher {
-  border-radius: 1.125rem;
+html[data-w-style='terracotta'] .site-header {
+  border-bottom: 2px solid
+    color-mix(in srgb, var(--w-color-accent) 35%, var(--w-color-border));
 }
 
-/* 12 Blueprint — authentic CAD drafting grid (major 80px + minor 20px) */
+html[data-w-style='terracotta'] h1,
+html[data-w-style='terracotta'] h2,
+html[data-w-style='terracotta'] .brand__name {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 700;
+}
+
+html[data-w-style='terracotta'] .panel,
+html[data-w-style='terracotta'] .kpi-card,
+html[data-w-style='terracotta'] .pm-surface,
+html[data-w-style='terracotta'] .pm-switcher,
+html[data-w-style='terracotta'] .pm-card {
+  border-radius: 1.125rem;
+  border: 1.5px solid
+    color-mix(in srgb, var(--w-color-accent) 32%, var(--w-color-border));
+  box-shadow: 0 3px 0
+    color-mix(in srgb, var(--w-color-accent) 26%, var(--w-color-border));
+}
+
+html[data-w-style='terracotta'] .button,
+html[data-w-style='terracotta'] .pm-btn,
+html[data-w-style='terracotta'] .pm-tab {
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 0
+    color-mix(in srgb, var(--w-color-accent) 30%, var(--w-color-border));
+}
+
+html[data-w-style='terracotta'] .text-field__control,
+html[data-w-style='terracotta'] .pm-input {
+  border-radius: 0.75rem;
+}
+
+/* ==========================================================================
+   12 Blueprint — Architectural CAD drafting sheet: 80px/20px CAD grid,
+   100% monospace drafting type, dashed dividers, top technical accent bar
+   ========================================================================== */
+html[data-w-style='blueprint'] {
+  --w-font-ui: var(--w-font-mono);
+}
+
 html[data-w-style='blueprint'] .site-shell {
   background:
     linear-gradient(
-      color-mix(in srgb, var(--w-color-accent) 16%, transparent) 1px,
+      color-mix(in srgb, var(--w-color-border) 62%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--w-color-accent) 16%, transparent) 1px,
+      color-mix(in srgb, var(--w-color-border) 62%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
-      color-mix(in srgb, var(--w-color-accent) 7%, transparent) 1px,
+      color-mix(in srgb, var(--w-color-border) 28%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--w-color-accent) 7%, transparent) 1px,
+      color-mix(in srgb, var(--w-color-border) 28%, transparent) 1px,
       transparent 1px
     ),
     var(--w-color-canvas);
@@ -327,16 +713,29 @@ html[data-w-style='blueprint'] .site-shell {
 }
 
 html[data-w-style='blueprint'] .site-header {
-  border-bottom: 1px solid var(--w-color-accent);
+  border-bottom: 1.5px solid var(--w-color-accent);
 }
 
 html[data-w-style='blueprint'] .panel,
+html[data-w-style='blueprint'] .kpi-card,
 html[data-w-style='blueprint'] .pm-surface,
 html[data-w-style='blueprint'] .pm-switcher,
+html[data-w-style='blueprint'] .pm-card {
+  border-radius: 0;
+  border: 1px dashed
+    color-mix(in srgb, var(--w-color-accent) 62%, var(--w-color-border));
+  border-top: 2px solid var(--w-color-accent);
+  box-shadow: none;
+}
+
+html[data-w-style='blueprint'] .brand__mark,
 html[data-w-style='blueprint'] .button,
+html[data-w-style='blueprint'] .pm-btn,
 html[data-w-style='blueprint'] .pm-tab,
-html[data-w-style='blueprint'] .tool-select {
-  border-radius: 2px;
+html[data-w-style='blueprint'] .text-field__control,
+html[data-w-style='blueprint'] .pm-input,
+html[data-w-style='blueprint'] .pm-badge {
+  border-radius: 0;
   border-color: color-mix(
     in srgb,
     var(--w-color-accent) 55%,
@@ -344,100 +743,226 @@ html[data-w-style='blueprint'] .tool-select {
   );
 }
 
-/* 13 Pastel — soft rose-lavender gradient + plush pill chrome */
+html[data-w-style='blueprint'] h1,
+html[data-w-style='blueprint'] h2,
+html[data-w-style='blueprint'] .data-table thead th {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   13 Pastel — Soft cloud studio: rose-lavender wash, ultra-plush 1.6rem
+   cards with pastel halo, full pill controls everywhere
+   ========================================================================== */
 html[data-w-style='pastel'] .site-shell {
   background:
     radial-gradient(
-      48rem 26rem at 15% -4rem,
-      color-mix(in srgb, var(--w-color-accent) 18%, transparent),
-      transparent 70%
+      52rem 28rem at 14% -4rem,
+      color-mix(in srgb, var(--w-color-accent) 22%, transparent),
+      transparent 68%
     ),
     radial-gradient(
-      42rem 24rem at 90% 10%,
-      color-mix(in srgb, var(--w-color-accent-soft) 80%, transparent),
-      transparent 70%
+      44rem 26rem at 90% 10%,
+      color-mix(in srgb, var(--w-color-accent-soft) 90%, transparent),
+      transparent 68%
     ),
     var(--w-color-canvas);
 }
 
-html[data-w-style='pastel'] .panel,
-html[data-w-style='pastel'] .pm-surface,
-html[data-w-style='pastel'] .pm-switcher {
-  border-radius: 1.5rem;
+html[data-w-style='pastel'] .site-header {
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--w-color-accent) 22%, var(--w-color-border));
 }
 
+html[data-w-style='pastel'] .panel,
+html[data-w-style='pastel'] .kpi-card,
+html[data-w-style='pastel'] .pm-surface,
+html[data-w-style='pastel'] .pm-switcher,
+html[data-w-style='pastel'] .pm-card {
+  border-radius: 1.625rem;
+  border: 1.5px solid
+    color-mix(in srgb, var(--w-color-accent) 20%, var(--w-color-border));
+  box-shadow: 0 16px 36px -18px
+    color-mix(in srgb, var(--w-color-accent) 26%, transparent);
+}
+
+html[data-w-style='pastel'] .brand__mark,
+html[data-w-style='pastel'] .site-nav a,
 html[data-w-style='pastel'] .button,
+html[data-w-style='pastel'] .pm-btn,
 html[data-w-style='pastel'] .pm-tab,
-html[data-w-style='pastel'] .tool-select {
+html[data-w-style='pastel'] .text-field__control,
+html[data-w-style='pastel'] .pm-input,
+html[data-w-style='pastel'] .pm-badge {
   border-radius: var(--w-radius-pill);
 }
 
-/* 14 Zen — quiet washi stone, zero shadows, calm hairline rules */
+/* ==========================================================================
+   14 Zen — Wabi-sabi Japanese washi: quiet flat canvas, zero shadows,
+   minimalist horizontal ink rules (no side boxes), serif stillness
+   ========================================================================== */
 html[data-w-style='zen'] .site-shell {
   background: var(--w-color-canvas);
 }
 
-html[data-w-style='zen'] .panel,
-html[data-w-style='zen'] .pm-surface,
-html[data-w-style='zen'] .pm-switcher,
-html[data-w-style='zen'] .button {
-  box-shadow: none;
-  border-radius: 2px;
+html[data-w-style='zen'] .site-header {
+  background: var(--w-color-canvas);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--w-color-border-strong);
 }
 
-/* 15 Quant — institutional high-density trading desk */
+html[data-w-style='zen'] .site-nav a.site-nav__link--active {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1.5px solid var(--w-color-text);
+}
+
+html[data-w-style='zen'] h1,
+html[data-w-style='zen'] h2,
+html[data-w-style='zen'] .brand__name {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+html[data-w-style='zen'] .panel,
+html[data-w-style='zen'] .kpi-card,
+html[data-w-style='zen'] .pm-surface,
+html[data-w-style='zen'] .pm-switcher,
+html[data-w-style='zen'] .pm-card {
+  border-radius: 0;
+  border-right: 0;
+  border-left: 0;
+  border-top: 1px solid var(--w-color-border-strong);
+  border-bottom: 1px solid var(--w-color-border);
+  box-shadow: none;
+}
+
+html[data-w-style='zen'] .button,
+html[data-w-style='zen'] .pm-btn,
+html[data-w-style='zen'] .pm-tab,
+html[data-w-style='zen'] .text-field__control,
+html[data-w-style='zen'] .pm-input {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   15 Quant — Institutional trading desk: horizontal ledger grid, ultra-dense
+   2px sharp geometry, emerald top status bars, tabular mono metrics
+   ========================================================================== */
 html[data-w-style='quant'] .site-shell {
   background:
     linear-gradient(
-      color-mix(in srgb, var(--w-color-accent) 6%, transparent) 1px,
+      color-mix(in srgb, var(--w-color-accent) 8%, transparent) 1px,
       transparent 1px
     ),
     var(--w-color-canvas);
-  background-size: 100% 32px;
+  background-size: 100% 28px;
 }
 
 html[data-w-style='quant'] .site-header {
-  border-bottom: 1px solid var(--w-color-accent);
+  border-bottom: 2px solid var(--w-color-accent);
+  background: var(--w-color-canvas);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 html[data-w-style='quant'] .panel,
+html[data-w-style='quant'] .kpi-card,
 html[data-w-style='quant'] .pm-surface,
 html[data-w-style='quant'] .pm-switcher,
+html[data-w-style='quant'] .pm-card {
+  border-radius: 2px;
+  border-top: 2px solid var(--w-color-accent);
+  box-shadow: none;
+}
+
+html[data-w-style='quant'] .brand__mark,
 html[data-w-style='quant'] .button,
+html[data-w-style='quant'] .pm-btn,
 html[data-w-style='quant'] .pm-tab,
-html[data-w-style='quant'] .tool-select {
+html[data-w-style='quant'] .text-field__control,
+html[data-w-style='quant'] .pm-input,
+html[data-w-style='quant'] .pm-badge {
   border-radius: 2px;
 }
 
-/* 16 Solarpunk — sunlit warm gold + emerald eco-grid glow */
+html[data-w-style='quant'] .kpi-card__value,
+html[data-w-style='quant'] .data-table td,
+html[data-w-style='quant'] .pm-badge {
+  font-family: var(--w-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-w-style='quant'] .data-table thead th,
+html[data-w-style='quant'] .kpi-card__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   16 Solarpunk — Eco-futurist sunlit deck: warm gold + emerald dual aurora,
+   subtle leaf grid, sunlit curved cards, emerald pill controls
+   ========================================================================== */
 html[data-w-style='solarpunk'] .site-shell {
   background:
     radial-gradient(
-      50rem 28rem at 85% -6rem,
-      color-mix(in srgb, var(--w-color-accent) 22%, transparent),
-      transparent 70%
+      54rem 30rem at 86% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 26%, transparent),
+      transparent 68%
     ),
     radial-gradient(
-      40rem 24rem at 10% 10%,
-      color-mix(in srgb, var(--w-color-warning-soft) 85%, transparent),
-      transparent 70%
+      44rem 26rem at 8% 12%,
+      color-mix(in srgb, var(--w-color-warning-soft) 92%, transparent),
+      transparent 68%
     ),
     var(--w-color-canvas);
 }
 
-html[data-w-style='solarpunk'] .panel,
-html[data-w-style='solarpunk'] .pm-surface,
-html[data-w-style='solarpunk'] .pm-switcher {
-  border-radius: 1.25rem;
+html[data-w-style='solarpunk'] .site-header {
+  border-bottom: 2px solid
+    color-mix(in srgb, var(--w-color-accent) 45%, var(--w-color-border));
 }
 
+html[data-w-style='solarpunk'] .panel,
+html[data-w-style='solarpunk'] .kpi-card,
+html[data-w-style='solarpunk'] .pm-surface,
+html[data-w-style='solarpunk'] .pm-switcher,
+html[data-w-style='solarpunk'] .pm-card {
+  border-radius: 1.35rem;
+  border: 1.5px solid
+    color-mix(in srgb, var(--w-color-accent) 30%, var(--w-color-border));
+  box-shadow: 0 14px 30px -16px
+    color-mix(in srgb, var(--w-color-accent) 26%, transparent);
+}
+
+html[data-w-style='solarpunk'] .brand__mark,
+html[data-w-style='solarpunk'] .site-nav a,
 html[data-w-style='solarpunk'] .button,
+html[data-w-style='solarpunk'] .pm-btn,
 html[data-w-style='solarpunk'] .pm-tab,
-html[data-w-style='solarpunk'] .tool-select {
+html[data-w-style='solarpunk'] .pm-badge {
   border-radius: var(--w-radius-pill);
 }
 
-/* Unified Global Style Picker Popover */
+html[data-w-style='solarpunk'] .text-field__control,
+html[data-w-style='solarpunk'] .pm-input {
+  border-radius: 0.9rem;
+}
+
+/* Preserve selected card accent highlight across all global presets */
+html[data-w-style]:not([data-w-style='default'])
+  .pm-card--btn[aria-pressed='true'] {
+  border-color: var(--w-color-accent);
+  box-shadow: inset 0 0 0 1px var(--w-color-accent);
+}
+
+/* ==========================================================================
+   Unified Global Style Picker Popover
+   ========================================================================== */
 .style-picker {
   position: relative;
 }
