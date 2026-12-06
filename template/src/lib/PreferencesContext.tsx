@@ -101,6 +101,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }
 
   function setStylePreset(next: StylePreset) {
+    if (next === stylePreset) {
+      return;
+    }
+
     applyStylePreset(next);
     updateStylePreset(next);
     clearStoredTheme();
@@ -115,11 +119,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     const url = new URL(window.location.href);
     if (url.searchParams.has('style')) {
-      if (next === 'default') {
-        url.searchParams.delete('style');
-      } else {
-        url.searchParams.set('style', next);
-      }
+      url.searchParams.set('style', next);
       window.history.replaceState(
         window.history.state,
         '',
