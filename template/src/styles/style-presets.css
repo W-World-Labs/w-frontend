@@ -607,12 +607,15 @@ html[data-w-style='cyber'] .pm-card {
 
 html[data-w-style='cyber'] .button,
 html[data-w-style='cyber'] .pm-btn,
-html[data-w-style='cyber'] .pm-tab,
-html[data-w-style='cyber'] .text-field__control,
-html[data-w-style='cyber'] .pm-input {
+html[data-w-style='cyber'] .pm-tab {
   border-radius: 2px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+html[data-w-style='cyber'] .text-field__control,
+html[data-w-style='cyber'] .pm-input {
+  border-radius: 2px;
 }
 
 html[data-w-style='cyber'] h1,
