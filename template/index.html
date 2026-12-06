@@ -45,6 +45,7 @@
         ];
         let savedLocale = null;
         let savedStyle = null;
+        let hasSavedTheme = false;
         try {
           const savedTheme = localStorage.getItem('w-frontend:theme');
           savedLocale = localStorage.getItem('w-frontend:locale');
@@ -52,6 +53,7 @@
 
           if (savedTheme === 'light' || savedTheme === 'dark') {
             root.dataset.wTheme = savedTheme;
+            hasSavedTheme = true;
           }
         } catch {
           root.dataset.wTheme = systemTheme;
@@ -64,10 +66,27 @@
         const langParam = params ? params.get('lang') : null;
         const styleParam = params ? params.get('style') : null;
 
-        if (styleParam && validStyles.includes(styleParam)) {
-          root.dataset.wStyle = styleParam;
-        } else if (savedStyle && validStyles.includes(savedStyle)) {
-          root.dataset.wStyle = savedStyle;
+        const activeStyle =
+          styleParam && validStyles.includes(styleParam)
+            ? styleParam
+            : savedStyle && validStyles.includes(savedStyle)
+              ? savedStyle
+              : 'default';
+
+        root.dataset.wStyle = activeStyle;
+        if (!hasSavedTheme && activeStyle !== 'default') {
+          const darkStyles = [
+            'obsidian',
+            'glass',
+            'terminal',
+            'atelier',
+            'cyber',
+            'blueprint',
+            'quant',
+          ];
+          root.dataset.wTheme = darkStyles.includes(activeStyle)
+            ? 'dark'
+            : 'light';
         }
 
         if (langParam === 'zh-CN' || langParam === 'zh') {

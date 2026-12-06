@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getLocaleTargetLabel,
+  getStyleDefaultTheme,
   readStyleFromDocument,
   setLocale,
   setStylePreset,
@@ -183,5 +184,45 @@ describe('locale document preferences', () => {
       },
     });
     expect(root.dataset.wStyle).toBe('cyber');
+    expect(root.dataset.wTheme).toBe('dark');
+    expect(getStyleDefaultTheme('cyber')).toBe('dark');
+    expect(getStyleDefaultTheme('brutalist')).toBe('light');
+
+    // Manual stored theme takes precedence over style signature theme on reload
+    const { document: manualDoc, root: manualRoot } = createDocument();
+    runInNewContext(bootstrapScript, {
+      document: manualDoc,
+      localStorage: {
+        getItem: (key: string) =>
+          key === 'w-frontend:theme'
+            ? 'light'
+            : key === 'w-frontend:style'
+              ? 'cyber'
+              : null,
+      },
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '?style=cyber' },
+      },
+    });
+    expect(manualRoot.dataset.wStyle).toBe('cyber');
+    expect(manualRoot.dataset.wTheme).toBe('light');
+
+    // Saved style applies signature theme when no manual theme is stored
+    const { document: savedDoc, root: savedRoot } = createDocument();
+    runInNewContext(bootstrapScript, {
+      document: savedDoc,
+      localStorage: {
+        getItem: (key: string) => (key === 'w-frontend:style' ? 'cyber' : null),
+      },
+      URLSearchParams,
+      window: {
+        matchMedia: () => ({ matches: false }),
+        location: { search: '' },
+      },
+    });
+    expect(savedRoot.dataset.wStyle).toBe('cyber');
+    expect(savedRoot.dataset.wTheme).toBe('dark');
   });
 });

@@ -1,0 +1,438 @@
+/* ==========================================================================
+   Global Style Atmosphere & Surface Character (01–16)
+   Applies each style's unmistakable backdrop, chrome, typography, radii,
+   and elevation across all routes (/, /modules, /admin, /settings).
+   All colors derive strictly from --w-* design tokens.
+   ========================================================================== */
+
+html[data-w-style]:not([data-w-style='default']) {
+  --w-surface-glass: color-mix(in srgb, var(--w-color-canvas) 86%, transparent);
+  --w-border-hairline: var(--w-color-border);
+}
+
+/* 01 Obsidian — deep command center with dual indigo/emerald radial glow */
+html[data-w-style='obsidian'] .site-shell {
+  background:
+    radial-gradient(
+      48rem 24rem at 18% -4rem,
+      color-mix(in srgb, var(--w-color-accent) 22%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      36rem 20rem at 85% 4%,
+      color-mix(in srgb, var(--w-color-success) 14%, transparent),
+      transparent 65%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='obsidian'] .panel,
+html[data-w-style='obsidian'] .pm-surface,
+html[data-w-style='obsidian'] .pm-switcher {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--w-color-text) 8%, transparent),
+    var(--w-shadow-md);
+}
+
+/* 02 Editorial — warm ivory paper, serif headings, crisp book rules */
+html[data-w-style='editorial'] .site-header {
+  border-bottom: 2px double var(--w-color-border-strong);
+}
+
+html[data-w-style='editorial'] h1,
+html[data-w-style='editorial'] h2,
+html[data-w-style='editorial'] h3,
+html[data-w-style='editorial'] .brand__name {
+  font-family: var(--w-font-ui);
+  letter-spacing: -0.02em;
+}
+
+html[data-w-style='editorial'] .panel,
+html[data-w-style='editorial'] .pm-surface,
+html[data-w-style='editorial'] .pm-switcher {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+/* 03 Swiss Bento — geometric cobalt dot grid & crisp bento blocks */
+html[data-w-style='swiss'] .site-shell {
+  background:
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--w-color-accent) 18%, transparent) 1px,
+      transparent 0
+    ),
+    var(--w-color-canvas);
+  background-size: 24px 24px;
+}
+
+html[data-w-style='swiss'] .site-header {
+  border-bottom: 2px solid var(--w-color-accent);
+}
+
+html[data-w-style='swiss'] .panel,
+html[data-w-style='swiss'] .pm-surface,
+html[data-w-style='swiss'] .pm-switcher {
+  box-shadow: 0 10px 28px -12px
+    color-mix(in srgb, var(--w-color-accent) 22%, transparent);
+}
+
+/* 04 Spatial Glass — vivid aurora backdrop + frosted glassmorphism */
+html[data-w-style='glass'] .site-shell {
+  background:
+    radial-gradient(
+      44rem 30rem at 12% 8%,
+      color-mix(in srgb, var(--w-color-accent) 34%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      40rem 28rem at 88% 12%,
+      color-mix(
+        in srgb,
+        var(--w-color-info, var(--w-color-accent)) 28%,
+        transparent
+      ),
+      transparent 65%
+    ),
+    radial-gradient(
+      36rem 24rem at 50% 85%,
+      color-mix(in srgb, var(--w-color-accent-soft) 55%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='glass'] .panel,
+html[data-w-style='glass'] .pm-surface,
+html[data-w-style='glass'] .pm-switcher {
+  background: color-mix(in srgb, var(--w-color-surface) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-radius: var(--w-radius-xl);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--w-color-text) 14%, transparent),
+    0 18px 42px -18px color-mix(in srgb, var(--w-color-accent) 35%, transparent);
+}
+
+html[data-w-style='glass'] .button,
+html[data-w-style='glass'] .pm-tab,
+html[data-w-style='glass'] .tool-select {
+  border-radius: var(--w-radius-pill);
+}
+
+/* 05 Terminal — CRT phosphor grid, monospace UI, sharp 0px frames */
+html[data-w-style='terminal'] .site-shell {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--w-color-accent) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--w-color-accent) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    var(--w-color-canvas);
+  background-size: 28px 28px;
+}
+
+html[data-w-style='terminal'] .site-header {
+  border-bottom: 1px solid var(--w-color-accent);
+}
+
+html[data-w-style='terminal'] .panel,
+html[data-w-style='terminal'] .pm-surface,
+html[data-w-style='terminal'] .pm-switcher,
+html[data-w-style='terminal'] .button,
+html[data-w-style='terminal'] .pm-tab,
+html[data-w-style='terminal'] .tool-select {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 06 Botanical — lush organic sage wash & soft curved cards */
+html[data-w-style='botanical'] .site-shell {
+  background:
+    radial-gradient(
+      52rem 28rem at 80% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 16%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='botanical'] .panel,
+html[data-w-style='botanical'] .pm-surface,
+html[data-w-style='botanical'] .pm-switcher {
+  border-radius: 1.25rem;
+}
+
+html[data-w-style='botanical'] .button,
+html[data-w-style='botanical'] .pm-tab,
+html[data-w-style='botanical'] .tool-select {
+  border-radius: var(--w-radius-pill);
+}
+
+/* 07 Brutalist — 2px solid borders, 4px hard offset shadows, 0px corners */
+html[data-w-style='brutalist'] .site-header {
+  border-bottom: 3px solid var(--w-color-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--w-color-canvas);
+}
+
+html[data-w-style='brutalist'] .panel,
+html[data-w-style='brutalist'] .pm-surface,
+html[data-w-style='brutalist'] .pm-switcher,
+html[data-w-style='brutalist'] .ext-stage {
+  border: 2px solid var(--w-color-border);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--w-color-border);
+}
+
+html[data-w-style='brutalist'] .button,
+html[data-w-style='brutalist'] .pm-tab,
+html[data-w-style='brutalist'] .tool-select {
+  border: 2px solid var(--w-color-border);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--w-color-border);
+  font-weight: 700;
+}
+
+html[data-w-style='brutalist'] h1,
+html[data-w-style='brutalist'] h2,
+html[data-w-style='brutalist'] h3 {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* 08 Atelier — champagne luxury spotlight & gold hairline borders */
+html[data-w-style='atelier'] .site-shell {
+  background:
+    radial-gradient(
+      46rem 24rem at 50% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 20%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='atelier'] .site-header {
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--w-color-accent) 55%, var(--w-color-border));
+}
+
+html[data-w-style='atelier'] .panel,
+html[data-w-style='atelier'] .pm-surface,
+html[data-w-style='atelier'] .pm-switcher {
+  border-color: color-mix(
+    in srgb,
+    var(--w-color-accent) 35%,
+    var(--w-color-border)
+  );
+}
+
+/* 09 Nordic — cool arctic frost & serene ultra-clean elevation */
+html[data-w-style='nordic'] .site-shell {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--w-color-accent-soft) 50%, var(--w-color-canvas)) 0%,
+    var(--w-color-canvas) 32rem
+  );
+}
+
+/* 10 Cyber — neon magenta/cyan synthwave mesh + glowing card rims */
+html[data-w-style='cyber'] .site-shell {
+  background:
+    radial-gradient(
+      46rem 24rem at 15% 0%,
+      color-mix(in srgb, var(--w-color-accent) 30%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      36rem 22rem at 85% 15%,
+      color-mix(in srgb, var(--w-color-accent-soft) 55%, transparent),
+      transparent 65%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--w-color-accent) 4%, transparent) 0 1px,
+      transparent 1px 18px
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='cyber'] .site-header {
+  border-bottom: 1px solid var(--w-color-accent);
+  box-shadow: 0 4px 24px -8px
+    color-mix(in srgb, var(--w-color-accent) 55%, transparent);
+}
+
+html[data-w-style='cyber'] .panel,
+html[data-w-style='cyber'] .pm-surface,
+html[data-w-style='cyber'] .pm-switcher {
+  border-color: color-mix(
+    in srgb,
+    var(--w-color-accent) 55%,
+    var(--w-color-border)
+  );
+  box-shadow: 0 0 24px -10px
+    color-mix(in srgb, var(--w-color-accent) 50%, transparent);
+}
+
+/* 11 Terracotta — warm kiln clay wash & tactile rounded surfaces */
+html[data-w-style='terracotta'] .site-shell {
+  background:
+    radial-gradient(
+      48rem 26rem at 20% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 18%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='terracotta'] .panel,
+html[data-w-style='terracotta'] .pm-surface,
+html[data-w-style='terracotta'] .pm-switcher {
+  border-radius: 1.125rem;
+}
+
+/* 12 Blueprint — authentic CAD drafting grid (major 80px + minor 20px) */
+html[data-w-style='blueprint'] .site-shell {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--w-color-accent) 16%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--w-color-accent) 16%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--w-color-accent) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--w-color-accent) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    var(--w-color-canvas);
+  background-size:
+    80px 80px,
+    80px 80px,
+    20px 20px,
+    20px 20px;
+}
+
+html[data-w-style='blueprint'] .site-header {
+  border-bottom: 1px solid var(--w-color-accent);
+}
+
+html[data-w-style='blueprint'] .panel,
+html[data-w-style='blueprint'] .pm-surface,
+html[data-w-style='blueprint'] .pm-switcher,
+html[data-w-style='blueprint'] .button,
+html[data-w-style='blueprint'] .pm-tab,
+html[data-w-style='blueprint'] .tool-select {
+  border-radius: 2px;
+  border-color: color-mix(
+    in srgb,
+    var(--w-color-accent) 55%,
+    var(--w-color-border)
+  );
+}
+
+/* 13 Pastel — soft rose-lavender gradient + plush pill chrome */
+html[data-w-style='pastel'] .site-shell {
+  background:
+    radial-gradient(
+      48rem 26rem at 15% -4rem,
+      color-mix(in srgb, var(--w-color-accent) 18%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      42rem 24rem at 90% 10%,
+      color-mix(in srgb, var(--w-color-accent-soft) 80%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='pastel'] .panel,
+html[data-w-style='pastel'] .pm-surface,
+html[data-w-style='pastel'] .pm-switcher {
+  border-radius: 1.5rem;
+}
+
+html[data-w-style='pastel'] .button,
+html[data-w-style='pastel'] .pm-tab,
+html[data-w-style='pastel'] .tool-select {
+  border-radius: var(--w-radius-pill);
+}
+
+/* 14 Zen — quiet washi stone, zero shadows, calm hairline rules */
+html[data-w-style='zen'] .site-shell {
+  background: var(--w-color-canvas);
+}
+
+html[data-w-style='zen'] .panel,
+html[data-w-style='zen'] .pm-surface,
+html[data-w-style='zen'] .pm-switcher,
+html[data-w-style='zen'] .button {
+  box-shadow: none;
+  border-radius: 2px;
+}
+
+/* 15 Quant — institutional high-density trading desk */
+html[data-w-style='quant'] .site-shell {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--w-color-accent) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    var(--w-color-canvas);
+  background-size: 100% 32px;
+}
+
+html[data-w-style='quant'] .site-header {
+  border-bottom: 1px solid var(--w-color-accent);
+}
+
+html[data-w-style='quant'] .panel,
+html[data-w-style='quant'] .pm-surface,
+html[data-w-style='quant'] .pm-switcher,
+html[data-w-style='quant'] .button,
+html[data-w-style='quant'] .pm-tab,
+html[data-w-style='quant'] .tool-select {
+  border-radius: 2px;
+}
+
+/* 16 Solarpunk — sunlit warm gold + emerald eco-grid glow */
+html[data-w-style='solarpunk'] .site-shell {
+  background:
+    radial-gradient(
+      50rem 28rem at 85% -6rem,
+      color-mix(in srgb, var(--w-color-accent) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 24rem at 10% 10%,
+      color-mix(in srgb, var(--w-color-warning-soft) 85%, transparent),
+      transparent 70%
+    ),
+    var(--w-color-canvas);
+}
+
+html[data-w-style='solarpunk'] .panel,
+html[data-w-style='solarpunk'] .pm-surface,
+html[data-w-style='solarpunk'] .pm-switcher {
+  border-radius: 1.25rem;
+}
+
+html[data-w-style='solarpunk'] .button,
+html[data-w-style='solarpunk'] .pm-tab,
+html[data-w-style='solarpunk'] .tool-select {
+  border-radius: var(--w-radius-pill);
+}
