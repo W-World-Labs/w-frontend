@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const PORT = 4179;
@@ -114,10 +115,11 @@ async function waitForServer(url, timeoutMs = 15000) {
 }
 
 async function run() {
+  const viteBin = resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
   const preview = spawn(
-    'npx',
+    process.execPath,
     [
-      'vite',
+      viteBin,
       'preview',
       '--host',
       '127.0.0.1',
@@ -125,11 +127,13 @@ async function run() {
       String(PORT),
       '--strictPort',
     ],
-    { stdio: 'pipe' },
+    { stdio: 'pipe', detached: process.platform !== 'win32' },
   );
 
   let targetId = null;
   let ws = null;
+  let cdp = null;
+  let savedPrefs = null;
   const failures = [];
 
   try {
@@ -148,13 +152,21 @@ async function run() {
       ws.addEventListener('error', reject, { once: true });
     });
 
-    const cdp = new CdpClient(ws);
+    cdp = new CdpClient(ws);
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
 
-    // Clean storage first
+    // Snapshot & clear only theme/style/locale preference keys
     await cdp.navigate(`${BASE_URL}/modules`);
-    await cdp.evalJson(`localStorage.clear(); return true;`);
+    savedPrefs = await cdp.evalJson(`
+      const keys = ['w-frontend:style', 'w-frontend:theme', 'w-frontend:locale'];
+      const snapshot = {};
+      for (const k of keys) {
+        snapshot[k] = localStorage.getItem(k);
+        localStorage.removeItem(k);
+      }
+      return snapshot;
+    `);
 
     // 1. Audit all 4 routes at 1440x900 and 390x844
     const routeReport = [];
@@ -461,11 +473,35 @@ async function run() {
       );
     }
   } finally {
+    if (cdp && savedPrefs && ws?.readyState === WebSocket.OPEN) {
+      await cdp
+        .evalJson(
+          `
+          const snap = ${JSON.stringify(savedPrefs)};
+          for (const [k, v] of Object.entries(snap)) {
+            if (v === null) localStorage.removeItem(k);
+            else localStorage.setItem(k, v);
+          }
+          return true;
+        `,
+        )
+        .catch(() => {});
+    }
     if (ws) ws.close();
     if (targetId) {
       await fetch(`${CDP_URL}/json/close/${targetId}`).catch(() => {});
     }
-    preview.kill('SIGTERM');
+    if (preview.pid) {
+      try {
+        if (process.platform !== 'win32') {
+          process.kill(-preview.pid, 'SIGTERM');
+        } else {
+          preview.kill('SIGTERM');
+        }
+      } catch {
+        preview.kill('SIGTERM');
+      }
+    }
   }
 }
 
