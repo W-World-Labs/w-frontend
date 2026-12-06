@@ -147,13 +147,15 @@ async function run() {
   const failures = [];
 
   try {
+    const viteEnv = { ...process.env, VITE_BASE_PATH: '/' };
+
     // Build a fresh root-path bundle into an isolated temp directory so dist/ is untouched
     execFileSync(
       process.execPath,
       [viteBin, 'build', '--outDir', outDir, '--emptyOutDir'],
       {
         stdio: 'pipe',
-        env: { ...process.env, VITE_BASE_PATH: '/' },
+        env: viteEnv,
       },
     );
 
@@ -170,7 +172,7 @@ async function run() {
         String(PORT),
         '--strictPort',
       ],
-      { stdio: 'pipe' },
+      { stdio: 'pipe', env: viteEnv },
     );
 
     await waitForServer(`${BASE_URL}/`);
