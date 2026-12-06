@@ -184,7 +184,7 @@ html[data-w-style='brutalist'] .site-header {
 html[data-w-style='brutalist'] .panel,
 html[data-w-style='brutalist'] .pm-surface,
 html[data-w-style='brutalist'] .pm-switcher,
-html[data-w-style='brutalist'] .ext-stage {
+html[data-w-style='brutalist'] .style-popover {
   border: 2px solid var(--w-color-border);
   border-radius: 0;
   box-shadow: 5px 5px 0 var(--w-color-border);
@@ -435,4 +435,185 @@ html[data-w-style='solarpunk'] .button,
 html[data-w-style='solarpunk'] .pm-tab,
 html[data-w-style='solarpunk'] .tool-select {
   border-radius: var(--w-radius-pill);
+}
+
+/* Unified Global Style Picker Popover */
+.style-picker {
+  position: relative;
+}
+
+.style-picker__trigger {
+  gap: 0.45rem;
+}
+
+.style-popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 60;
+  width: min(26rem, calc(100vw - 1.5rem));
+  padding: 0.85rem;
+  border: var(--w-border-width) solid var(--w-color-border-strong);
+  border-radius: var(--w-radius-lg);
+  background: var(--w-color-surface-raised);
+  box-shadow: var(--w-shadow-floating);
+}
+
+.style-popover__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0 0.25rem 0.65rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--w-border-hairline);
+}
+
+.style-popover__title {
+  color: var(--w-color-text);
+  font-size: var(--w-font-size-label);
+  font-weight: 600;
+}
+
+.style-popover__hint {
+  color: var(--w-color-muted);
+  font-size: var(--w-font-size-caption);
+}
+
+.style-popover__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-height: min(24rem, 65vh);
+  overflow-y: auto;
+}
+
+.style-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--w-radius-sm);
+  background: transparent;
+  color: var(--w-color-text);
+  font-size: var(--w-font-size-caption);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--w-duration-fast) var(--w-ease-standard),
+    border-color var(--w-duration-fast) var(--w-ease-standard);
+}
+
+.style-option:hover {
+  background: var(--w-color-surface-muted);
+}
+
+.style-option[aria-pressed='true'] {
+  border-color: var(--w-color-accent);
+  background: var(--w-color-accent-soft);
+  font-weight: 600;
+}
+
+.style-option__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.style-option__mode {
+  flex-shrink: 0;
+  padding: 0.08rem 0.35rem;
+  border-radius: var(--w-radius-pill);
+  background: var(--w-color-surface-subtle);
+  color: var(--w-color-muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.style-swatch {
+  flex-shrink: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: var(--w-radius-pill);
+  border: 1px solid var(--w-border-hairline-strong);
+}
+
+.style-swatch[data-swatch='default'] {
+  background: var(--w-swatch-default);
+}
+.style-swatch[data-swatch='obsidian'] {
+  background: var(--w-swatch-obsidian);
+}
+.style-swatch[data-swatch='editorial'] {
+  background: var(--w-swatch-editorial);
+}
+.style-swatch[data-swatch='swiss'] {
+  background: var(--w-swatch-swiss);
+}
+.style-swatch[data-swatch='glass'] {
+  background: var(--w-swatch-glass);
+}
+.style-swatch[data-swatch='terminal'] {
+  background: var(--w-swatch-terminal);
+}
+.style-swatch[data-swatch='botanical'] {
+  background: var(--w-swatch-botanical);
+}
+.style-swatch[data-swatch='brutalist'] {
+  background: var(--w-swatch-brutalist);
+}
+.style-swatch[data-swatch='atelier'] {
+  background: var(--w-swatch-atelier);
+}
+.style-swatch[data-swatch='nordic'] {
+  background: var(--w-swatch-nordic);
+}
+.style-swatch[data-swatch='cyber'] {
+  background: var(--w-swatch-cyber);
+}
+.style-swatch[data-swatch='terracotta'] {
+  background: var(--w-swatch-terracotta);
+}
+.style-swatch[data-swatch='blueprint'] {
+  background: var(--w-swatch-blueprint);
+}
+.style-swatch[data-swatch='pastel'] {
+  background: var(--w-swatch-pastel);
+}
+.style-swatch[data-swatch='zen'] {
+  background: var(--w-swatch-zen);
+}
+.style-swatch[data-swatch='quant'] {
+  background: var(--w-swatch-quant);
+}
+.style-swatch[data-swatch='solarpunk'] {
+  background: var(--w-swatch-solarpunk);
+}
+
+@media (max-width: 640px) {
+  .style-popover {
+    position: fixed;
+    top: 4.25rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-height: calc(100dvh - 5rem);
+  }
+
+  .style-popover__grid {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .style-popover__grid {
+    grid-template-columns: 1fr;
+  }
 }

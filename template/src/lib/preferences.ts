@@ -168,9 +168,16 @@ export function setStylePreset(style: StylePreset, persist = true): void {
   try {
     if (window.location?.search) {
       const url = new URL(window.location.href);
-      if (url.searchParams.has('style')) {
+      if (
+        url.searchParams.has('style') &&
+        url.searchParams.get('style') !== style
+      ) {
         url.searchParams.set('style', style);
-        window.history?.replaceState?.(null, '', url.toString());
+        window.history?.replaceState?.(
+          window.history.state,
+          '',
+          url.toString(),
+        );
       }
     }
   } catch {

@@ -15,13 +15,15 @@ W-Frontend 是 W-World-Labs 新项目设计语言的唯一维护源。`template/
 | [Material 3 Typography](https://m3.material.io/styles/typography/overview) | Display / Headline / Title / Body / Label 语义角色与多语言行高适配 | 中英文分别定义行高与字距 token，数据与代码默认启用 `tabular-nums` |
 | [Material 3 Interaction States](https://m3.material.io/foundations/interaction/states/applying-states) | enabled / hover / focus / pressed / disabled 状态清晰可辨 | 统一 150–190ms 过渡曲线、微缩放按压反馈、可见焦点环与 reduced-motion 降级 |
 
-## 根元素与主题 / 语言契约
+## 根元素与主题 / 语言 / 风格契约
 
 ```html
-<html lang="zh-CN" data-w-theme="light" data-w-locale="zh-CN"></html>
+<html lang="zh-CN" data-w-theme="light" data-w-locale="zh-CN" data-w-style="default"></html>
 ```
 
 - `data-w-theme` 仅取 `light` 或 `dark`；`data-w-locale` 取 `zh-CN` 或 `en`，并与 `lang` 保持一致。
+- `data-w-style` 取 `default` 或 16 套全局风格预设（`obsidian`、`editorial`、`swiss`、`glass`、`terminal`、`botanical`、`brutalist`、`atelier`、`nordic`、`cyber`、`terracotta`、`blueprint`、`pastel`、`zen`、`quant`、`solarpunk`），通过 `tokens.css` 与 `style-presets.css` 统一驱动全站画布氛围、表面材质、边框粗细、圆角、阴影与字体气质，不再维护孤立的样式对比页面。
+- 切换风格时自动进入该风格的标志性明暗极性（未持久化为手动主题），手动切换明暗仍可覆盖并持久保留；通过顶栏全局风格面板或 URL `?style=` 即可实时切换并持久化至 `localStorage`。
 - 初次访问且无本地持久化偏好时跟随 `prefers-color-scheme`；手动切换后写入本地存储，系统变化不再覆盖用户选择。
 - 切换语言时同步更新根元素属性、可见文案与 `document.title`。
 

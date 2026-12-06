@@ -72,6 +72,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         : (readStoredStyle() ?? 'default');
       applyStylePreset(next, false);
       updateStylePreset(next);
+      if (!readStoredTheme()) {
+        const signatureTheme = getStyleDefaultTheme(next);
+        const resolvedTheme: Theme =
+          signatureTheme ??
+          (window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
+            ? 'dark'
+            : 'light');
+        setTheme(resolvedTheme, false);
+        updateTheme(resolvedTheme);
+      }
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -91,6 +101,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }
 
   function setStylePreset(next: StylePreset) {
+    if (next === stylePreset) {
+      applyStylePreset(next);
+      return;
+    }
+
     applyStylePreset(next);
     updateStylePreset(next);
     clearStoredTheme();
