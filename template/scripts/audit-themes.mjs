@@ -1,5 +1,7 @@
-import { spawn } from 'node:child_process';
-import { resolve } from 'node:path';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const PORT = 4179;
@@ -116,57 +118,100 @@ async function waitForServer(url, timeoutMs = 15000) {
 
 async function run() {
   const viteBin = resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
-  const preview = spawn(
-    process.execPath,
-    [
-      viteBin,
-      'preview',
-      '--host',
-      '127.0.0.1',
-      '--port',
-      String(PORT),
-      '--strictPort',
-    ],
-    { stdio: 'pipe', detached: process.platform !== 'win32' },
-  );
+  const outDir = mkdtempSync(join(tmpdir(), 'w-frontend-audit-'));
 
+  let preview = null;
+  let browserWs = null;
+  let browserCdp = null;
+  let browserContextId = null;
   let targetId = null;
   let ws = null;
-  let cdp = null;
-  let savedPrefs = null;
+  let cleanedUp = false;
+
+  const stopPreviewAndTmp = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    if (preview && !preview.killed) {
+      preview.kill('SIGTERM');
+    }
+    rmSync(outDir, { recursive: true, force: true });
+  };
+
+  const onSignal = (signal) => {
+    stopPreviewAndTmp();
+    process.exit(signal === 'SIGINT' ? 130 : 143);
+  };
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
+
   const failures = [];
 
   try {
+    // Build a fresh root-path bundle into an isolated temp directory so dist/ is untouched
+    execFileSync(
+      process.execPath,
+      [viteBin, 'build', '--outDir', outDir, '--emptyOutDir'],
+      {
+        stdio: 'pipe',
+        env: { ...process.env, VITE_BASE_PATH: '/' },
+      },
+    );
+
+    preview = spawn(
+      process.execPath,
+      [
+        viteBin,
+        'preview',
+        '--outDir',
+        outDir,
+        '--host',
+        '127.0.0.1',
+        '--port',
+        String(PORT),
+        '--strictPort',
+      ],
+      { stdio: 'pipe' },
+    );
+
     await waitForServer(`${BASE_URL}/`);
 
-    const targetRes = await fetch(
-      `${CDP_URL}/json/new?${encodeURIComponent(`${BASE_URL}/modules`)}`,
-      { method: 'PUT' },
-    );
-    const target = await targetRes.json();
-    targetId = target.id;
+    // Create an isolated incognito browser context so user tabs/localStorage are never touched
+    const versionRes = await fetch(`${CDP_URL}/json/version`);
+    const versionInfo = await versionRes.json();
+    browserWs = new WebSocket(versionInfo.webSocketDebuggerUrl);
+    await new Promise((resolveOpen, rejectOpen) => {
+      browserWs.addEventListener('open', resolveOpen, { once: true });
+      browserWs.addEventListener('error', rejectOpen, { once: true });
+    });
+    browserCdp = new CdpClient(browserWs);
+    const ctx = await browserCdp.send('Target.createBrowserContext', {
+      disposeOnDetach: true,
+    });
+    browserContextId = ctx.browserContextId;
 
-    ws = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((resolve, reject) => {
-      ws.addEventListener('open', resolve, { once: true });
-      ws.addEventListener('error', reject, { once: true });
+    const created = await browserCdp.send('Target.createTarget', {
+      url: `${BASE_URL}/modules`,
+      browserContextId,
+    });
+    targetId = created.targetId;
+
+    const listRes = await fetch(`${CDP_URL}/json/list`);
+    const targets = await listRes.json();
+    const target = targets.find((t) => t.id === targetId);
+    const pageWsUrl =
+      target?.webSocketDebuggerUrl ||
+      `${CDP_URL.replace(/^http/, 'ws')}/devtools/page/${targetId}`;
+
+    ws = new WebSocket(pageWsUrl);
+    await new Promise((resolveOpen, rejectOpen) => {
+      ws.addEventListener('open', resolveOpen, { once: true });
+      ws.addEventListener('error', rejectOpen, { once: true });
     });
 
-    cdp = new CdpClient(ws);
+    const cdp = new CdpClient(ws);
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
-
-    // Snapshot & clear only theme/style/locale preference keys
     await cdp.navigate(`${BASE_URL}/modules`);
-    savedPrefs = await cdp.evalJson(`
-      const keys = ['w-frontend:style', 'w-frontend:theme', 'w-frontend:locale'];
-      const snapshot = {};
-      for (const k of keys) {
-        snapshot[k] = localStorage.getItem(k);
-        localStorage.removeItem(k);
-      }
-      return snapshot;
-    `);
 
     // 1. Audit all 4 routes at 1440x900 and 390x844
     const routeReport = [];
@@ -473,35 +518,19 @@ async function run() {
       );
     }
   } finally {
-    if (cdp && savedPrefs && ws?.readyState === WebSocket.OPEN) {
-      await cdp
-        .evalJson(
-          `
-          const snap = ${JSON.stringify(savedPrefs)};
-          for (const [k, v] of Object.entries(snap)) {
-            if (v === null) localStorage.removeItem(k);
-            else localStorage.setItem(k, v);
-          }
-          return true;
-        `,
-        )
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
+    if (ws) ws.close();
+    if (browserCdp && targetId) {
+      await browserCdp.send('Target.closeTarget', { targetId }).catch(() => {});
+    }
+    if (browserCdp && browserContextId) {
+      await browserCdp
+        .send('Target.disposeBrowserContext', { browserContextId })
         .catch(() => {});
     }
-    if (ws) ws.close();
-    if (targetId) {
-      await fetch(`${CDP_URL}/json/close/${targetId}`).catch(() => {});
-    }
-    if (preview.pid) {
-      try {
-        if (process.platform !== 'win32') {
-          process.kill(-preview.pid, 'SIGTERM');
-        } else {
-          preview.kill('SIGTERM');
-        }
-      } catch {
-        preview.kill('SIGTERM');
-      }
-    }
+    if (browserWs) browserWs.close();
+    stopPreviewAndTmp();
   }
 }
 
