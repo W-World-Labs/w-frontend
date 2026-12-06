@@ -187,6 +187,14 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
+export function clearStoredTheme(): void {
+  try {
+    window.localStorage.removeItem(themeKey);
+  } catch {
+    return;
+  }
+}
+
 export function readThemeFromDocument(): Theme {
   return document.documentElement.dataset.wTheme === 'dark' ? 'dark' : 'light';
 }

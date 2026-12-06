@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  clearStoredTheme,
   getStyleDefaultTheme,
   isStylePreset,
   readLocaleFromDocument,
@@ -92,11 +93,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   function setStylePreset(next: StylePreset) {
     applyStylePreset(next);
     updateStylePreset(next);
+    clearStoredTheme();
     const signatureTheme = getStyleDefaultTheme(next);
-    if (signatureTheme) {
-      setTheme(signatureTheme);
-      updateTheme(signatureTheme);
-    }
+    const resolvedTheme: Theme =
+      signatureTheme ??
+      (window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
+        ? 'dark'
+        : 'light');
+    setTheme(resolvedTheme, false);
+    updateTheme(resolvedTheme);
   }
 
   return (
