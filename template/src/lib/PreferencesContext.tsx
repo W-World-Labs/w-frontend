@@ -117,16 +117,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         : 'light');
     setTheme(resolvedTheme, false);
     updateTheme(resolvedTheme);
-
-    const url = new URL(window.location.href);
-    if (url.searchParams.has('style')) {
-      url.searchParams.set('style', next);
-      window.history.replaceState(
-        window.history.state,
-        '',
-        `${url.pathname}${url.search}${url.hash}`,
-      );
-    }
   }
 
   return (
