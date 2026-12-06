@@ -102,6 +102,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   function setStylePreset(next: StylePreset) {
     if (next === stylePreset) {
+      applyStylePreset(next);
       return;
     }
 
