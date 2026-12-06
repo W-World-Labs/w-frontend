@@ -593,11 +593,17 @@ html[data-w-style='solarpunk'] .tool-select {
   background: var(--w-swatch-solarpunk);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .style-popover {
-    right: -3.5rem;
+    position: fixed;
+    top: 4.25rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
   }
+}
 
+@media (max-width: 520px) {
   .style-popover__grid {
     grid-template-columns: 1fr;
   }
