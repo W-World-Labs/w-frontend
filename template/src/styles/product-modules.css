@@ -5,7 +5,7 @@
 .pm-shell {
   min-height: calc(100vh - var(--w-header-height));
   padding: var(--w-space-6) var(--w-space-5) var(--w-space-10);
-  background: var(--w-color-canvas);
+  background: transparent;
   color: var(--w-color-text);
 }
 
@@ -22,9 +22,10 @@
   flex-wrap: wrap;
   gap: var(--w-space-2);
   padding: var(--w-space-2);
-  border: 1px solid var(--w-color-border);
+  border: var(--w-border-width) solid var(--w-color-border);
   border-radius: var(--w-radius-lg);
   background: var(--w-color-surface);
+  box-shadow: var(--w-shadow-xs);
 }
 
 .pm-tab {
@@ -63,7 +64,7 @@
 }
 
 .pm-surface {
-  border: 1px solid var(--w-color-border);
+  border: var(--w-border-width) solid var(--w-color-border);
   border-radius: var(--w-radius-xl);
   background: var(--w-color-surface);
   box-shadow: var(--w-shadow-sm);

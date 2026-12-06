@@ -66,6 +66,20 @@
 
         if (styleParam && validStyles.includes(styleParam)) {
           root.dataset.wStyle = styleParam;
+          const darkStyles = [
+            'obsidian',
+            'glass',
+            'terminal',
+            'atelier',
+            'cyber',
+            'blueprint',
+            'quant',
+          ];
+          if (styleParam !== 'default') {
+            root.dataset.wTheme = darkStyles.includes(styleParam)
+              ? 'dark'
+              : 'light';
+          }
         } else if (savedStyle && validStyles.includes(savedStyle)) {
           root.dataset.wStyle = savedStyle;
         }

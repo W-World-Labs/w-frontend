@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  getStyleDefaultTheme,
   isStylePreset,
   readLocaleFromDocument,
   readStoredStyle,
@@ -91,6 +92,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   function setStylePreset(next: StylePreset) {
     applyStylePreset(next);
     updateStylePreset(next);
+    const signatureTheme = getStyleDefaultTheme(next);
+    if (signatureTheme) {
+      setTheme(signatureTheme);
+      updateTheme(signatureTheme);
+    }
   }
 
   return (

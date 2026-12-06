@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getLocaleTargetLabel,
+  getStyleDefaultTheme,
   readStyleFromDocument,
   setLocale,
   setStylePreset,
@@ -183,5 +184,8 @@ describe('locale document preferences', () => {
       },
     });
     expect(root.dataset.wStyle).toBe('cyber');
+    expect(root.dataset.wTheme).toBe('dark');
+    expect(getStyleDefaultTheme('cyber')).toBe('dark');
+    expect(getStyleDefaultTheme('brutalist')).toBe('light');
   });
 });
