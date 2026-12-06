@@ -85,6 +85,9 @@ export function SiteHeader() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setStyleOpen(false);
+        pickerRef.current
+          ?.querySelector<HTMLButtonElement>('.style-picker__trigger')
+          ?.focus();
       }
     };
 
@@ -106,6 +109,9 @@ export function SiteHeader() {
   function handleSelectStyle(id: StylePreset) {
     setStylePreset?.(id);
     setStyleOpen(false);
+    pickerRef.current
+      ?.querySelector<HTMLButtonElement>('.style-picker__trigger')
+      ?.focus();
   }
 
   return (
