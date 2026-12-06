@@ -32,6 +32,25 @@
   --w-color-warning: #8a4b08;
   --w-color-warning-soft: #fdf6e7;
 
+  /* Global Style Preset Swatches */
+  --w-swatch-default: #1d4ed8;
+  --w-swatch-obsidian: #6366f1;
+  --w-swatch-editorial: #b45309;
+  --w-swatch-swiss: #2563eb;
+  --w-swatch-glass: #38bdf8;
+  --w-swatch-terminal: #22c55e;
+  --w-swatch-botanical: #2f6f4e;
+  --w-swatch-brutalist: #facc15;
+  --w-swatch-atelier: #d4af37;
+  --w-swatch-nordic: #0284c7;
+  --w-swatch-cyber: #ec4899;
+  --w-swatch-terracotta: #c2410c;
+  --w-swatch-blueprint: #1e40af;
+  --w-swatch-pastel: #db2777;
+  --w-swatch-zen: #57534e;
+  --w-swatch-quant: #14b8a6;
+  --w-swatch-solarpunk: #16a34a;
+
   /* Translucent Glass, Hairlines & Shadows */
   --w-surface-glass: rgb(247 247 245 / 0.94);
   --w-border-hairline: rgb(20 20 19 / 0.08);

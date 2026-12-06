@@ -1,4 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import {
   getLocaleTargetLabel,
   getPreservedSearch,
@@ -14,7 +15,6 @@ const headerCopy = {
     navLabel: '主导航',
     routes: {
       modules: '产品模块',
-      styles: '风格对比',
       admin: '后台面板',
       settings: '系统设置',
       home: '设计语言',
@@ -22,12 +22,14 @@ const headerCopy = {
     themeSwitchTo: '切换到',
     themeNames: { light: '浅色', dark: '深色' },
     styleLabel: '全局设计风格',
+    stylePanelTitle: '全站设计风格（16 套 + 默认）',
+    stylePanelHint: '即时作用于全站所有模块与页面',
+    polarity: { dark: '深', light: '浅', auto: '随系统' },
   },
   en: {
     navLabel: 'Primary navigation',
     routes: {
       modules: 'Modules',
-      styles: 'Style Lab',
       admin: 'Admin Console',
       settings: 'Settings',
       home: 'Design System',
@@ -35,6 +37,9 @@ const headerCopy = {
     themeSwitchTo: 'Switch to',
     themeNames: { light: 'Light', dark: 'Dark' },
     styleLabel: 'Global design style',
+    stylePanelTitle: 'Global Design Style (16 + Default)',
+    stylePanelHint: 'Applies live across every route & module',
+    polarity: { dark: 'Dark', light: 'Light', auto: 'Auto' },
   },
 } as const;
 
@@ -47,6 +52,9 @@ export function SiteHeader() {
     toggleLocale,
     setStylePreset,
   } = usePreferences();
+  const [styleOpen, setStyleOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
   const { pathname, searchStr } = useRouterState({
     select: (state) => ({
       pathname: state.location.pathname,
@@ -56,14 +64,49 @@ export function SiteHeader() {
   const preservedSearch = getPreservedSearch(searchStr);
   const copy = headerCopy[locale];
   const localeTargetLabel = getLocaleTargetLabel(locale);
+  const currentPreset =
+    STYLE_PRESETS.find((preset) => preset.id === stylePreset) ??
+    STYLE_PRESETS[0]!;
+
+  useEffect(() => {
+    if (!styleOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        pickerRef.current &&
+        !pickerRef.current.contains(event.target as Node)
+      ) {
+        setStyleOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setStyleOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [styleOpen]);
 
   const navItems = [
     { to: '/modules' as const, label: copy.routes.modules },
-    { to: '/styles' as const, label: copy.routes.styles },
     { to: '/admin' as const, label: copy.routes.admin },
     { to: '/settings' as const, label: copy.routes.settings },
     { to: '/' as const, label: copy.routes.home },
   ];
+
+  function handleSelectStyle(id: StylePreset) {
+    setStylePreset?.(id);
+    setStyleOpen(false);
+  }
 
   return (
     <header className="site-header">
@@ -103,18 +146,72 @@ export function SiteHeader() {
         </nav>
 
         <div className="site-tools">
-          <select
-            aria-label={copy.styleLabel}
-            className="tool-select"
-            onChange={(e) => setStylePreset?.(e.target.value as StylePreset)}
-            value={stylePreset}
-          >
-            {STYLE_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.label[locale]}
-              </option>
-            ))}
-          </select>
+          <div className="style-picker" ref={pickerRef}>
+            <Button
+              aria-expanded={styleOpen}
+              aria-haspopup="true"
+              aria-label={copy.styleLabel}
+              className="tool-button style-picker__trigger"
+              onClick={() => setStyleOpen((prev) => !prev)}
+              size="sm"
+              variant="secondary"
+            >
+              <span
+                aria-hidden="true"
+                className="style-swatch"
+                data-swatch={currentPreset.id}
+              />
+              <span>{currentPreset.label[locale]}</span>
+            </Button>
+
+            {styleOpen && (
+              <div
+                aria-label={copy.styleLabel}
+                className="style-popover"
+                role="dialog"
+              >
+                <div className="style-popover__head">
+                  <strong className="style-popover__title">
+                    {copy.stylePanelTitle}
+                  </strong>
+                  <span className="style-popover__hint">
+                    {copy.stylePanelHint}
+                  </span>
+                </div>
+                <div className="style-popover__grid">
+                  {STYLE_PRESETS.map((preset) => {
+                    const active = stylePreset === preset.id;
+                    const polarityText = preset.defaultTheme
+                      ? copy.polarity[preset.defaultTheme]
+                      : copy.polarity.auto;
+
+                    return (
+                      <button
+                        aria-pressed={active}
+                        className="style-option"
+                        key={preset.id}
+                        onClick={() => handleSelectStyle(preset.id)}
+                        type="button"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="style-swatch"
+                          data-swatch={preset.id}
+                        />
+                        <span className="style-option__name">
+                          {preset.label[locale]}
+                        </span>
+                        <span className="style-option__mode">
+                          {polarityText}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
           <Button
             aria-label={`${copy.themeSwitchTo} ${copy.themeNames[theme === 'light' ? 'dark' : 'light']}`}
             aria-pressed={theme === 'dark'}

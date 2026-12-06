@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as StylesRouteImport } from './routes/styles'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,25 +34,18 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StylesRoute = StylesRouteImport.update({
-  id: '/styles',
-  path: '/styles',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/modules': typeof ModulesRoute
   '/settings': typeof SettingsRoute
-  '/styles': typeof StylesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/modules': typeof ModulesRoute
   '/settings': typeof SettingsRoute
-  '/styles': typeof StylesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,14 +53,13 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/modules': typeof ModulesRoute
   '/settings': typeof SettingsRoute
-  '/styles': typeof StylesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/modules' | '/settings' | '/styles'
+  fullPaths: '/' | '/admin' | '/modules' | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/modules' | '/settings' | '/styles'
-  id: '__root__' | '/' | '/admin' | '/modules' | '/settings' | '/styles'
+  to: '/' | '/admin' | '/modules' | '/settings'
+  id: '__root__' | '/' | '/admin' | '/modules' | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,7 +67,6 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   ModulesRoute: typeof ModulesRoute
   SettingsRoute: typeof SettingsRoute
-  StylesRoute: typeof StylesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -109,13 +99,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/styles': {
-      id: '/styles'
-      path: '/styles'
-      fullPath: '/styles'
-      preLoaderRoute: typeof StylesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -124,7 +107,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   ModulesRoute: ModulesRoute,
   SettingsRoute: SettingsRoute,
-  StylesRoute: StylesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

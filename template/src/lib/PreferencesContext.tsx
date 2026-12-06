@@ -72,6 +72,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         : (readStoredStyle() ?? 'default');
       applyStylePreset(next, false);
       updateStylePreset(next);
+      if (!readStoredTheme()) {
+        const signatureTheme = getStyleDefaultTheme(next);
+        const resolvedTheme: Theme =
+          signatureTheme ??
+          (window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
+            ? 'dark'
+            : 'light');
+        setTheme(resolvedTheme, false);
+        updateTheme(resolvedTheme);
+      }
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -102,6 +112,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         : 'light');
     setTheme(resolvedTheme, false);
     updateTheme(resolvedTheme);
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('style')) {
+      if (next === 'default') {
+        url.searchParams.delete('style');
+      } else {
+        url.searchParams.set('style', next);
+      }
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+    }
   }
 
   return (
