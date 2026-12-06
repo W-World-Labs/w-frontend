@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit:themes": "node scripts/audit-themes.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.4",
