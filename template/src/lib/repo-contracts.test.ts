@@ -131,7 +131,7 @@ describe('repository executable contracts (replacing prose rules)', () => {
     expect(indexHtml).toContain('root.lang');
   });
 
-  it('forbids real credential patterns in source files', () => {
+  it('forbids real credential patterns and deprecated document.execCommand in source files', () => {
     const secretPattern =
       /(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/;
     const files = collectFiles(
@@ -144,7 +144,10 @@ describe('repository executable contracts (replacing prose rules)', () => {
     for (const filePath of files) {
       const content = readFileSync(filePath, 'utf8');
       if (secretPattern.test(content)) {
-        violations.push(relative(templateRoot, filePath));
+        violations.push(`secret:${relative(templateRoot, filePath)}`);
+      }
+      if (/\bexecCommand\s*\(/.test(content)) {
+        violations.push(`execCommand:${relative(templateRoot, filePath)}`);
       }
     }
     expect(violations).toEqual([]);
