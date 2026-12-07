@@ -43,4 +43,28 @@ describe('global style presets structural coverage', () => {
       expect(stylePresetsCss).toContain(`${prefix} .button`);
     }
   });
+
+  it('gives every non-default preset complete radius (xs..pill) and font tokens in tokens.css', () => {
+    const requiredTokens = [
+      '--w-font-ui:',
+      '--w-font-display:',
+      '--w-radius-xs:',
+      '--w-radius-sm:',
+      '--w-radius-md:',
+      '--w-radius-lg:',
+      '--w-radius-xl:',
+      '--w-radius-pill:',
+    ];
+
+    for (const preset of nonDefaultPresets) {
+      const marker = `html[data-w-style='${preset.id}'] {`;
+      const start = tokensCss.indexOf(marker);
+      expect(start).toBeGreaterThan(-1);
+      const end = tokensCss.indexOf('}', start);
+      const block = tokensCss.slice(start, end);
+      for (const token of requiredTokens) {
+        expect(block, `${preset.id} missing ${token}`).toContain(token);
+      }
+    }
+  });
 });

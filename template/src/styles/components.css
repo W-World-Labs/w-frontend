@@ -352,7 +352,9 @@
 .hero h1 {
   max-width: var(--w-layout-reading-max);
   margin: 0 0 var(--w-space-5);
+  font-family: var(--w-font-display);
   font-size: var(--w-font-size-display);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: var(--w-tracking-display);
   line-height: var(--w-line-height-display);
   overflow-wrap: anywhere;
@@ -1264,13 +1266,15 @@
 }
 
 .type-sample--display {
+  font-family: var(--w-font-display);
   font-size: var(--w-font-size-display);
-  font-weight: var(--w-font-weight-medium);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: var(--w-tracking-display);
   line-height: var(--w-line-height-display);
 }
 
 .type-sample--headline {
+  font-family: var(--w-font-display);
   font-size: var(--w-font-size-headline);
   font-weight: var(--w-font-weight-medium);
   letter-spacing: var(--w-tracking-heading);
@@ -1278,6 +1282,7 @@
 }
 
 .type-sample--title {
+  font-family: var(--w-font-display);
   font-size: var(--w-font-size-title);
   font-weight: var(--w-font-weight-semibold);
   line-height: var(--w-line-height-heading);

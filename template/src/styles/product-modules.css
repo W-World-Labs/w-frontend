@@ -498,7 +498,7 @@
 .pm-subject {
   width: 7.5rem;
   height: 7.5rem;
-  border-radius: 1.75rem;
+  border-radius: var(--w-radius-xl);
   background: linear-gradient(
     135deg,
     var(--w-color-accent),
@@ -523,7 +523,7 @@
 
 .pm-spectrum-bar {
   width: 100%;
-  border-radius: 0.25rem;
+  border-radius: var(--w-radius-xs);
   background: var(--w-color-accent);
   transition: height 120ms ease;
 }
@@ -1502,7 +1502,7 @@
   background: var(--w-color-surface-subtle);
 }
 
-.pm-spectrum-bar {
+.pm-spectrum-bars .pm-spectrum-bar {
   flex: 1 1 0;
   border-radius: var(--w-radius-sm) var(--w-radius-sm) 0 0;
   background: var(--w-color-accent);

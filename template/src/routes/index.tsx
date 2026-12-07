@@ -133,7 +133,7 @@ const componentTabOrder: readonly ComponentTab[] = [
 ];
 
 function HomePage() {
-  const { theme, locale } = usePreferences();
+  const { theme, locale, stylePreset } = usePreferences();
   const searchStr = useRouterState({
     select: (state) => state.location.searchStr,
   });
@@ -196,8 +196,9 @@ function HomePage() {
     null;
 
   const tokenValues = useMemo(() => {
-    // Re-read computed CSS tokens whenever theme changes
+    // Re-read computed CSS tokens whenever theme or global style changes
     void theme;
+    void stylePreset;
     const style = getComputedStyle(document.documentElement);
     const map: Record<string, string> = {};
     for (const group of colorGroups) {
@@ -206,7 +207,7 @@ function HomePage() {
       }
     }
     return map;
-  }, [theme]);
+  }, [theme, stylePreset]);
 
   const projectSegments: SegmentedOption<ProjectView>[] = projectViewOrder.map(
     (id) => ({
