@@ -100,7 +100,7 @@ html[data-w-style='editorial'] .site-header {
 
 html[data-w-style='editorial'] .brand__mark {
   border-radius: 0;
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-family: var(--w-font-display);
   font-style: italic;
 }
 
@@ -115,8 +115,8 @@ html[data-w-style='editorial'] h2,
 html[data-w-style='editorial'] h3,
 html[data-w-style='editorial'] .brand__name,
 html[data-w-style='editorial'] .kpi-card__value {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
-  font-weight: 600;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: -0.015em;
 }
 
@@ -208,7 +208,8 @@ html[data-w-style='swiss'] .pm-input {
 html[data-w-style='swiss'] h1,
 html[data-w-style='swiss'] h2,
 html[data-w-style='swiss'] .kpi-card__value {
-  font-weight: 800;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: -0.04em;
 }
 
@@ -368,8 +369,8 @@ html[data-w-style='botanical'] .site-header {
 html[data-w-style='botanical'] h1,
 html[data-w-style='botanical'] h2,
 html[data-w-style='botanical'] .brand__name {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
-  font-weight: 600;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
 }
 
 html[data-w-style='botanical'] .panel,
@@ -448,7 +449,8 @@ html[data-w-style='brutalist'] h1,
 html[data-w-style='brutalist'] h2,
 html[data-w-style='brutalist'] h3,
 html[data-w-style='brutalist'] .kpi-card__value {
-  font-weight: 800;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -489,8 +491,8 @@ html[data-w-style='atelier'] h1,
 html[data-w-style='atelier'] h2,
 html[data-w-style='atelier'] .brand__name,
 html[data-w-style='atelier'] .kpi-card__value {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
-  font-weight: 500;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: 0.01em;
 }
 
@@ -647,8 +649,8 @@ html[data-w-style='terracotta'] .site-header {
 html[data-w-style='terracotta'] h1,
 html[data-w-style='terracotta'] h2,
 html[data-w-style='terracotta'] .brand__name {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
-  font-weight: 700;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
 }
 
 html[data-w-style='terracotta'] .panel,
@@ -821,8 +823,8 @@ html[data-w-style='zen'] .site-nav a.site-nav__link--active {
 html[data-w-style='zen'] h1,
 html[data-w-style='zen'] h2,
 html[data-w-style='zen'] .brand__name {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
-  font-weight: 500;
+  font-family: var(--w-font-display);
+  font-weight: var(--w-font-weight-display);
   letter-spacing: 0.02em;
 }
 
