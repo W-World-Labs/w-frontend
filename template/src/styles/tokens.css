@@ -70,8 +70,10 @@
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
     'Microsoft YaHei', sans-serif;
+  --w-font-display: var(--w-font-ui);
   --w-font-mono:
-    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas, monospace;
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas,
+    'Noto Sans Mono CJK SC', monospace;
   --w-font-size-caption: 0.75rem;
   --w-font-size-label: 0.875rem;
   --w-font-size-body: 1rem;
@@ -82,6 +84,7 @@
   --w-font-weight-medium: 500;
   --w-font-weight-semibold: 600;
   --w-font-weight-bold: 650;
+  --w-font-weight-display: 600;
   --w-line-height-display: 1.06;
   --w-line-height-heading: 1.2;
   --w-line-height-body: 1.6;
@@ -209,9 +212,20 @@ html[data-w-style='obsidian'] {
   --w-color-action-hover: #312e81;
   --w-color-action-pressed: #3730a3;
   --w-color-on-action: #f8fafc;
-  --w-radius-sm: 0.25rem;
-  --w-radius-md: 0.375rem;
-  --w-radius-lg: 0.5rem;
+  --w-font-ui:
+    Inter, ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --w-font-display:
+    Inter, ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif;
+  --w-font-weight-display: 650;
+  --w-tracking-display: -0.04em;
+  --w-radius-xs: 4px;
+  --w-radius-sm: 6px;
+  --w-radius-md: 8px;
+  --w-radius-lg: 10px;
+  --w-radius-xl: 12px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='obsidian'] {
@@ -249,10 +263,19 @@ html[data-w-style='editorial'] {
   --w-color-action-pressed: #574436;
   --w-color-on-action: #faf6ee;
   --w-font-ui:
-    Georgia, 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC', serif;
-  --w-radius-sm: 0.125rem;
-  --w-radius-md: 0.25rem;
-  --w-radius-lg: 0.375rem;
+    Georgia, 'Iowan Old Style', 'Times New Roman', 'Songti SC', 'STSong',
+    'Noto Serif CJK SC', 'Noto Serif SC', 'SimSun', serif;
+  --w-font-display:
+    Georgia, 'Iowan Old Style', 'Songti SC', 'STSong', 'Noto Serif CJK SC',
+    'SimSun', serif;
+  --w-font-weight-display: 600;
+  --w-tracking-display: -0.015em;
+  --w-radius-xs: 0px;
+  --w-radius-sm: 0px;
+  --w-radius-md: 0px;
+  --w-radius-lg: 0px;
+  --w-radius-xl: 0px;
+  --w-radius-pill: 0px;
 }
 
 html[data-w-theme='dark'][data-w-style='editorial'] {
@@ -289,8 +312,20 @@ html[data-w-style='swiss'] {
   --w-color-action-hover: #1e40af;
   --w-color-action-pressed: #1e3a8a;
   --w-color-on-action: #ffffff;
-  --w-radius-md: 0.625rem;
-  --w-radius-lg: 0.875rem;
+  --w-font-ui:
+    'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --w-font-display:
+    'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB',
+    sans-serif;
+  --w-font-weight-display: 750;
+  --w-tracking-display: -0.045em;
+  --w-radius-xs: 2px;
+  --w-radius-sm: 2px;
+  --w-radius-md: 3px;
+  --w-radius-lg: 4px;
+  --w-radius-xl: 4px;
+  --w-radius-pill: 2px;
 }
 
 html[data-w-theme='dark'][data-w-style='swiss'] {
@@ -327,10 +362,20 @@ html[data-w-style='glass'] {
   --w-color-action-hover: #4c1d95;
   --w-color-action-pressed: #3b0764;
   --w-color-on-action: #ffffff;
-  --w-radius-sm: 0.5rem;
-  --w-radius-md: 0.75rem;
-  --w-radius-lg: 1.125rem;
-  --w-radius-xl: 1.375rem;
+  --w-font-ui:
+    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Yuanti SC',
+    'YouYuan', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  --w-font-display:
+    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Yuanti SC',
+    'PingFang SC', sans-serif;
+  --w-font-weight-display: 600;
+  --w-tracking-display: -0.025em;
+  --w-radius-xs: 8px;
+  --w-radius-sm: 12px;
+  --w-radius-md: 16px;
+  --w-radius-lg: 24px;
+  --w-radius-xl: 28px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='glass'] {
@@ -367,11 +412,20 @@ html[data-w-style='terminal'] {
   --w-color-action-hover: #065f46;
   --w-color-action-pressed: #047857;
   --w-color-on-action: #ecfdf5;
-  --w-font-ui: var(--w-font-mono);
+  --w-font-ui:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas,
+    'Noto Sans Mono CJK SC', 'FangSong', 'STFangsong', monospace;
+  --w-font-display:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas,
+    'Noto Sans Mono CJK SC', 'FangSong', monospace;
+  --w-font-weight-display: 600;
+  --w-tracking-display: 0.01em;
   --w-radius-xs: 0px;
-  --w-radius-sm: 2px;
-  --w-radius-md: 2px;
-  --w-radius-lg: 4px;
+  --w-radius-sm: 0px;
+  --w-radius-md: 0px;
+  --w-radius-lg: 0px;
+  --w-radius-xl: 0px;
+  --w-radius-pill: 0px;
 }
 
 html[data-w-theme='dark'][data-w-style='terminal'] {
@@ -408,8 +462,20 @@ html[data-w-style='botanical'] {
   --w-color-action-hover: #294f31;
   --w-color-action-pressed: #34633e;
   --w-color-on-action: #f7faf5;
-  --w-radius-md: 0.75rem;
-  --w-radius-lg: 1rem;
+  --w-font-ui:
+    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    sans-serif;
+  --w-font-display:
+    Georgia, 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', 'Songti SC',
+    'Noto Serif CJK SC', serif;
+  --w-font-weight-display: 600;
+  --w-tracking-display: -0.01em;
+  --w-radius-xs: 8px;
+  --w-radius-sm: 12px;
+  --w-radius-md: 16px;
+  --w-radius-lg: 22px;
+  --w-radius-xl: 26px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='botanical'] {
@@ -446,12 +512,21 @@ html[data-w-style='brutalist'] {
   --w-color-action-hover: #2b2b2b;
   --w-color-action-pressed: #404040;
   --w-color-on-action: #fef08a;
+  --w-font-ui:
+    'Arial Black', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --w-font-display:
+    'Arial Black', Impact, 'PingFang SC', 'Hiragino Sans GB', 'SimHei',
+    sans-serif;
+  --w-font-weight-display: 900;
+  --w-tracking-display: -0.04em;
   --w-border-width: 2px;
   --w-radius-xs: 0px;
   --w-radius-sm: 0px;
   --w-radius-md: 0px;
   --w-radius-lg: 0px;
   --w-radius-xl: 0px;
+  --w-radius-pill: 0px;
   --w-shadow-xs: 2px 2px 0 #141413;
   --w-shadow-sm: 3px 3px 0 #141413;
   --w-shadow-md: 4px 4px 0 #141413;
@@ -495,7 +570,19 @@ html[data-w-style='atelier'] {
   --w-color-action-pressed: #4a4030;
   --w-color-on-action: #fef3c7;
   --w-font-ui:
-    'Iowan Old Style', Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+    'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC',
+    'SimSun', serif;
+  --w-font-display:
+    'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC',
+    serif;
+  --w-font-weight-display: 500;
+  --w-tracking-display: 0.03em;
+  --w-radius-xs: 1px;
+  --w-radius-sm: 2px;
+  --w-radius-md: 2px;
+  --w-radius-lg: 2px;
+  --w-radius-xl: 2px;
+  --w-radius-pill: 2px;
 }
 
 html[data-w-theme='dark'][data-w-style='atelier'] {
@@ -532,8 +619,19 @@ html[data-w-style='nordic'] {
   --w-color-action-hover: #294e6e;
   --w-color-action-pressed: #33628a;
   --w-color-on-action: #f8fbfe;
-  --w-radius-md: 0.625rem;
-  --w-radius-lg: 0.875rem;
+  --w-font-ui:
+    ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans CJK SC', sans-serif;
+  --w-font-display:
+    ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --w-font-weight-display: 500;
+  --w-tracking-display: -0.02em;
+  --w-radius-xs: 6px;
+  --w-radius-sm: 10px;
+  --w-radius-md: 14px;
+  --w-radius-lg: 18px;
+  --w-radius-xl: 22px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='nordic'] {
@@ -570,9 +668,21 @@ html[data-w-style='cyber'] {
   --w-color-action-hover: #86198f;
   --w-color-action-pressed: #a21caf;
   --w-color-on-action: #fdf4ff;
+  --w-font-ui:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas, 'PingFang SC',
+    'Microsoft YaHei', monospace;
+  --w-font-display:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas,
+    'Hiragino Sans GB', 'SimHei', monospace;
+  --w-font-weight-display: 750;
+  --w-tracking-display: 0.03em;
+  --w-border-width: 1.5px;
+  --w-radius-xs: 2px;
   --w-radius-sm: 2px;
-  --w-radius-md: 4px;
-  --w-radius-lg: 6px;
+  --w-radius-md: 2px;
+  --w-radius-lg: 4px;
+  --w-radius-xl: 4px;
+  --w-radius-pill: 2px;
 }
 
 html[data-w-theme='dark'][data-w-style='cyber'] {
@@ -609,8 +719,19 @@ html[data-w-style='terracotta'] {
   --w-color-action-hover: #9a3412;
   --w-color-action-pressed: #b45309;
   --w-color-on-action: #fff7ed;
-  --w-radius-md: 0.75rem;
-  --w-radius-lg: 1rem;
+  --w-font-ui:
+    Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', serif;
+  --w-font-display:
+    Georgia, 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif CJK SC',
+    serif;
+  --w-font-weight-display: 650;
+  --w-tracking-display: -0.015em;
+  --w-radius-xs: 6px;
+  --w-radius-sm: 10px;
+  --w-radius-md: 14px;
+  --w-radius-lg: 18px;
+  --w-radius-xl: 22px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='terracotta'] {
@@ -647,10 +768,20 @@ html[data-w-style='blueprint'] {
   --w-color-action-hover: #075985;
   --w-color-action-pressed: #0369a1;
   --w-color-on-action: #f0f9ff;
-  --w-font-ui: var(--w-font-mono);
-  --w-radius-sm: 2px;
-  --w-radius-md: 3px;
-  --w-radius-lg: 4px;
+  --w-font-ui:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas,
+    'Noto Sans Mono CJK SC', 'FangSong', 'STFangsong', monospace;
+  --w-font-display:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas,
+    'Noto Sans Mono CJK SC', 'FangSong', monospace;
+  --w-font-weight-display: 600;
+  --w-tracking-display: 0.02em;
+  --w-radius-xs: 0px;
+  --w-radius-sm: 0px;
+  --w-radius-md: 0px;
+  --w-radius-lg: 0px;
+  --w-radius-xl: 0px;
+  --w-radius-pill: 0px;
 }
 
 html[data-w-theme='dark'][data-w-style='blueprint'] {
@@ -687,9 +818,20 @@ html[data-w-style='pastel'] {
   --w-color-action-hover: #be185d;
   --w-color-action-pressed: #831843;
   --w-color-on-action: #fff1f7;
-  --w-radius-sm: 0.625rem;
-  --w-radius-md: 0.875rem;
-  --w-radius-lg: 1.25rem;
+  --w-font-ui:
+    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Yuanti SC',
+    'YouYuan', 'PingFang SC', sans-serif;
+  --w-font-display:
+    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Yuanti SC',
+    'YouYuan', sans-serif;
+  --w-font-weight-display: 650;
+  --w-tracking-display: -0.015em;
+  --w-radius-xs: 10px;
+  --w-radius-sm: 14px;
+  --w-radius-md: 18px;
+  --w-radius-lg: 26px;
+  --w-radius-xl: 30px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='pastel'] {
@@ -726,9 +868,19 @@ html[data-w-style='zen'] {
   --w-color-action-hover: #3d3f3a;
   --w-color-action-pressed: #52544e;
   --w-color-on-action: #fafaf7;
-  --w-radius-sm: 0.125rem;
-  --w-radius-md: 0.25rem;
-  --w-radius-lg: 0.375rem;
+  --w-font-ui:
+    Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', serif;
+  --w-font-display:
+    Georgia, 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif CJK SC',
+    serif;
+  --w-font-weight-display: 400;
+  --w-tracking-display: 0.06em;
+  --w-radius-xs: 0px;
+  --w-radius-sm: 0px;
+  --w-radius-md: 0px;
+  --w-radius-lg: 0px;
+  --w-radius-xl: 0px;
+  --w-radius-pill: 0px;
 }
 
 html[data-w-theme='dark'][data-w-style='zen'] {
@@ -765,10 +917,20 @@ html[data-w-style='quant'] {
   --w-color-action-hover: #115e59;
   --w-color-action-pressed: #0f766e;
   --w-color-on-action: #f0fdfa;
-  --w-radius-xs: 2px;
-  --w-radius-sm: 3px;
-  --w-radius-md: 4px;
-  --w-radius-lg: 6px;
+  --w-font-ui:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas, 'PingFang SC',
+    'Noto Sans CJK SC', monospace;
+  --w-font-display:
+    'SFMono-Regular', ui-monospace, 'Fira Code', Menlo, Consolas, 'PingFang SC',
+    monospace;
+  --w-font-weight-display: 700;
+  --w-tracking-display: -0.02em;
+  --w-radius-xs: 1px;
+  --w-radius-sm: 2px;
+  --w-radius-md: 2px;
+  --w-radius-lg: 3px;
+  --w-radius-xl: 4px;
+  --w-radius-pill: 2px;
 }
 
 html[data-w-theme='dark'][data-w-style='quant'] {
@@ -805,8 +967,19 @@ html[data-w-style='solarpunk'] {
   --w-color-action-hover: #14532d;
   --w-color-action-pressed: #15803d;
   --w-color-on-action: #f7fee7;
-  --w-radius-md: 0.75rem;
-  --w-radius-lg: 1.125rem;
+  --w-font-ui:
+    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Yuanti SC',
+    'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  --w-font-display:
+    Georgia, 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif CJK SC', serif;
+  --w-font-weight-display: 650;
+  --w-tracking-display: -0.02em;
+  --w-radius-xs: 8px;
+  --w-radius-sm: 12px;
+  --w-radius-md: 16px;
+  --w-radius-lg: 22px;
+  --w-radius-xl: 26px;
+  --w-radius-pill: 999px;
 }
 
 html[data-w-theme='dark'][data-w-style='solarpunk'] {
